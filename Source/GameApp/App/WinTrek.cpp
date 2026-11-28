@@ -2593,7 +2593,7 @@ public:
         // Load Input toggles
         //
 
-        m_bEnableVirtualJoystick = (LoadPreference("EnableVirtualJoystick", 0) != 0);
+        m_bEnableVirtualJoystick = (LoadPreference("VirtualJoystick", 0) != 0);
         m_bFlipY                 = (LoadPreference("FlipY",                 0) != 0);
 
         //

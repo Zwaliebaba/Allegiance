@@ -690,8 +690,9 @@ joysticks. What went:
 
 What stays: mouse flight (the "virtual joystick", `JoystickImage`, now a plain `InputStream` fed by the mouse),
 keyboard flight, Flip Y (which flips the mouse's pitch), and the autopilot's disengage threshold, 0.2, which was
-twice the default dead zone. Found on the way, and not changed: the Virtual Joystick menu option saves its
-setting as `VirtualJoystick` but loads `EnableVirtualJoystick`, so it does not survive a restart.
+twice the default dead zone. Found on the way: the Virtual Joystick menu option saved its setting as
+`VirtualJoystick` but loaded `EnableVirtualJoystick`, so it never survived a restart; it loads `VirtualJoystick`
+now, so a choice made before the fix comes back too.
 
 #### x64
 
