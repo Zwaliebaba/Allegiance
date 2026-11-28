@@ -1154,10 +1154,11 @@ Most are deliberate overloads. Five were meant to override and never did:
 | A menu item's `MouseLeave` | It took a point `IMouseInput`'s does not; the menu's handler is empty, so nothing changed |
 | `CprojectileIGC::Export` | Not `const`, as `IbaseIGC`'s is; projectiles are not exported through the base today |
 
-Not fixed, for a decision: `CbuoyIGC::SetVisibleF` and `CchaffIGC::SetVisibleF` are empty, meant to keep
-buoys and chaff out of the client's visibility pass, but `const` by mistake, so they do not override, and
-the pass hides and shows them like everything else. Fixing it would make them always visible, a
-fog-of-war change to try in play first.
+Deleted rather than fixed: `CbuoyIGC::SetVisibleF` and `CchaffIGC::SetVisibleF` were empty, meant to keep
+buoys and chaff out of the client's visibility pass, but `const` by mistake, so they never overrode, and the
+pass has always hidden and shown them like everything else. Making them override would have drawn them
+through fog of war, a gameplay change; deleting them keeps the behaviour the game has always had. Nothing
+called them through the concrete types, the only way they could have run.
 
 #### NULL to nullptr (done)
 
@@ -1196,11 +1197,13 @@ rather than each caller's care. What they turned up:
 `UTL::SearchAndReplace` (no callers, a destination with no size, and replacements that can lengthen the result)
 and the unbounded `Strcpy` / `Strncpy` wrappers are deleted.
 
-#### Ownership: unique_ptr where it is clear (in progress)
+#### Ownership: unique_ptr where it is clear (done; the rest parked)
 
-Owned pointers become `std::unique_ptr` where one object plainly owns another; the rest of the tree's
+Owned pointers become `std::unique_ptr` where one object plainly owns another. The rest of the tree's
 `delete`s (about 150: game objects whose lifetime IGC's intrusive lists manage, messages allocated as byte
-buffers, nodes freed by `Terminate` methods) are left for case-by-case work.
+buffers, nodes freed by `Terminate` methods) are parked. They sit inside reference counting and
+cross-links, where no one object owns another, so `unique_ptr` does not fit them without first deciding
+who owns what; that redesign reaches into the simulation and can only be proven by playing.
 
 - **Training.** A mission is a tree of conditions and actions, each node owning the nodes passed to its
   constructor: 34 members in 23 classes, and the action, condition, goal and wait-condition lists, hold
