@@ -59,10 +59,6 @@ class CbuoyIGC : public TmodelIGC<IbuoyIGC>
             Release();
         }
 
-        virtual void                 SetVisibleF(bool   vf) const
-        {
-        }
-
         bool                 GetVisibleF(void) const override
         {
             return (m_nConsumers > 0);

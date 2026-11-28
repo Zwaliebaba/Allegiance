@@ -54,10 +54,6 @@ class CchaffIGC : public TmodelIGC<IchaffIGC>
             Release();
         }
 
-        virtual void                 SetVisibleF(bool   vf) const
-        {
-        }
-
         bool                 GetVisibleF(void) const override
         {
             return true;
