@@ -748,7 +748,8 @@ What stays: mouse flight (the "virtual joystick", `JoystickImage`, now a plain `
 keyboard flight, Flip Y (which flips the mouse's pitch), and the autopilot's disengage threshold, 0.2, which was
 twice the default dead zone. Found on the way: the Virtual Joystick menu option saved its setting as
 `VirtualJoystick` but loaded `EnableVirtualJoystick`, so it never survived a restart; it loads `VirtualJoystick`
-now, so a choice made before the fix comes back too.
+now, so a choice made before the fix comes back too. The bindable Toggle Mouse Control key flipped the setting
+without saving it or updating the menu's label; it goes through the menu's toggle now.
 
 #### x64
 
@@ -1113,7 +1114,7 @@ uses libstdc++, so the MSVC STL's C++20 removals (negators, `result_of`, allocat
 No identifier is a new keyword (`concept`, `requires`, `char8_t`, the coroutine keywords), and no
 `u8` literals are used.
 
-#### Library cleanup: containers and ZString (done)
+#### Library cleanup: containers and ZString (ZString's last step in progress)
 
 Decided scope:
 
@@ -1122,9 +1123,10 @@ Decided scope:
 | `TVector` (value array with copy-on-write over file mappings) | `std::vector`. Done |
 | `TArray` | `std::array`. Done |
 | `TStack` | Its only use, the MDL evaluator's operand stack, is a small `ObjectStack` class over `std::vector` (`engine/objectstack.h`): the factories use `Pop()`'s value in expressions about 300 times, and `std::stack::pop` returns nothing. A popped object stays referenced by its slot until a later push reuses it, as with `TStack`: many factories keep a plain pointer to what they popped, and an unnamed object has no other reference. The first version released the slot on `Pop`, a use-after-free that surfaced as the smoke test's binary-MDL reload crashing in `FrameImage` once the heap layout changed. Done |
-| `TList`, `TMap` | Kept. They are reference-counted objects, and `TList`'s sink parameter is how UI list panes get change notifications; replacing them is a redesign, not a swap |
+| `TMap` | `std::map`. Done. It was a sorted singly linked list (O(n) lookups, descending key order). Lookups that test and fetch in one expression use `MapLookup::Find` (`Base/MapLookup.h`), which copies the value out as `TMap::Find` did. `TMapListWrapper`, which shows the team and game lists, now holds a `std::map` with `std::greater`, so they keep the descending order, and raises its changed event as before. The asteroid-icon tally in the sector map keeps that order too; elsewhere the order was not visible (lookups only, or keyed by pointer) |
+| `TList` | Done for the value lists; the rest stay, by design. `TList`'s nodes are reference-counted, so an iterator stays valid when something else removes the node it is on, and its sink parameter is how UI list panes get change notifications. The lists that rely on neither took the std container that keeps their order and their removal semantics, with each loop keeping its shape (`iter = list.erase(iter)` for `iter.Remove()`): `std::vector` for lists appended and walked (a namespace's symbols and types, a struct type's members, the X-file loader's per-position vertices, the help pane's topic history and the help topics, game types, chat channels, squad memberships, server-search results); `std::deque` for queues and for lists added to at the front and walked in that order (the camera's smoothing targets, the Modeler and Image switch tables, posters, the lights written to binary MDL, a model's last hit sounds, radar labels); `std::list` for lists removed from while walked (explosions, shockwaves, debris, pulses, hull hits, key and button mappings, the client's ballots, the no-audio engine's playing sounds). What stays on `TList` is what a walk can change from inside: a model's registered sound sources (destroyed while walked), the loadout's slots (a part change can rebuild them), the server's ballots (a passing ballot can end the game), the context's render-callback lists (a callback can queue another), the window, timer and idle lists, the event-sink lists, the network connection and group lists, `Value`'s parent and child lists, and the sink-bearing UI wrappers (`TListListWrapper`, `SortedList`) with the menus that step back through their items. Two lists found dead on the way were deleted: `MuzzleFlareImage`, whose only caller and whose drawing were both commented out, and the engine's two surface lists, appended to on every surface's creation and searched on its release, and never read. `Win32App`'s debug-output ring, inside an `#ifdef MemoryOutput` nothing defined, was deleted with it |
 | `Slist_utl` / `Slink_utl` (IGC) | Kept. Intrusive lists whose members unlink themselves on destruction; game-object lifetime depends on them |
-| `ZString` | To `std::string`, in steps: first its number constructors become explicit (done) (`"Score " + n` formats a number with `ZString` but appends one `char` with `std::string`), then one library group per PR, with explicit `.c_str()` where `ZString` converted to `const char*` silently |
+| `ZString` | To `std::string`, in the five steps below: steps 1 to 4 (done) made it a `std::string` with a null-safe `const char*` constructor; step 5, dropping the name one library at a time, is in progress |
 
 How the container change was made: `TVector` was first replaced by a shim deriving from
 `std::vector` whose every old member was `[[deprecated]]`, so a clang sweep of all projects listed
@@ -1190,6 +1192,22 @@ switch would need conversions at every interface, since `ZString` is in all of t
      possibly shorter strings and checks the length now.
    - Two `_TRACE`-only uses of the old constructors (`zlib/Win32app.cpp`) that no build compiles were
      converted too.
+
+5. The name goes, one library per PR (in progress): `ZString` becomes `std::string` in code, by a
+   script that leaves comments and literals alone, in a commit marked `Mechanical:`. What the two
+   types do differently is handled first, in a hand-written commit:
+   - A null `const char*` gives the empty string as a `ZString` and is undefined as a `std::string`.
+     Every place a pointer that is not a string literal or a char array becomes a `ZString` (155,
+     found by clang-query over every translation unit in Release and Debug, and the two fed by the
+     `FM_VAR_REF` macro, which is null for an empty field) goes through `StrFromNullable` first.
+     That makes the behaviour explicit at the site, so it survives the rename.
+   - `std::string`'s `+=` takes an `int` as one char. `ZString`'s is deleted, so no such call exists
+     today; `std::string + int` does not compile either.
+   - A virtual's signature changes with all its overrides, in whichever library they are:
+     `Win32App::Initialize` went with NeuronCore.
+   NeuronCore: done (205 sites). Kept until the last library: the `ZString` class itself, the classes
+   derived from it (`PathString`, `FilenameString`, `URLString`), and the `StringEvent` typedef, whose
+   sinks are overridden across the tree.
 
 #### override everywhere (done)
 

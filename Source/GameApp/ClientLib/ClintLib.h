@@ -231,7 +231,7 @@ public:
     BallotID        GetBallotID() const             { return m_ballotID; }
 };
 
-typedef TList<BallotInfo> BallotList;
+typedef std::list<BallotInfo> BallotList;
 
 /////////////////////////////////////////////////////////////////////////////
 // PlayerInfo
@@ -625,6 +625,12 @@ private:
 
     BallotList              m_listBallots;
 
+    // tech advancement
+    std::map<StationID, TRef<BucketStatusArray> > m_mapBucketStatusArray;
+
+    // where OnSessionFound puts the servers found, while FindStandaloneServersByName runs
+    std::vector<TRef<LANServerInfo> >* m_plistFindServerResults;
+
 public: //todo: make protected
 
     // messaging
@@ -694,9 +700,6 @@ public: //todo: make protected
     Time                m_lastUpdate;
     Time                m_now;
 
-    // tech advancement
-    TMap<StationID, TRef<BucketStatusArray> >  m_mapBucketStatusArray;
-
     // missions
     TMapListWrapper<DWORD, MissionInfo*> m_mapMissions;
     TRef<ListDelegate> m_plistMissions;
@@ -714,7 +717,6 @@ public: //todo: make protected
 
     CachedLoadoutList               m_loadouts;
 
-    TList<TRef<LANServerInfo> >*    m_plistFindServerResults;
 
 public:
 
@@ -744,7 +746,7 @@ public:
     // messaging
     virtual HRESULT     ConnectToLobby(ConnectInfo * pci); // pci is NULL if relogging in
     virtual HRESULT     ConnectToServer(ConnectInfo & ci, DWORD dwCookie, Time now, const char* szPassword, bool bStandalonePrivate);
-    virtual void        FindStandaloneServersByName(const char* szName, TList<TRef<LANServerInfo> >& listResults);
+    virtual void        FindStandaloneServersByName(const char* _name, std::vector<TRef<LANServerInfo> >& _results);
     bool                LoggedOn()                  
     {
       return m_fLoggedOn; 
@@ -809,7 +811,7 @@ public:
     inline bool         GenerateCivBriefing(void) const { return m_bGenerateCivBriefing; }
     inline IsideIGC*    GetSide(void) const     { return m_ship->GetSide(); }
     inline SideID       GetSideID(void) const   { IsideIGC* s = GetSide(); return s ? s->GetObjectID() : NA; }
-    TList<SquadMembership>& GetSquadMemberships() { return m_squadmemberships; } 
+    std::vector<SquadMembership>& GetSquadMemberships() { return m_squadmemberships; }
     virtual void        SaveSquadMemberships(const char* szCharacterName);
     virtual void        RestoreSquadMemberships(const char* szCharacterName);
     bool                HasPlayerSquad(MissionInfo* pMission);
@@ -1682,7 +1684,7 @@ public:
 
 protected:
 
-    TList<SquadMembership>  m_squadmemberships;
+    std::vector<SquadMembership> m_squadmemberships;
 
     virtual void CreateDummyShip();
     virtual void DestroyDummyShip();

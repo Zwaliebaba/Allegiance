@@ -48,9 +48,9 @@ public:
         return (float)sqrt(LengthSquared());
     }
 
-    ZString GetString() const
+    std::string GetString() const
     {
-        return ZString("(") + StrFromFloat(x) + ", " + StrFromFloat(y) + ", " + StrFromFloat(z) + ")";
+        return std::string("(") + StrFromFloat(x) + ", " + StrFromFloat(y) + ", " + StrFromFloat(z) + ")";
     }
 
     Vector& operator+=(const Vector& v)

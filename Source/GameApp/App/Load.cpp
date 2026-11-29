@@ -124,7 +124,7 @@ public:
                 // Try to load the bitmap that fits this slot.
                 //
 
-                ZString str = StrToLower((m_strPrefix + ZString(ppartType->GetModelName()) + "bmp"));
+                ZString str = StrToLower((m_strPrefix + StrFromNullable(ppartType->GetModelName()) + "bmp"));
                 m_pimage = GetModeler()->LoadImage(str, false, false);
 
                 //
@@ -132,7 +132,7 @@ public:
                 //
 
                 if (m_pimage == nullptr) {
-                    ZString str = StrToLower((ZString("l") + ZString(ppartType->GetModelName()) + "bmp"));
+                    ZString str = StrToLower((ZString("l") + StrFromNullable(ppartType->GetModelName()) + "bmp"));
                     m_pimage = GetModeler()->LoadImage(str, false);
                 }
             } else {
@@ -181,7 +181,7 @@ public:
                                 TrekResources::SmallFont(),
                                 MakeColorFromCOLORREF(TrekResources::WhiteColor()),
                                 WinPoint(3,24), 
-                                pshipGunner->GetName()
+                                StrFromNullable(pshipGunner->GetName())
                                 );
                         }
                         else
@@ -829,9 +829,9 @@ public:
         IsideIGC* pside = trekClient.GetSide();
 
         if (pside) {
-            ZString str = StrToLower(ZString(pside->GetCivilization()->GetIconName())) + "loadoutpanebmp";
+            ZString str = StrToLower(StrFromNullable(pside->GetCivilization()->GetIconName())) + "loadoutpanebmp";
             m_pwrapImageCiv->SetImage(GetModeler()->LoadImage(str, false));
-            ZString str2 = StrToLower(ZString(pside->GetCivilization()->GetIconName())) + "hullinfobmp";
+            ZString str2 = StrToLower(StrFromNullable(pside->GetCivilization()->GetIconName())) + "hullinfobmp";
             m_pwrapImageHullCiv->SetImage(GetModeler()->LoadImage(str2, false));
         } else {
             m_pwrapImageCiv->SetImage(GetModeler()->LoadImage("loadoutpanebmp", false));
@@ -946,7 +946,7 @@ public:
                 IshipIGC* pshipGunner = pweapon->GetGunner();
 
                 if (pshipGunner) {
-                    m_pstringGunners[index]->SetValue(pshipGunner->GetName());
+                    m_pstringGunners[index]->SetValue(StrFromNullable(pshipGunner->GetName()));
                 } else {
                     m_pstringGunners[index]->SetValue("unmanned");
                 }
@@ -962,8 +962,8 @@ public:
 
     void SetHullTitle()
     {
-        m_pstringTitle->SetValue(StrToUpper(ZString(m_phullType->GetName())));
-        m_pstringHullDescription->SetValue(m_phullType->GetDescription());
+        m_pstringTitle->SetValue(StrToUpper(StrFromNullable(m_phullType->GetName())));
+        m_pstringHullDescription->SetValue(StrFromNullable(m_phullType->GetDescription()));
     }
 
     void UpdatePerformanceInfo()
@@ -1248,7 +1248,7 @@ public:
                 m_pnumberEquipmentType->SetValue(ppartType->GetEquipmentType());
             }
 
-            m_pstringPartDescription->SetValue(ppartType->GetDescription()         );
+            m_pstringPartDescription->SetValue(StrFromNullable(ppartType->GetDescription())         );
 
             float   signature = ppartType->GetSignature() / trekClient.GetSide()->GetGlobalAttributeSet().GetAttribute(c_gaSignature);
             m_pnumberSignature      ->SetValue(signature / m_maxPartSignature);
@@ -1259,9 +1259,9 @@ public:
             
             
             //m_pstringPartDescription->SetValue("Part desc");
-            m_pstringPartName->SetValue(GetBuyableName(ppartType));
+            m_pstringPartName->SetValue(StrFromNullable(GetBuyableName(ppartType)));
             
-            ZString str = ZString("l") + ZString(ppartType->GetModelName()) + StrToLower(ZString("bmp"));
+            ZString str = ZString("l") + StrFromNullable(ppartType->GetModelName()) + StrToLower(ZString("bmp"));
             TRef<Image> pimage = GetModeler()->LoadImage(str, false);
             m_pwrapImagePart->SetImage(pimage); 
             
@@ -1698,7 +1698,7 @@ public:
                         bAnyItems = true;
                         m_pmenu->AddMenuItem(
                             ppartType->GetObjectID(),
-                            GetBuyableName(ppartType)
+                            StrFromNullable(GetBuyableName(ppartType))
                         );
                     }
                 }
@@ -1710,7 +1710,7 @@ public:
                         bAnyItems = true;
                         m_pmenu->AddMenuItem(
                             ppartType->GetObjectID(),
-                            GetBuyableName(ppartType)
+                            StrFromNullable(GetBuyableName(ppartType))
                         );
                     }
                 }
@@ -1751,7 +1751,7 @@ public:
                 {
                     pmenu->AddMenuItem(
                         ppartType->GetObjectID(),
-                        GetBuyableName(ppartType)
+                        StrFromNullable(GetBuyableName(ppartType))
                     );
                 }
             }
@@ -1793,7 +1793,7 @@ public:
             {
                     m_phullMenu->AddMenuItem(
                         phullType->GetObjectID(),
-                        GetBuyableName(phullType)
+                        StrFromNullable(GetBuyableName(phullType))
                     );
             }
 
@@ -1913,7 +1913,7 @@ public:
         //
 
         {
-            TRef<INameSpace> pns = m_pmodeler->GetNameSpace(m_phullType->GetModelName());
+            TRef<INameSpace> pns = m_pmodeler->GetNameSpace(StrFromNullable(m_phullType->GetModelName()));
 
             if (pns) {
                 TRef<ThingGeo> pthing = ThingGeo::Create(m_pmodeler, m_ptime);

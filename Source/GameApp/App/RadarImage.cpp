@@ -101,7 +101,7 @@ class RadarImageImpl : public RadarImage {
         }
     };
 
-    typedef TList<TextData> TextDataList;
+    typedef std::deque<TextData> TextDataList;
 
     //////////////////////////////////////////////////////////////////////////////
     //
@@ -390,9 +390,9 @@ public:
         {
             Point   positionLabel = positionObject + positionIcon;
             if (maskBrackets & (c_maskTarget | c_maskAccepted | c_maskThreat))
-                m_listTextData.PushEnd(TextData(pszName, range, shield, hull, fill, cmd, cid, positionLabel, directionCenter, colorOther));
+                m_listTextData.push_back(TextData(pszName, range, shield, hull, fill, cmd, cid, positionLabel, directionCenter, colorOther));
             else
-                m_listTextData.PushFront(TextData(pszName, range, shield, hull, fill, cmd, cid, positionLabel, directionCenter, colorOther));
+                m_listTextData.push_front(TextData(pszName, range, shield, hull, fill, cmd, cid, positionLabel, directionCenter, colorOther));
         }
     }
 
@@ -1095,10 +1095,10 @@ public:
 
             float heightFont = float(pfont->GetHeight());
 
-            TextDataList::Iterator iter(m_listTextData);
-            while (!iter.End())
+            auto iter = m_listTextData.begin();
+            while (iter != m_listTextData.end())
             {
-                const TextData& data = iter.Value();
+                const TextData& data = *iter;
 
                 float   lines = 0.0f;
                 float   width = 0.0f;
@@ -1190,7 +1190,7 @@ public:
 
                 if (data.m_pszName[0] != '\0')
                 {
-                    pcontext->DrawString(pfont, data.m_color, offset, ZString(data.m_pszName));
+                    pcontext->DrawString(pfont, data.m_color, offset, StrFromNullable(data.m_pszName));
                     offset.SetY(offset.Y() - heightFont);
                 }
 
@@ -1252,10 +1252,10 @@ public:
                     }
                 }
 
-                iter.Next();
+                ++iter;
             }
 
-            m_listTextData.SetEmpty();
+            m_listTextData.clear();
         }
     }
 };

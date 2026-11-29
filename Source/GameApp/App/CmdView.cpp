@@ -279,13 +279,13 @@ const Color g_colorDown(2 / 255.0f, 84 / 255.0f, 84 / 255.0f);
 
 ImageStringPane::ImageStringPane(LPCSTR szText, LPCSTR szImage, bool bUp, int Layout)
 {
-    m_pStringPane = new StringPane(szText, TrekResources::SmallFont());
+    m_pStringPane = new StringPane(StrFromNullable(szText), TrekResources::SmallFont());
     m_pStringPane->SetTextColor(bUp ? g_colorUp : g_colorDown);
 
     TRef<SurfacePane> pSurfacePane;
 
     if (szImage)
-        pSurfacePane = new SurfacePane(GetModeler()->LoadSurface(szImage, true));
+        pSurfacePane = new SurfacePane(GetModeler()->LoadSurface(StrFromNullable(szImage), true));
 
     TRef<RowPane> pRow = new RowPane();
 
@@ -316,7 +316,7 @@ void ImageStringPane::UpdateLayout()
 
 void ImageStringPane::SetString(LPCSTR szText)
 {
-    m_pStringPane->SetString(szText);
+    m_pStringPane->SetString(StrFromNullable(szText));
 }
 
 

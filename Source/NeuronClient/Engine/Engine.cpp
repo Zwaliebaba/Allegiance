@@ -15,8 +15,6 @@
 
 class EngineImpl : public PrivateEngine {
 private:
-    typedef TList<PrivateSurface*>  SurfaceList;
-
     //
     // State
     //
@@ -32,12 +30,6 @@ private:
     TRef<D3D11Device>         m_pdevice;
     bool                      m_bDeviceFailed;
 
-    //
-    // Surface Cache
-    //
-
-    SurfaceList               m_listSurfaces;
-    SurfaceList               m_listDeviceFormatSurfaces;
     std::vector<TRef<PixelFormat>>  m_ppfs;
 
 public:
@@ -414,9 +406,6 @@ public:
 
     void RemovePrivateSurface(PrivateSurface* psurface) override
     {
-        m_listDeviceFormatSurfaces.Remove(psurface);
-        m_listSurfaces.Remove(psurface);
-
         if (m_pdevice != nullptr) {
             m_pdevice->RemoveSurface(psurface);
         }
@@ -424,12 +413,6 @@ public:
 
     TRef<PrivateSurface> AddSurface(PrivateSurface* psurface, bool bDevice)
     {
-        m_listSurfaces.PushEnd(psurface);
-
-        if (bDevice) {
-            m_listDeviceFormatSurfaces.PushEnd(psurface);
-        }
-
         return psurface;
     }
 

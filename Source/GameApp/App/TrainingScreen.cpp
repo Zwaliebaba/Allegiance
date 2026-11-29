@@ -587,17 +587,17 @@ public:
     //////////////////////////////////////////////////////////////////////////////
     bool OnTryLogon (void)
     {
-        TList<TRef<LANServerInfo> > listResults;
+        std::vector<TRef<LANServerInfo> > listResults;
 
         // try ten times
         int iTryCount = 10;
-        while (iTryCount-- && (listResults.GetCount () == 0) && !HasServerExited ())
+        while (iTryCount-- && (listResults.size () == 0) && !HasServerExited ())
         {
             // initiate a query for the local server
             trekClient.FindStandaloneServersByName ("127.0.0.1", listResults);
 
             // now, for 6 seconds, check to see if we found it every half second
-            for (int i = 0; (i < 12) && (listResults.GetCount () == 0) && !HasServerExited (); i++)
+            for (int i = 0; (i < 12) && (listResults.size () == 0) && !HasServerExited (); i++)
             {
                 Sleep (500);
                 trekClient.FindStandaloneServersByName (nullptr, listResults);
@@ -605,18 +605,18 @@ public:
         }
 
         // if we found a server...
-        if (listResults.GetCount () == 1)
+        if (listResults.size () == 1)
         {
             // there should be only one game on the server
-            TList<TRef<LANServerInfo> >::Iterator iterNew(listResults);
-            if (iterNew.Value ()->strGameName == TRAINING_MISSION_7_GAME_NAME)
+            const TRef<LANServerInfo>& pserverInfo = listResults.front();
+            if (pserverInfo->strGameName == TRAINING_MISSION_7_GAME_NAME)
             {
                 // set ourselves to not be in the lobby
                 trekClient.SetIsLobbied(false);
 
                 // set up the connection info
                 BaseClient::ConnectInfo     ci;
-                ci.guidSession = iterNew.Value ()->guidSession;
+                ci.guidSession = pserverInfo->guidSession;
                 Bounded::Copy(ci.szName, "Cadet");
 
                 // we try five times
@@ -654,7 +654,7 @@ public:
             // report the number of servers found as a diagnostic
             #ifdef _DEBUG
             char    szBuffer[256];
-            Bounded::Format(szBuffer, "Found %d servers.\n", listResults.GetCount ());
+            Bounded::Format(szBuffer, "Found %d servers.\n", (int)listResults.size ());
             debugf (szBuffer);
             #endif
         }
@@ -681,7 +681,7 @@ public:
     void OnLogonGameServerFailed(bool bRetry, const char* szReason) override
     {
         // tell the user why the logon failed
-        TRef<IMessageBox> pmsgBox = CreateMessageBox(szReason);
+        TRef<IMessageBox> pmsgBox = CreateMessageBox(StrFromNullable(szReason));
         GetWindow()->GetPopupContainer()->OpenPopup(pmsgBox, false);
     }
 

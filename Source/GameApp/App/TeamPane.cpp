@@ -45,7 +45,7 @@ static void DrawAutoDonateIcon(PlayerInfo*          pplayer,
             }
         }
 
-        TRef<Image> pimageDonateTo = GetModeler()->LoadImage(pszDonateIcon, true);
+        TRef<Image> pimageDonateTo = GetModeler()->LoadImage(StrFromNullable(pszDonateIcon), true);
     
         WinPoint pntDonateTo = WinPoint(0, 0);
         psurface->BitBlt(pntDonateTo, pimageDonateTo->GetSurface());
@@ -152,7 +152,7 @@ public:
                     TrekResources::SmallBoldFont(),
                     Color(0.617f, 0.0f, 0.156f),
                     WinPoint(17, 2),
-                    pplayer->CharacterName()
+                    StrFromNullable(pplayer->CharacterName())
                     );
             }
             else
@@ -161,7 +161,7 @@ public:
                     TrekResources::SmallFont(),
                     Color::White(),
                     WinPoint(17, 2),
-                    pplayer->CharacterName()
+                    StrFromNullable(pplayer->CharacterName())
                     );
             }
             
@@ -314,7 +314,7 @@ public:
                   TrekResources::SmallFont(),
                   Color::White(),
                   WinPoint(1, 2),
-                  CensorBadWords (m_pMission->SideName(pitem->GetSideID()))
+                  CensorBadWords (StrFromNullable(m_pMission->SideName(pitem->GetSideID())))
                   );
               psurface->RestoreClipRect(rectClipOld);
               
@@ -403,7 +403,7 @@ public:
               IcivilizationIGC* pciv = pside ? pside->GetCivilization() : nullptr;
               ZString str;
               
-              str = ZString("icon") + StrToLower(ZString(pciv->GetIconName())) + ZString("bmp");
+              str = ZString("icon") + StrToLower(StrFromNullable(pciv->GetIconName())) + ZString("bmp");
               TRef<Image> pimageCiv = GetModeler()->LoadImage(str, true);
               
               psurface->BitBlt(WinPoint(2, 2), pimageCiv->GetSurface());
@@ -552,7 +552,7 @@ public:
                 
                 TRef<IMenuItem> pitem =
                     m_pcomboTeams->AddItem(
-                    CensorBadWords (trekClient.MyMission()->SideName(sideID)) + ZString("  (") + StrFromInt(trekClient.MyMission()->SideNumPlayers(sideID)) + ZString(")"),
+                    CensorBadWords (StrFromNullable(trekClient.MyMission()->SideName(sideID))) + ZString("  (") + StrFromInt(trekClient.MyMission()->SideNumPlayers(sideID)) + ZString(")"),
                     sideID,
                     color
                     );
@@ -1321,7 +1321,7 @@ public:
         if (psector == nullptr)
             return "unknown";
         else
-            return psector->GetName();
+            return StrFromNullable(psector->GetName());
     }
     
     
@@ -1356,7 +1356,7 @@ public:
             if (phull == nullptr)
                 strShip = "<none>";
             else
-                strShip = phull->GetName();
+                strShip = StrFromNullable(phull->GetName());
         }
         
         return strShip;
@@ -1582,7 +1582,7 @@ class ExpandedTeamPane : public TeamPane
             psurface->DrawString(
                 pfont, color,   
                 WinPoint(17, 2),
-                pplayer->CharacterName()
+                StrFromNullable(pplayer->CharacterName())
                 );
             psurface->RestoreClipRect(rectClipOld);
             

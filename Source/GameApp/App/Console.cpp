@@ -722,7 +722,7 @@ public:
         m_pns->AddMember("Kills",  m_pnumberKills =  new ModifiableNumber(0));
 
         // Verb & recipient button bars
-        m_pnsDisplays = GetModeler()->GetNameSpace(pszFileName);
+        m_pnsDisplays = GetModeler()->GetNameSpace(StrFromNullable(pszFileName));
 
         m_omRecipientsVisible = OverlayMask(m_pnsDisplays->FindNumber("RecipientsVisibleOM", 0.0f));
 
@@ -849,7 +849,7 @@ public:
         {
             IclusterIGC*    pcluster = trekClient.GetCluster();
             if (pcluster)
-                m_pstringSectorName->SetValue(pcluster->GetName());
+                m_pstringSectorName->SetValue(StrFromNullable(pcluster->GetName()));
         }
 
         {
@@ -1397,7 +1397,7 @@ public:
 
                     }
                 }
-                m_pstringChatRecipient->SetValue(CensorBadWords (pszRecipient));
+                m_pstringChatRecipient->SetValue(CensorBadWords (StrFromNullable(pszRecipient)));
             }
         }
     }
@@ -3204,7 +3204,7 @@ public:
         // unload the namespace so that the displays will go away when we are 
         // finished with them.
 
-        GetModeler()->UnloadNameSpace(pszFileName);
+        GetModeler()->UnloadNameSpace(StrFromNullable(pszFileName));
     }
 
 private:

@@ -68,9 +68,9 @@ public:
     bool  Write(DWORD value);
     bool  Write(int   value);
     bool  Write(float value);
-    bool  Write(const ZString& str);
-    bool  WriteString(const ZString& str);
-    bool  WriteAlignedString(const ZString& str);
+    bool  Write(const std::string& str);
+    bool  WriteString(const std::string& str);
+    bool  WriteAlignedString(const std::string& str);
     bool  WritePad(int length);
 
     template<class Type>

@@ -49,6 +49,7 @@ public:
         }
     };
 
+private:
     //////////////////////////////////////////////////////////////////////////////
     //
     // members
@@ -63,10 +64,11 @@ public:
     TRef<PagePane>   m_ppageMain;
     TRef<PagePane>   m_ppageSecondary;
     TRef<NavPane>    m_pnavPane;
-    TList<ZString>   m_listHistory;
+    std::vector<ZString> m_listHistory;
     TRef<ScrollPane> m_pscrollMain;
     TRef<ScrollPane> m_pscrollSecondary;
 
+public:
     //////////////////////////////////////////////////////////////////////////////
     //
     // Constructor
@@ -194,7 +196,7 @@ public:
 
     void DoSetTopic()
     {
-        const ZString& str = m_listHistory.GetFront();
+        const ZString& str = m_listHistory.back();
 
         m_pnavPane->SetTopic(str);
         m_ppageMain->SetTopic(m_pns, str);
@@ -211,8 +213,8 @@ public:
 
     bool OnButtonBack()
     {
-        if (m_listHistory.GetCount() > 1) {
-            m_listHistory.PopFront();
+        if (m_listHistory.size() > 1) {
+            m_listHistory.pop_back();
             DoSetTopic();
         }
         return true;
@@ -220,8 +222,8 @@ public:
 
     bool OnMainTopic(const ZString& str)
     {
-        if (m_listHistory.GetFront()   != str) {
-            m_listHistory.PushFront(str);
+        if (m_listHistory.back()   != str) {
+            m_listHistory.push_back(str);
             DoSetTopic();
         }
         return true;
@@ -247,8 +249,8 @@ public:
 
     void SetTopic(const ZString& str) override
     {
-        m_listHistory.SetEmpty();
-        m_listHistory.PushFront(str);
+        m_listHistory.clear();
+        m_listHistory.push_back(str);
         DoSetTopic();
     }
 

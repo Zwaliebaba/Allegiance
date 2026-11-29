@@ -683,9 +683,9 @@ private:
     TRef<IntegerEventSourceImpl>   m_peventSource;
     TRef<IntegerEventSourceImpl>   m_peventMouseEnterWhileEnabledSource;
     TRef<IEventSink>               m_peventSink;
-    TMap<TRef<IEventSource>, int>  m_mapEventSources;
-    TMap<TRef<IEventSource>, int>  m_mapMouseEnterWhileEnabledSources;
-    TMap<int, TRef<ButtonPane> >   m_mapButtonPanes;
+    std::map<TRef<IEventSource>, int>  m_mapEventSources;
+    std::map<TRef<IEventSource>, int>  m_mapMouseEnterWhileEnabledSources;
+    std::map<int, TRef<ButtonPane> >   m_mapButtonPanes;
     TRef<Pane>                     m_pRowPane;
     int                            m_nCmdSelected;
     bool                           m_bActAsTabs;
@@ -709,18 +709,14 @@ public:
     ~ButtonBarPaneImpl()
     {
         {
-            TMap<TRef<IEventSource>, int>::Iterator iter(m_mapMouseEnterWhileEnabledSources);
-            while (!iter.End()) {
-                iter.Key()->RemoveSink(m_peventSink);
-                iter.Next();
+            for (const auto& entry : m_mapMouseEnterWhileEnabledSources) {
+                entry.first->RemoveSink(m_peventSink);
             }
         }
 
         {
-            TMap<TRef<IEventSource>, int>::Iterator iter(m_mapEventSources);
-            while (!iter.End()) {
-                iter.Key()->RemoveSink(m_peventSink);
-                iter.Next();
+            for (const auto& entry : m_mapEventSources) {
+                entry.first->RemoveSink(m_peventSink);
             }
         }
     }
@@ -729,21 +725,21 @@ public:
     {
         int nCmd;
 
-        if (m_mapMouseEnterWhileEnabledSources.Find(pevent, nCmd))
+        if (MapLookup::Find(m_mapMouseEnterWhileEnabledSources, pevent, nCmd))
         {
             m_peventMouseEnterWhileEnabledSource->Trigger(nCmd);
         }
         else
         {
-            ZVerify(m_mapEventSources.Find(pevent, nCmd));
+            ZVerify(MapLookup::Find(m_mapEventSources, pevent, nCmd));
 
             if (m_bActAsTabs) {
                 TRef<ButtonPane> pButtonPane;
                 if (m_nCmdSelected != -1) {
-                    ZVerify(m_mapButtonPanes.Find(m_nCmdSelected, pButtonPane));
+                    ZVerify(MapLookup::Find(m_mapButtonPanes, m_nCmdSelected, pButtonPane));
                     pButtonPane->SetChecked(false);
                 }
-                ZVerify(m_mapButtonPanes.Find(nCmd, pButtonPane));
+                ZVerify(MapLookup::Find(m_mapButtonPanes, nCmd, pButtonPane));
                 pButtonPane->SetChecked(true);
                 m_nCmdSelected = nCmd;
             }
@@ -767,20 +763,16 @@ public:
     void RemoveAll() override
     {
         {
-            TMap<TRef<IEventSource>, int>::Iterator iter(m_mapMouseEnterWhileEnabledSources);
-            while (!iter.End()) {
-                iter.Key()->RemoveSink(m_peventSink);
-                iter.Next();
+            for (const auto& entry : m_mapMouseEnterWhileEnabledSources) {
+                entry.first->RemoveSink(m_peventSink);
             }
-            m_mapMouseEnterWhileEnabledSources.SetEmpty();
+            m_mapMouseEnterWhileEnabledSources.clear();
         }
         {
-            TMap<TRef<IEventSource>, int>::Iterator iter(m_mapEventSources);
-            while (!iter.End()) {
-                iter.Key()->RemoveSink(m_peventSink);
-                iter.Next();
+            for (const auto& entry : m_mapEventSources) {
+                entry.first->RemoveSink(m_peventSink);
             }
-            m_mapEventSources.SetEmpty();
+            m_mapEventSources.clear();
         }
         m_pRowPane->RemoveAllChildren();
     }
@@ -789,17 +781,17 @@ public:
     {
         ZAssert(nCmd != -1);
         TRef<IEventSource> pEventSource = pPane->GetEventSource();
-        m_mapEventSources.Set(pEventSource, nCmd);
+        m_mapEventSources[pEventSource] = nCmd;
         pEventSource->AddSink(m_peventSink);
         
         TRef<IEventSource> pEnterEventSource = pPane->GetMouseEnterWhileEnabledEventSource();
-        m_mapMouseEnterWhileEnabledSources.Set(pEnterEventSource, nCmd);
+        m_mapMouseEnterWhileEnabledSources[pEnterEventSource] = nCmd;
         pEnterEventSource->AddSink(m_peventSink);
 
-        m_mapButtonPanes.Set(nCmd, pPane);
+        m_mapButtonPanes[nCmd] = pPane;
         m_pRowPane->InsertAtBottom(pPane);
 
-        if (m_bActAsTabs && m_mapButtonPanes.Count() == 1) {
+        if (m_bActAsTabs && m_mapButtonPanes.size() == 1) {
             m_nCmdSelected = nCmd;
             pPane->SetChecked(true);
             pPane->SetChecked2(false);
@@ -809,49 +801,49 @@ public:
     void SetHidden(int nCmd, bool bHidden) override
     {
         TRef<ButtonPane> pButtonPane;
-        ZVerify(m_mapButtonPanes.Find(nCmd, pButtonPane));
+        ZVerify(MapLookup::Find(m_mapButtonPanes, nCmd, pButtonPane));
         pButtonPane->SetHidden(bHidden);
     }
 
     void SetEnabled(int nCmd, bool bEnabled) override
     {
         TRef<ButtonPane> pButtonPane;
-        ZVerify(m_mapButtonPanes.Find(nCmd, pButtonPane));
+        ZVerify(MapLookup::Find(m_mapButtonPanes, nCmd, pButtonPane));
         pButtonPane->SetEnabled(bEnabled);
     }
 
     void SetChecked(int nCmd, bool bChecked) override
     {
         TRef<ButtonPane> pButtonPane;
-        ZVerify(m_mapButtonPanes.Find(nCmd, pButtonPane));
+        ZVerify(MapLookup::Find(m_mapButtonPanes, nCmd, pButtonPane));
         pButtonPane->SetChecked(bChecked);
     }
 
     void SetChecked2(int nCmd, bool bChecked) override
     {
         TRef<ButtonPane> pButtonPane;
-        ZVerify(m_mapButtonPanes.Find(nCmd, pButtonPane));
+        ZVerify(MapLookup::Find(m_mapButtonPanes, nCmd, pButtonPane));
         pButtonPane->SetChecked2(bChecked);
     }
 
     bool GetEnabled(int nCmd) override
     {
         TRef<ButtonPane> pButtonPane;
-        ZVerify(m_mapButtonPanes.Find(nCmd, pButtonPane));
+        ZVerify(MapLookup::Find(m_mapButtonPanes, nCmd, pButtonPane));
         return pButtonPane->GetEnabled();
     }
 
     bool GetChecked(int nCmd) override
     {
         TRef<ButtonPane> pButtonPane;
-        ZVerify(m_mapButtonPanes.Find(nCmd, pButtonPane));
+        ZVerify(MapLookup::Find(m_mapButtonPanes, nCmd, pButtonPane));
         return pButtonPane->GetChecked();
     }
 
     bool GetChecked2(int nCmd) override
     {
         TRef<ButtonPane> pButtonPane;
-        ZVerify(m_mapButtonPanes.Find(nCmd, pButtonPane));
+        ZVerify(MapLookup::Find(m_mapButtonPanes, nCmd, pButtonPane));
         return pButtonPane->GetChecked2();
     }
 
@@ -870,12 +862,12 @@ public:
         if (m_bActAsTabs) {
             TRef<ButtonPane> pButtonPane;
             if (m_nCmdSelected != -1) {
-                ZVerify(m_mapButtonPanes.Find(m_nCmdSelected, pButtonPane));
+                ZVerify(MapLookup::Find(m_mapButtonPanes, m_nCmdSelected, pButtonPane));
                 pButtonPane->SetChecked(false);
                 pButtonPane->SetChecked2(false);
             }
             if (nCmd != -1) {
-                ZVerify(m_mapButtonPanes.Find(nCmd, pButtonPane));
+                ZVerify(MapLookup::Find(m_mapButtonPanes, nCmd, pButtonPane));
                 pButtonPane->SetChecked(true);
                 m_nCmdSelected = nCmd;
             }

@@ -256,7 +256,7 @@ private:
                     TrekResources::SmallFont(),
                     Color::White(),
                     WinPoint(m_viColumns[0], m_nHeight * 1/2 - 8),
-                    StrToUpper(CensorBadWords (m_pMission->SideName(pitem->GetSideID())))
+                    StrToUpper(CensorBadWords (StrFromNullable(m_pMission->SideName(pitem->GetSideID()))))
                 );
                 psurface->RestoreClipRect(rectClipOld);
 
@@ -352,7 +352,7 @@ private:
                 TrekResources::SmallFont(),
                 color,
                 WinPoint(0, 0),
-                pplayer->CharacterName()
+                StrFromNullable(pplayer->CharacterName())
             );
             psurface->RestoreClipRect(rectClipOld);
 
@@ -458,7 +458,7 @@ private:
         void SetCivilization(IcivilizationIGC* pciv)
         {
             m_pimageCivIcon = GetModeler()->LoadImage(
-                ZString("icon") + StrToLower(ZString(pciv->GetIconName())) + ZString("bmp"), true
+                ZString("icon") + StrToLower(StrFromNullable(pciv->GetIconName())) + ZString("bmp"), true
                 );
         }
 
@@ -560,7 +560,7 @@ private:
             else 
                 strMainText = GetCivString("Default", pns);
 
-            Bounded::Format(cbTemp, nMaxText, strMainText.c_str(), CensorBadWords (trekClient.GetSide()->GetName()).c_str(), trekClient.GetBriefingText().c_str(), GetCivListString().c_str());
+            Bounded::Format(cbTemp, nMaxText, strMainText.c_str(), CensorBadWords (StrFromNullable(trekClient.GetSide()->GetName())).c_str(), trekClient.GetBriefingText().c_str(), GetCivListString().c_str());
             strResult = cbTemp;
 
             if (misparams.IsArtifactsGame() || misparams.IsFlagsGame() || misparams.IsCountdownGame() 
@@ -696,7 +696,7 @@ private:
                 if (trekClient.MyPlayerInfo()->GetShip()->GetPilotType() == c_ptCheatPlayer 
                     || linkCiv->data()->GetObjectID() < 300)        
 
-                    m_pcomboCiv->AddItem(linkCiv->data()->GetName(), linkCiv->data()->GetObjectID());
+                    m_pcomboCiv->AddItem(StrFromNullable(linkCiv->data()->GetName()), linkCiv->data()->GetObjectID());
             }
 
             m_peditPaneTeamName->SetHidden(true);
@@ -750,7 +750,7 @@ private:
 
         void UpdateNameAndSquad()
         {
-            m_peditPaneTeamName->SetString(trekClient.MyMission()->SideName(trekClient.GetSideID()));
+            m_peditPaneTeamName->SetString(StrFromNullable(trekClient.MyMission()->SideName(trekClient.GetSideID())));
             
             if (trekClient.GetSide()->GetSquadID() != NA)
                 m_pcomboSquad->SetSelection(trekClient.GetSide()->GetSquadID());
@@ -777,12 +777,11 @@ private:
             // add the squads list
             m_pcomboSquad->ClearContents();
             
-            for (TList<SquadMembership>::Iterator iterSquad(trekClient.GetSquadMemberships());
-                !iterSquad.End(); iterSquad.Next())
+            for (const SquadMembership& squad : trekClient.GetSquadMemberships())
             {
-                if (iterSquad.Value().GetIsLeader() || iterSquad.Value().GetIsAssistantLeader()
-                       || iterSquad.Value().GetID() == trekClient.GetSide()->GetSquadID())
-                    m_pcomboSquad->AddItem(iterSquad.Value().GetName(), iterSquad.Value().GetID());
+                if (squad.GetIsLeader() || squad.GetIsAssistantLeader()
+                       || squad.GetID() == trekClient.GetSide()->GetSquadID())
+                    m_pcomboSquad->AddItem(StrFromNullable(squad.GetName()), squad.GetID());
             }
 
             UpdateNameAndSquad();
@@ -1250,17 +1249,17 @@ public:
 
     void UpdateTitleText()
     {   
-        ZString str = StrToUpper(ZString(m_pMission->Name()));
-        m_ptextTitle->SetString(((strcmp(str.c_str(), "") != 0) ? CensorBadWords (m_pMission->Name()) : ZString("THIS GAME")));
+        ZString str = StrToUpper(StrFromNullable(m_pMission->Name()));
+        m_ptextTitle->SetString(((strcmp(str.c_str(), "") != 0) ? CensorBadWords (StrFromNullable(m_pMission->Name())) : ZString("THIS GAME")));
     }
     
     void UpdatePromptText()
     {
         if (trekClient.GetSideID() != NA && trekClient.GetSideID() != SIDE_TEAMLOBBY)
-            m_ptextPrompt->SetString(StrToUpper(ZString(trekClient.GetShip()->GetName())) 
-                + ZString(", YOU ARE ON TEAM ") + StrToUpper(CensorBadWords (ZString(trekClient.GetSide()->GetName()))));
+            m_ptextPrompt->SetString(StrToUpper(StrFromNullable(trekClient.GetShip()->GetName())) 
+                + ZString(", YOU ARE ON TEAM ") + StrToUpper(CensorBadWords (StrFromNullable(trekClient.GetSide()->GetName()))));
         else
-            m_ptextPrompt->SetString(StrToUpper(ZString(trekClient.GetShip()->GetName())) 
+            m_ptextPrompt->SetString(StrToUpper(StrFromNullable(trekClient.GetShip()->GetName())) 
                 + ZString(" -- you need to pick a team"));
     }
 
@@ -1408,7 +1407,7 @@ public:
                     }
                     else
                     {
-                        m_ptextStatus->SetString(StrToUpper(CensorBadWords (ZString(trekClient.GetCore()->GetSide(idBlockingSide)->GetName()))));
+                        m_ptextStatus->SetString(StrToUpper(CensorBadWords (StrFromNullable(trekClient.GetCore()->GetSide(idBlockingSide)->GetName()))));
                         m_ptextStatus2->SetString(ZString("IS ") + szBlockingReason);
                     }
                     m_pbuttonStart->SetEnabled(false);
@@ -1675,7 +1674,7 @@ public:
         TRef<Image> pimage;
 
         if (pside && m_sideCurrent != SIDE_TEAMLOBBY && pside->GetShips()->n() > 0) {
-            ZString str = StrToLower(ZString(pside->GetCivilization()->GetIconName())) + "lobbybmp";
+            ZString str = StrToLower(StrFromNullable(pside->GetCivilization()->GetIconName())) + "lobbybmp";
 
             m_pwrapImageCiv->SetImage(GetModeler()->LoadImage(str, true));
         } else {

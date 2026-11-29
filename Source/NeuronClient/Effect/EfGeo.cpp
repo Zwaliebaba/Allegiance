@@ -374,7 +374,7 @@ protected:
         }
     };
 
-    TList<TRef<PulseData> > m_pulseData;
+    std::list<TRef<PulseData> > m_pulseData;
     float                   m_fTime;
     TRef<Geo>               m_pSphere;
     TRef<Surface>           m_pTexture;
@@ -389,7 +389,7 @@ public:
     void    AddPulse (float fExplodeTime, float fRadius, const Vector& vecPosition, const Color& color) override 
     {
         float   fStartTime = GetTime()->GetValue();
-        m_pulseData.PushFront (new PulseData (fStartTime, fExplodeTime, (fRadius / m_pSphere->GetRadius (Matrix::GetIdentity ())) * 0.5f, vecPosition, color));
+        m_pulseData.push_front (new PulseData (fStartTime, fExplodeTime, (fRadius / m_pSphere->GetRadius (Matrix::GetIdentity ())) * 0.5f, vecPosition, color));
     }
 
     void    Evaluate() override
@@ -404,16 +404,16 @@ public:
 
     void    RenderCallback(Context* pcontext) override
     {
-        TList<TRef<PulseData> >::Iterator   iter (m_pulseData);
+        auto iter = m_pulseData.begin();
 
         // Rendering modes
         pcontext->SetBlendMode (BlendModeAdd);
         pcontext->SetShadeMode (ShadeModeGlobalColor);
         pcontext->SetTexture (m_pTexture);
 
-        while (! iter.End ())
+        while (iter != m_pulseData.end())
         {
-            TRef<PulseData>  pGeo = iter.Value ();
+            TRef<PulseData>  pGeo = *iter;
 
             // compute the time
             float   fTimeUntilExplosion = pGeo->m_fExplodeTime - (m_fTime -  pGeo->m_fStartTime);
@@ -423,7 +423,7 @@ public:
                 if (fTimeUntilExplosion <= -fEffectDuration)
                 {
                     // the effect has expired, so remove this node and move on to the next one
-                    iter.Remove ();
+                    iter = m_pulseData.erase(iter);
                 }
                 else
                 {
@@ -443,13 +443,13 @@ public:
                     pcontext->PopState ();
 
                     // skip to the next node in the list
-                    iter.Next ();
+                    ++iter;
                 }
             }
             else
             {
                 // skip to the next node in the list
-                iter.Next ();
+                ++iter;
             }
         }
     }
@@ -635,7 +635,7 @@ private:
         float  m_timeStart;
     };
 
-    typedef TList<HullHitData, DefaultNoEquals> HullHitDataList;
+    typedef std::list<HullHitData> HullHitDataList;
 
     HullHitDataList m_listHullHitData;
     TRef<Surface>   m_psurfaceNormal;
@@ -653,9 +653,9 @@ public:
 
     void AddHullHit(const Vector& vecPosition, const Vector& vecNormal) override
     {
-        m_listHullHitData.PushFront();
+        m_listHullHitData.emplace_front();
 
-        HullHitData& data = m_listHullHitData.GetFront();
+        HullHitData& data = m_listHullHitData.front();
 
         data.m_position = vecPosition;
         data.m_normal   = vecNormal;
@@ -675,10 +675,10 @@ public:
     {
         float timeCurrent = GetTime()->GetValue();
 
-        HullHitDataList::Iterator iter(m_listHullHitData);
+        auto iter = m_listHullHitData.begin();
 
-        while (!iter.End()) {
-            HullHitData& data = iter.Value();
+        while (iter != m_listHullHitData.end()) {
+            HullHitData& data = *iter;
             Color color(1, 1, 1);
 
             float maxSize = 2.0f;
@@ -721,9 +721,9 @@ public:
             //
 
             if (scale == maxSize) {
-                iter.Remove();
+                iter = m_listHullHitData.erase(iter);
             } else {
-                iter.Next();
+                ++iter;
             }
         }
     }

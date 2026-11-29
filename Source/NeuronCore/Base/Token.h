@@ -24,16 +24,16 @@ public:
     const int Symbol;
 
 private:
-    TMap<ZString, int> m_symbolMap;
-    TMap<int, ZString> m_tokenMap;
+    std::map<std::string, int> m_symbolMap;
+    std::map<int, std::string> m_tokenMap;
 
     int     m_idFree;
     int     m_type;
-    ZString m_string;
+    std::string m_string;
     float   m_numberValue;
     int     m_line;
 
-    ZString m_strError;
+    std::string m_strError;
 
     PCC  m_pcc;
     PCC  m_pccEnd;
@@ -54,8 +54,8 @@ private:
 protected:
     TextTokenImpl(PCC pcc, int length);
 
-    int AddSymbol(const ZString& str);
-    int AddToken(const ZString& str);
+    int AddSymbol(const std::string& str);
+    int AddToken(const std::string& str);
 
     virtual bool IsSymbolChar(char ch);
     virtual int ParseToken(PCC& pcc);
@@ -67,15 +67,15 @@ public:
     // IToken members
     //
 
-    void SetError(const ZString& szerror);
+    void SetError(const std::string& szerror);
     void SetErrorUnexpected();
     bool Error();
 
     void Next();
     bool MoreTokens();
     bool Is(int id, bool bError);
-    bool IsSymbol(ZString& str, bool bError);
-    bool IsString(ZString& str, bool bError);
+    bool IsSymbol(std::string& str, bool bError);
+    bool IsString(std::string& str, bool bError);
     bool IsNumber(float& number, bool bError);
 };
 
@@ -98,8 +98,8 @@ public:
     CommandLineToken(PCC& pcc, int length);
 
     bool MoreTokens();
-    bool IsMinus(ZString& str);
-    bool IsString(ZString& str);
+    bool IsMinus(std::string& str);
+    bool IsString(std::string& str);
     bool IsNumber(float& number);
     void Skip();
 };
