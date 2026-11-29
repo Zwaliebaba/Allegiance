@@ -88,9 +88,6 @@ class Device3D : public IDevice3D {
     VertexScreen* m_pvertexScreenBuffer;
     int           m_countVertexScreenBuffer;
 
-    MeshIndex*    m_pindexBuffer;
-    int           m_countIndexBuffer;
-
     //
     // Performance counters
     //
@@ -121,8 +118,6 @@ public:
         m_pvertexScreenBuffer(nullptr),
         m_countVertexScreenBuffer(0),
 
-        m_pindexBuffer(nullptr),
-        m_countIndexBuffer(0),
 
         m_bClip(true),
         m_shadeMode(ShadeModeGouraud),
@@ -217,9 +212,6 @@ public:
             free(m_pvertexScreenBuffer);
         }
 
-        if (m_pindexBuffer) {
-            free(m_pindexBuffer);
-        }
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -545,14 +537,6 @@ public:
         }
     }
 
-    void SizeIndexBuffer(int count)
-    {
-        if (m_countIndexBuffer < count) {
-            m_countIndexBuffer = count;
-            m_pindexBuffer = (MeshIndex*)realloc(m_pindexBuffer, sizeof(MeshIndex) * count);
-        }
-    }
-
     //////////////////////////////////////////////////////////////////////////////
     //
     // Vertex Buffers
@@ -573,122 +557,6 @@ public:
 
     //////////////////////////////////////////////////////////////////////////////
     //
-    // Draw lines using triangles
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void DrawLinesWithPolygons(const VertexScreen* pvertexInArg, int vcount, const MeshIndex* pindexInArg, int icount)
-    {
-        bool bUsingVertexBuffer = (pvertexInArg == m_pvertexScreenBuffer);
-        bool bUsingIndexBuffer  = (pindexInArg  == m_pindexBuffer       );
-
-        //
-        // Allocate space for the triangles
-        //
-
-        SizeIndexBuffer(icount + icount * 3);
-
-        VertexScreen* pvertexOut = GetVertexScreenBuffer(vcount + icount * 2) + vcount;
-        MeshIndex*    pindexOut  = m_pindexBuffer + icount;
-
-        //
-        // Figure out which source index point to use
-        //
-
-        const VertexScreen* pvertexIn = bUsingVertexBuffer ? m_pvertexScreenBuffer : pvertexInArg;
-        const MeshIndex*    pindexIn  = bUsingIndexBuffer  ? m_pindexBuffer        : pindexInArg ;
-
-        //
-        // Build all of the triangles
-        //
-
-        Vector vecUp(0, 0, 1);
-        VertexScreen* pvertex  = pvertexOut;
-        MeshIndex*    pindex   = pindexOut;
-        int           indexOut = 0;
-
-        for (int index = 0; index < icount; index += 2) {
-            const VertexScreen& vertex1 = pvertexIn[pindexIn[index    ]];
-            const VertexScreen& vertex2 = pvertexIn[pindexIn[index + 1]];
-
-            if (
-                   vertex1.x != vertex2.x 
-                || vertex1.y != vertex2.y
-            ) {
-                Vector vecForward(vertex2.x - vertex1.x, vertex2.y - vertex1.y, 0);
-                Vector vecLeft = CrossProduct(vecUp, vecForward);
-                vecLeft = vecLeft.Normalize() * m_lineWidth;
-
-                pvertex[0]          = vertex1;
-                pvertex[0].x        = vertex1.x + vecLeft.X();// * vertex1.qw;
-                pvertex[0].y        = vertex1.y + vecLeft.Y();// * vertex1.qw;
-                pvertex[0].z        = vertex1.z;
-                pvertex[0].qw       = vertex1.qw;
-                pvertex[0].u        = vertex1.u;
-                pvertex[0].v        = 0;
-                pvertex[0].color    = vertex1.color;
-                pvertex[0].specular = vertex1.specular;
-
-                pvertex[1]          = vertex1;
-                pvertex[1].x        = vertex1.x - vecLeft.X();// * vertex1.qw;
-                pvertex[1].y        = vertex1.y - vecLeft.Y();// * vertex1.qw;
-                pvertex[1].z        = vertex1.z;
-                pvertex[1].qw       = vertex1.qw;
-                pvertex[1].u        = vertex1.u;
-                pvertex[1].v        = 1;
-                pvertex[1].color    = vertex1.color;
-                pvertex[1].specular = vertex1.specular;
-
-                pvertex[2]          = vertex2;
-                pvertex[2].x        = vertex2.x + vecLeft.X();// * vertex2.qw;
-                pvertex[2].y        = vertex2.y + vecLeft.Y();// * vertex2.qw;
-                pvertex[2].z        = vertex2.z;
-                pvertex[2].qw       = vertex2.qw;
-                pvertex[2].u        = vertex2.u;
-                pvertex[2].v        = 0;
-                pvertex[2].color    = vertex2.color;
-                pvertex[2].specular = vertex2.specular;
-
-                pvertex[3]          = vertex2;
-                pvertex[3].x        = vertex2.x - vecLeft.X();// * vertex2.qw;
-                pvertex[3].y        = vertex2.y - vecLeft.Y();// * vertex2.qw;
-                pvertex[3].z        = vertex2.z;
-                pvertex[3].qw       = vertex2.qw;
-                pvertex[3].u        = vertex2.u;
-                pvertex[3].v        = 1;
-                pvertex[3].color    = vertex2.color;
-                pvertex[3].specular = vertex2.specular;
-
-                pvertex += 4;
-
-                pindex[0] = indexOut + 0;
-                pindex[1] = indexOut + 1;
-                pindex[2] = indexOut + 2;
-                pindex[3] = indexOut + 1;
-                pindex[4] = indexOut + 3;
-                pindex[5] = indexOut + 2;
-                pindex   += 6;
-                indexOut += 4;
-            }
-        }
-
-        //
-        // Update the performance counter
-        //
-
-        #ifdef EnablePerformanceCounters
-            m_countTriangles += icount;
-        #endif
-
-        //
-        // Render them
-        //
-
-        m_prasterizer->DrawTriangles(pvertexOut, pvertex - pvertexOut, pindexOut, pindex - pindexOut);
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
     // Screen Vertices
     //
     //////////////////////////////////////////////////////////////////////////////
@@ -701,8 +569,7 @@ public:
     // the matrices and lighting below, and the vertex shader transforms,
     // lights and clips them (the CPU functions that did are gone). A line
     // wider than a pixel is widened into a quad by a geometry shader
-    // (TlGs.hlsli), in pixels, as DrawLinesWithPolygons widens screen-space
-    // lines.
+    // (TlGs.hlsli), in pixels.
     //
     //////////////////////////////////////////////////////////////////////////////
 
@@ -923,15 +790,12 @@ public:
     void DrawLines(const VertexScreen* pvertex, int vcount, const MeshIndex* pindex, int icount) override
     {
         //
-        // A screen-space line wider than a pixel is built from triangles here
-        // (DrawLinesWithPolygons); model-space ones are widened on the GPU
+        // One pixel wide: no screen-space line is drawn wider (the star
+        // field's, its only user, run at the default width); model-space
+        // lines are widened on the GPU
         //
 
-        if (m_lineWidth == 0.5f) {
-            m_prasterizer->DrawLines(pvertex, vcount, pindex, icount);
-        } else {
-            DrawLinesWithPolygons(pvertex, vcount, pindex, icount);
-        }
+        m_prasterizer->DrawLines(pvertex, vcount, pindex, icount);
     }
 
     void DrawPoints(const VertexScreen* pvertex, int vcount) override

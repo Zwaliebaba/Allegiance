@@ -3,10 +3,9 @@
 // Lines wider than a pixel, for model-space geometry (Context::SetLineWidth
 // above 1): each line of the transformed list becomes a quad its width in
 // pixels across, perpendicular to the line on the screen. This is what
-// Device3D's DrawLinesWithPolygons builds from screen vertices, and what the
-// CPU transform did for model-space lines before it went: no joins and no
-// caps, texture v 0 on the line's left (y down) and 1 on its right, u along
-// it as the vertices have it.
+// Device3D's DrawLinesWithPolygons built from screen vertices for the CPU
+// transform before both went: no joins and no caps, texture v 0 on the line's
+// left (y down) and 1 on its right, u along it as the vertices have it.
 //
 // The part of a line behind the eye (w <= 0, where the projection turns
 // over) is cut off before the line is widened; the rasterizer clips the rest
