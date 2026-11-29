@@ -669,6 +669,7 @@ VOID CmapMakerIGC::GenerateRingClusters(CMapData * pMapData)
     {
         pCluster = this->GenerateNeutralCluster(pMapData, sID);
         pMapData->SetCluster(sID, pCluster, NA);
+        pCluster->Release();    // CreateObject's reference, as for the ring clusters: the map data holds it now
         sID++;
     }
 }
