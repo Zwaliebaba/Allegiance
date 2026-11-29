@@ -1858,17 +1858,16 @@ class       CshipIGC : public TmodelIGC<IshipIGC>
 
         DamageTrack*    GetDamageTrack(void) override
         {
-            return m_damageTrack;
+            return m_damageTrack.get();
         }
         void            CreateDamageTrack(void) override
         {
-            delete m_damageTrack;
-            m_damageTrack = GetMyMission()->CreateDamageTrack();
+            m_damageTrack.reset();      // the old one first: it leaves its set before the new one joins
+            m_damageTrack.reset(GetMyMission()->CreateDamageTrack());
         }
         void            DeleteDamageTrack(void) override
         {
-            delete m_damageTrack;
-            m_damageTrack = nullptr;
+            m_damageTrack.reset();
         }
         void            ResetDamageTrack(void) override
         {
@@ -2278,7 +2277,7 @@ class       CshipIGC : public TmodelIGC<IshipIGC>
         IpartIGC*           m_mountedCargos[c_maxCargo];
 
         TRef<IclusterIGC>   m_pclusterRequestRipcord;
-        DamageTrack*        m_damageTrack;
+        std::unique_ptr<DamageTrack> m_damageTrack;   // made by the mission, in its track set
 
         TRef<IshipIGC>      m_pshipAutoDonate;
 

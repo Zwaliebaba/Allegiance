@@ -207,11 +207,7 @@ void        CshipIGC::Terminate(void)
         }
     }
 
-    if (m_damageTrack)
-    {
-        delete m_damageTrack;
-        m_damageTrack = nullptr;
-    }
+    m_damageTrack.reset();
 
     //Make the ship look very dead
     m_fraction = 0.0f;
@@ -2691,11 +2687,7 @@ void CshipIGC::SetMission(ImissionIGC* pMission)
 
         // The damage track lives in the old mission's set, and its destructor reaches back into it, so it
         // cannot follow the ship to another mission or outlive this one
-        if (m_damageTrack)
-        {
-            delete m_damageTrack;
-            m_damageTrack = nullptr;
-        }
+        m_damageTrack.reset();
 
         SetSide(nullptr);
 
