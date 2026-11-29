@@ -481,6 +481,65 @@ public:
     Assert::IsTrue(CountRows(surface, centre, 4, LINE_COLOR) >= 1, L"2D wide line rows in its own colour");
     Assert::AreEqual(0, CountDrawnRows(surface, WinPoint(4, centre.Y()), 4), L"2D wide line rows past its end");
   }
+
+  // Two draws whose vertices (about 2 MB each, most of them unused padding)
+  // overrun the 4 MB vertex ring, so the second wraps it: the first must
+  // still draw from its own data
+  TEST_METHOD(DrawsThatWrapTheVertexRing)
+  {
+    constexpr int PADDED_VERTICES = 60000;
+
+    std::vector<VertexL> nearQuad = ColoredQuad(0.5f, NEAR_Z, NEAR_COLOR);
+    std::vector<VertexL> farQuad = ColoredQuad(2.0f, FAR_Z, FAR_COLOR);
+    nearQuad.resize(PADDED_VERTICES, nearQuad[0]);
+    farQuad.resize(PADDED_VERTICES, farQuad[0]);
+
+    TRef<Surface> surface = RenderLayer(
+      [&](Context* _context)
+      {
+        DrawQuad(_context, nearQuad);
+        DrawQuad(_context, farQuad);
+      });
+
+    AssertColor(surface, ImageToPixel(0.0f, 0.0f), NEAR_COLOR, L"the first draw");
+    AssertColor(surface, ImageToPixel(0.375f, 0.0f), FAR_COLOR, L"the second draw");
+  }
+
+  // 300 draws, each with its own transform (in the constants), wrap the
+  // 64 KB constant ring twice: every one must land where its transform puts it
+  TEST_METHOD(DrawsThatWrapTheConstantRing)
+  {
+    constexpr int DRAWS = 300;
+    constexpr int CELLS_PER_ROW = 16;
+    constexpr float CELL_PIXELS = 4.0f;
+
+    std::vector<VertexL> quad = ColoredQuad(1.5f, 0.0f, LINE_COLOR);
+
+    TRef<Surface> surface = Render2D(
+      [&](Context* _context)
+      {
+        for (int draw = 0; draw < DRAWS; draw++)
+        {
+          int cell = draw % (CELLS_PER_ROW * CELLS_PER_ROW);
+
+          _context->PushState();
+          _context->Translate(Point((cell % CELLS_PER_ROW + 0.5f) * CELL_PIXELS, (cell / CELLS_PER_ROW + 0.5f) * CELL_PIXELS));
+          DrawQuad(_context, quad);
+          _context->PopState();
+        }
+      });
+
+    for (int cell = 0; cell < CELLS_PER_ROW * CELLS_PER_ROW; cell++)
+    {
+      int x = static_cast<int>((cell % CELLS_PER_ROW + 0.5f) * CELL_PIXELS);
+      int y = SURFACE_PIXELS - static_cast<int>((cell / CELLS_PER_ROW + 0.5f) * CELL_PIXELS);
+
+      if (CountDrawnRows(surface, WinPoint(x, y), 1) == 0)
+      {
+        Assert::Fail((L"nothing drawn in cell " + std::to_wstring(cell)).c_str());
+      }
+    }
+  }
 };
 
 } // namespace RenderTests
