@@ -625,6 +625,9 @@ private:
 
     BallotList              m_listBallots;
 
+    // tech advancement
+    std::map<StationID, TRef<BucketStatusArray> > m_mapBucketStatusArray;
+
 public: //todo: make protected
 
     // messaging
@@ -693,9 +696,6 @@ public: //todo: make protected
     // cached time for all messages from a single FedMessaging::ReceiveMessages call
     Time                m_lastUpdate;
     Time                m_now;
-
-    // tech advancement
-    TMap<StationID, TRef<BucketStatusArray> >  m_mapBucketStatusArray;
 
     // missions
     TMapListWrapper<DWORD, MissionInfo*> m_mapMissions;

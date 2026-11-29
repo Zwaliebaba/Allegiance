@@ -207,63 +207,90 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
-// these could be implemented much more efficently if it's useful to do so
+// A std::map exposed as a List of its values, with an event that fires on each change. The values are kept
+// in descending key order, the order of the TMap this replaced, which is the order the team and game lists
+// show them in.
 template <class T, class U>
-class TMapListWrapper : public List, public TMap<T, U, ListEventSource> {
+class TMapListWrapper : public List {
 public:
-    // The base's members, for two-phase lookup (/permissive-)
-    typedef TMap<T, U, ListEventSource> MapType;
-    typedef typename MapType::Iterator Iterator;
-    using MapType::Count;
-    using MapType::GetSink;
+    using MapType = std::map<T, U, std::greater<T>>;
 
-    int           GetCount() override
+    void Set(const T& _key, const U& _value)
+    {
+        m_map.insert_or_assign(_key, _value);
+        m_sink();
+    }
+
+    bool Find(const T& _key, U& _outValue) const
+    {
+        return MapLookup::Find(m_map, _key, _outValue);
+    }
+
+    void Remove(const T& _key)
+    {
+        if (m_map.erase(_key) != 0) {
+            m_sink();
+        }
+    }
+
+    void SetEmpty()
+    {
+        m_map.clear();
+        m_sink();
+    }
+
+    int Count() const
+    {
+        return static_cast<int>(m_map.size());
+    }
+
+    const MapType& Items() const
+    {
+        return m_map;
+    }
+
+    ListEventSource& GetSink()
+    {
+        return m_sink;
+    }
+
+    // List
+
+    int GetCount() override
     {
         return Count();
     }
 
-    ItemID        GetItem(int index) override
+    // A negative index gives the first value, as it always has
+    ItemID GetItem(int _index) override
     {
-        Iterator iter(*this);
-
-        for (int currentIndex = 0; !iter.End() && currentIndex < index; currentIndex++)
-        {
-            iter.Next();
+        auto item = m_map.begin();
+        for (int step = 0; item != m_map.end() && step < _index; step++) {
+            ++item;
         }
 
-        if (iter.End())
-            return nullptr;
-        else
-            return (ItemID)iter.Value();
+        return item == m_map.end() ? nullptr : (ItemID)item->second;
     }
 
-    int           GetIndex(ItemID pitem) override
+    int GetIndex(ItemID _item) override
     {
-        // review: returning the key may be more efficient than returning the value.
-        int nIndex = 0;
-
-        for (Iterator iter(*this); !iter.End(); iter.Next())
-        {
-            if ((ItemID)iter.Value() == pitem)
-                return nIndex;
-            nIndex++;
+        int index = 0;
+        for (const auto& entry : m_map) {
+            if ((ItemID)entry.second == _item) {
+                return index;
+            }
+            index++;
         }
 
         return -1;
     }
 
-    ItemID        GetNext(ItemID pitem) override
+    ItemID GetNext(ItemID _item) override
     {
-        for (Iterator iter(*this); !iter.End(); iter.Next())
-        {
-            if ((ItemID)iter.Value() == pitem)
-            {
-                iter.Next();
-
-                if (iter.End())
-                    return nullptr;
-                else
-                    return (ItemID)iter.Value();
+        for (auto item = m_map.begin(); item != m_map.end(); ++item) {
+            if ((ItemID)item->second == _item) {
+                ++item;
+                return item == m_map.end() ? nullptr : (ItemID)item->second;
             }
         }
 
@@ -272,8 +299,12 @@ public:
 
     IEventSource* GetChangedEvent() override
     {
-        return GetSink().GetEvent();
+        return m_sink.GetEvent();
     }
+
+private:
+    MapType m_map;
+    ListEventSource m_sink;
 };
 
 

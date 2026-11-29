@@ -1332,14 +1332,14 @@ public:
     //////////////////////////////////////////////////////////////////////////////
 
 protected:
-    TMap<ZString, TRef<AnimatedImage> > m_mapAnimatedImages;
+    std::map<ZString, TRef<AnimatedImage> > m_mapAnimatedImages;
 
 public:
     TRef<AnimatedImage> LoadAnimatedImage(Number* ptime, const ZString& str) override
     {
         TRef<AnimatedImage> pimage;
 
-        if (m_mapAnimatedImages.Find(str, pimage)) {
+        if (MapLookup::Find(m_mapAnimatedImages, str, pimage)) {
             return new AnimatedImage(ptime, pimage);
         } else {
             TRef<Surface> psurface = GetModeler()->LoadSurface(str, true);
@@ -1350,7 +1350,7 @@ public:
 
             pimage = new AnimatedImage(ptime, psurface);
 
-            m_mapAnimatedImages.Set(str, pimage);
+            m_mapAnimatedImages[str] = pimage;
 
             return pimage;
         }
@@ -3016,7 +3016,7 @@ public:
         extern  void KillTrainingStandaloneGame (void);
         KillTrainingStandaloneGame ();
 
-        m_mapAnimatedImages.SetEmpty();
+        m_mapAnimatedImages.clear();
 
         TerminateGameStateContainer();
         m_pimageBackdrop   = NULL;

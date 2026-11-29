@@ -35,6 +35,8 @@
 #include <utility>   // std::swap, see ZMath.h
 #include <memory>    // std::construct_at (engine/Mdl.cpp); before Alloc.h #defines new
 #include <string>    // ZString is a std::string
+#include <map>
+#include <functional> // std::greater, for maps kept in descending key order
 
 
 //
@@ -73,7 +75,7 @@
 
 #include "TCompare.h"
 #include "TList.h"
-#include "TMap.h"
+#include "MapLookup.h"
 
 //
 // Types

@@ -58,8 +58,8 @@ class TabPaneImpl : public TabPane, public EventTargetContainer<TabPaneImpl>
 private:
     TRef<IntegerEventSourceImpl> m_pEventSource;
     TRef<ButtonBarPane>          m_pButtonBarPane;
-    TMap<int, TRef<Pane> >       m_mapPanes;
-    TMap<int, TRef<TabPane> >    m_mapSubTabs;
+    std::map<int, TRef<Pane> >       m_mapPanes;
+    std::map<int, TRef<TabPane> >    m_mapSubTabs;
     TRef<ColumnPane>             m_pColumnPane;
     int                          m_nPaneIDCurrent;
     TRef<Pane>                   m_pPaneCurrent;
@@ -92,7 +92,7 @@ public:
     bool OnSelectTab(int value)
     {
         TRef<Pane> pPane;
-        if (m_nPaneIDCurrent != value && m_mapPanes.Find(value, pPane)) {
+        if (m_nPaneIDCurrent != value && MapLookup::Find(m_mapPanes, value, pPane)) {
             if (pPane != m_pPaneCurrent) {
                 if (m_pSubTabCurrent) {
                     m_pSubTabCurrent->ShowSelPane(false);
@@ -100,7 +100,7 @@ public:
 
                 m_pSubTabCurrent = nullptr;
 
-                if (m_mapSubTabs.Find(value, m_pSubTabCurrent)) {
+                if (MapLookup::Find(m_mapSubTabs, value, m_pSubTabCurrent)) {
                     m_pSubTabCurrent->ShowSelPane(true);
                 }
 
@@ -119,19 +119,19 @@ public:
         ZAssert(nPaneID != -1); // reserved
         ZAssert(!m_fShowSelPane);
 
-        if (m_mapPanes.Count() == 0) {
+        if (m_mapPanes.empty()) {
             m_nPaneIDCurrent = nPaneID;
             m_pPaneCurrent = pPane;
         }
-        m_mapPanes.Set(nPaneID, pPane);
+        m_mapPanes[nPaneID] = pPane;
         m_pButtonBarPane->InsertButton(pButtonPane, nPaneID);
     }
 
     void InsertSubTab(TabPane* pTabPane, ButtonPane* pButtonPane, int nPaneID) override
     {
-        if (m_mapPanes.Count() == 0)
+        if (m_mapPanes.empty())
             m_pSubTabCurrent = pTabPane;
-        m_mapSubTabs.Set(nPaneID, pTabPane);
+        m_mapSubTabs[nPaneID] = pTabPane;
         InsertPane(pTabPane, pButtonPane, nPaneID);
     }
     

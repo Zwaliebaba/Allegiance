@@ -635,10 +635,10 @@ HRESULT BaseClient::HandleMsg(FEDMESSAGE* pfm,
                 */
 
                 if ((pfmStationCapture->sidOld == GetSide()->GetObjectID()) && 
-                    m_mapBucketStatusArray.Find(pfmStationCapture->stationID, prgStatus))
+                    MapLookup::Find(m_mapBucketStatusArray, pfmStationCapture->stationID, prgStatus))
                 {
                     // we lost the station... purge the buckets
-                    m_mapBucketStatusArray.Remove(pfmStationCapture->stationID);
+                    m_mapBucketStatusArray.erase(pfmStationCapture->stationID);
                 }
 
                 m_pClientEventSource->OnStationCaptured(pfmStationCapture->stationID, pfmStationCapture->sidNew);

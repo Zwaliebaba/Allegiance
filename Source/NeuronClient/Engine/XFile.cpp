@@ -327,7 +327,7 @@ public:
 class XParser {
     TRef<Modeler> m_pmodeler;
     TRef<XToken>  m_ptoken;
-    TMap<ZString, TRef<TransformGeo> > m_namedFrames;
+    std::map<ZString, TRef<TransformGeo> > m_namedFrames;
 
     int m_countMesh;
     int m_countFrame;
@@ -876,7 +876,7 @@ public:
         // if it is animated
         //
 
-        m_namedFrames.Set(strFrameName, ptransformGeo);
+        m_namedFrames[strFrameName] = ptransformGeo;
 
         //
         // read the children of this frame
@@ -1063,7 +1063,7 @@ public:
                     //
 
                     TRef<TransformGeo> ptransformGeo;
-                    ZVerify(m_namedFrames.Find(strFrameName, ptransformGeo));
+                    ZVerify(MapLookup::Find(m_namedFrames, strFrameName, ptransformGeo));
 
                     //
                     // build the new transformed geo

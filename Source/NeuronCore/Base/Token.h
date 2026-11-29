@@ -24,8 +24,8 @@ public:
     const int Symbol;
 
 private:
-    TMap<ZString, int> m_symbolMap;
-    TMap<int, ZString> m_tokenMap;
+    std::map<ZString, int> m_symbolMap;
+    std::map<int, ZString> m_tokenMap;
 
     int     m_idFree;
     int     m_type;
