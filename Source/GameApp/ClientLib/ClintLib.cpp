@@ -1117,6 +1117,10 @@ void BaseClient::FlushGameState()
 {
     m_pchaffLastCreated = nullptr;
 
+    // The view cluster dies with the mission below, and GetCluster returns it before the ship's. The
+    // base field directly: the client's SetViewCluster override also moves the camera.
+    m_viewCluster = nullptr;
+
     if (m_ship)
         m_ship->AddRef();
     //Offline, we need to explicitly terminate all of the ships
