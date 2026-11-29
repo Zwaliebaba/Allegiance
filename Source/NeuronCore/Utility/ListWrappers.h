@@ -207,23 +207,44 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
+// What a map value is seen as from outside the map: the pointer itself, or for an owning map the pointer it owns
+template <class U>
+struct MapValueView
+{
+    static U Get(const U& _value) { return _value; }
+};
+
+template <class V, class D>
+struct MapValueView<std::unique_ptr<V, D>>
+{
+    static V* Get(const std::unique_ptr<V, D>& _value) { return _value.get(); }
+};
+
 // A std::map exposed as a List of its values, with an event that fires on each change. The values are kept
 // in descending key order, the order of the TMap this replaced, which is the order the team and game lists
-// show them in.
+// show them in. With U a std::unique_ptr the map owns its values: Remove and SetEmpty free them, and Find
+// and the List give out the pointers it owns.
 template <class T, class U>
 class TMapListWrapper : public List {
 public:
     using MapType = std::map<T, U, std::greater<T>>;
 
-    void Set(const T& _key, const U& _value)
+    void Set(const T& _key, U _value)
     {
-        m_map.insert_or_assign(_key, _value);
+        m_map.insert_or_assign(_key, std::move(_value));
         m_sink();
     }
 
-    bool Find(const T& _key, U& _outValue) const
+    template <class Out>
+    bool Find(const T& _key, Out& _outValue) const
     {
-        return MapLookup::Find(m_map, _key, _outValue);
+        auto found = m_map.find(_key);
+        if (found == m_map.end()) {
+            return false;
+        }
+
+        _outValue = MapValueView<U>::Get(found->second);
+        return true;
     }
 
     void Remove(const T& _key)
@@ -269,14 +290,14 @@ public:
             ++item;
         }
 
-        return item == m_map.end() ? nullptr : (ItemID)item->second;
+        return item == m_map.end() ? nullptr : (ItemID)MapValueView<U>::Get(item->second);
     }
 
     int GetIndex(ItemID _item) override
     {
         int index = 0;
         for (const auto& entry : m_map) {
-            if ((ItemID)entry.second == _item) {
+            if ((ItemID)MapValueView<U>::Get(entry.second) == _item) {
                 return index;
             }
             index++;
@@ -288,9 +309,9 @@ public:
     ItemID GetNext(ItemID _item) override
     {
         for (auto item = m_map.begin(); item != m_map.end(); ++item) {
-            if ((ItemID)item->second == _item) {
+            if ((ItemID)MapValueView<U>::Get(item->second) == _item) {
                 ++item;
-                return item == m_map.end() ? nullptr : (ItemID)item->second;
+                return item == m_map.end() ? nullptr : (ItemID)MapValueView<U>::Get(item->second);
             }
         }
 
