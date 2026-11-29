@@ -285,7 +285,7 @@ void DrawQuads(
 
         pvertex += count * 4;
         quads   -= count;
-        g_d3d11Stats.m_draws2D++;
+        g_d3d11Stats.draws2D++;
     }
 
     //

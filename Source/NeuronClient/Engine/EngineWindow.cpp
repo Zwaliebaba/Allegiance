@@ -894,7 +894,7 @@ void EngineWindow::UpdatePerformanceCounters(Context* pcontext, Time timeCurrent
                       "gpu per frame: uploads " + StrFromFloat((float)((now.uploads - g_statsLast.uploads) / frames), 4, 1)
                     + " readbacks "             + StrFromFloat((float)((now.readbacks - g_statsLast.readbacks) / frames), 4, 1)
                     + " textures "              + StrFromFloat((float)((now.textureUploads - g_statsLast.textureUploads) / frames), 4, 1)
-                    + " 2D draws "              + StrFromInt(MakeInt((now.m_draws2D - g_statsLast.m_draws2D) / frames))
+                    + " 2D draws "              + StrFromInt(MakeInt((now.draws2D - g_statsLast.draws2D) / frames))
                     + " 3D draws "              + StrFromInt(MakeInt((now.m_draws3D - g_statsLast.m_draws3D) / frames))
                     + " scenes "                + StrFromFloat((float)((now.m_scenes - g_statsLast.m_scenes) / frames), 4, 1)
                     + " 3D stream KB "          + StrFromInt(MakeInt((now.bytesStreamed3D - g_statsLast.bytesStreamed3D) / 1024.0 / frames))
