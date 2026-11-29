@@ -1016,11 +1016,11 @@ void D3D11BoundRasterizerChanged()
 
 //////////////////////////////////////////////////////////////////////////////
 //
-// D3D11RasterizerImpl
+// D3D11Rasterizer: the one Rasterizer (stage 4 kept the interface)
 //
 //////////////////////////////////////////////////////////////////////////////
 
-class D3D11Rasterizer : public Rasterizer {
+class D3D11Rasterizer final : public Rasterizer {
 private:
     //
     // The surface owns the context that owns this rasterizer, so plain
