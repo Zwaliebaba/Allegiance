@@ -646,17 +646,6 @@ public:
 
 //////////////////////////////////////////////////////////////////////////////
 //
-// Deformation
-//
-//////////////////////////////////////////////////////////////////////////////
-
-class Deformation : public IObject {
-public:
-    virtual Vector Deform(const Vector& vec) = 0;
-};
-
-//////////////////////////////////////////////////////////////////////////////
-//
 // Real coordinate system drawing context.
 //
 //////////////////////////////////////////////////////////////////////////////
@@ -695,7 +684,6 @@ public:
     virtual void SetMaterial(Material* pmaterial, bool bOverride = false)     = 0;
     virtual void SetTexture(Surface* psurface, bool bOverride = false)        = 0;
     virtual void SetLineWidth(float width, bool bOverride = false)            = 0;
-    virtual void SetDeformation(Deformation* pdeform, bool bOverride = false) = 0;
 
     virtual const Color& GetGlobalColor()           const = 0;
     virtual bool         GetZTest()                 const = 0;
@@ -707,7 +695,6 @@ public:
     virtual CullMode     GetCullMode()              const = 0;
     virtual Material*    GetMaterial()              const = 0;
     virtual Surface*     GetTexture()               const = 0;
-    virtual Deformation* GetDeformation()           const = 0;
 
     //
     // Lighting

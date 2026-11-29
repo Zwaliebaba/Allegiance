@@ -134,7 +134,6 @@ class Device3D : public IDevice3D {
     bool                 m_bUpdateInverse;
 
     TRef<Material>       m_pmaterial;
-    TRef<Deformation>    m_pdeform;
 
     //
     // Line drawing attributes
@@ -497,10 +496,7 @@ public:
 
             bool bClip = m_bClip || m_countPlanes > 6;
 
-            if (m_pdeform != nullptr) {
-                bClip = true;
-                m_pfnTransform = &Device3D::TransformDeformClip;
-            } else if (bClip) {
+            if (bClip) {
                 m_pfnTransform = &Device3D::TransformClip;
             } else {
                 m_pfnTransform = &Device3D::TransformNoClip;
@@ -692,12 +688,6 @@ public:
         m_lineWidth = 0.5f * width;
     }
 
-    void SetDeformation(Deformation* pdeform) override
-    {
-        m_pdeform = pdeform;
-        m_bUpdatePointers = true;
-    }
-
     //////////////////////////////////////////////////////////////////////////////
     //
     // Buffers
@@ -766,17 +756,6 @@ public:
     //
     //
     //////////////////////////////////////////////////////////////////////////////
-
-    void StoreTriangle(MeshIndex index1, MeshIndex index2, MeshIndex index3)
-    {
-        SizeIndexBuffer(m_indexIndexBuffer + 3);
-
-        m_pindexBuffer[m_indexIndexBuffer    ] = index1;
-        m_pindexBuffer[m_indexIndexBuffer + 1] = index2;
-        m_pindexBuffer[m_indexIndexBuffer + 2] = index3;
-
-        m_indexIndexBuffer += 3;
-    }
 
     void StoreLine(MeshIndex index1, MeshIndex index2)
     {
@@ -859,352 +838,6 @@ public:
         }
 
         return vertex.m_index;
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    //
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    int TranslateIntersection(
-        const Plane&    plane,
-        const VertexTL& vertex0, 
-        const VertexTL& vertex1 
-    ) {
-        VertexTL vertex;
-
-        CalculateIntersection(plane, vertex0, vertex1, vertex);
-        return ConvertVertex(vertex);
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Plane
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void CalculateIntersection(
-        const Plane&     plane,
-        const VertexTL&  vertex0,
-        const VertexTL&  vertex1,
-              VertexTL&  vertexOut
-    ) {
-        float alpha = plane.Intersect(vertex0.m_pos, vertex1.m_pos);
-
-        vertexOut.Interpolate(vertex0, vertex1, alpha);
-        vertexOut.m_index = 0xffff;
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Clip a polygon to a plane
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    int ClipPolygonToPlane(
-        const Plane&     plane,
-              Code       bit,
-              VertexTL*  pvertexIn,
-              int        vcountIn,
-              VertexTL*  pvertexOut
-    ) {
-        int  vcount         = 0;
-        int  vindexPrevious = vcountIn - 1;
-        Code codePrevious   = pvertexIn[vindexPrevious].m_code & bit;
-
-        for (int vindex = 0; vindex < vcountIn; vindex++) {
-            Code code = pvertexIn[vindex].m_code & bit;
-
-            if ((code ^ codePrevious) != 0) {
-                CalculateIntersection(
-                    plane,
-                    pvertexIn[vindexPrevious],
-                    pvertexIn[vindex],
-                    pvertexOut[vcount]
-                );
-
-                pvertexOut[vcount].UpdateClipCode();
-                if (m_countPlanes > 6) {
-                    Code code = ClipPlane;
-
-                    for (int index = 6; index < m_countPlanes; index++, code <<= 1) {
-                        pvertexOut[vcount].UpdateClipCode(m_pplane[index], code);
-                    }
-                }
-                vcount++;
-            }
-
-            if (code == 0) {
-                pvertexOut[vcount] = pvertexIn[vindex];
-                vcount++;
-            }
-
-            ZAssert(vcount <= 8);
-
-            codePrevious = code;
-            vindexPrevious = vindex;
-        }
-
-        return vcount;
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Clip a polygon to a set of planess
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void ClipPolygonToPlanes(
-        const Plane* pplane,
-              int        pcount,
-              Code       codeOr,
-        const VertexTL&  vertex0,
-        const VertexTL&  vertex1,
-        const VertexTL&  vertex2
-    ) {
-        VertexTL pverticesIn[3] = 
-            { 
-                vertex0, 
-                vertex1, 
-                vertex2 
-            };
-        VertexTL pverticesOut0[8];
-        VertexTL pverticesOut1[8];
-
-        VertexTL* pvertexIn    = pverticesIn;
-        VertexTL* pvertexOut   = pverticesOut0;
-        VertexTL* pvertexOther = pverticesOut1;
-
-        int  vcount = 3;
-        Code bit    = 1;
-        int  pindex = 0;
-
-        while (pindex < pcount) {
-            if ((codeOr & bit) != 0) {
-                vcount = ClipPolygonToPlane(pplane[pindex], bit, pvertexIn, vcount, pvertexOut);
-
-                pvertexIn    = pvertexOut;
-                pvertexOut   = pvertexOther;
-                pvertexOther = pvertexIn;
-            }
-
-            bit *= 2;
-            pindex++;
-        }
-
-        //
-        // Translate the vertices to screen coordinates
-        //
-
-        MeshIndex aindex[7];
-        int index;
-
-        for(index = 0; index < vcount; index++) {
-            aindex[index] = TranslateIndex(pvertexIn[index]);
-        }
-
-        //
-        // Form all of the triangle fans
-        //
-
-        for(index = 1; index < vcount - 1; index++) {
-            StoreTriangle(
-                aindex[0],
-                aindex[index],
-                aindex[index + 1]
-            );
-        }
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    //
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void ClipPolygonToPlane(
-        const Plane&     plane,
-              Code       code0,
-              Code       code1,
-              Code       code2,
-              VertexTL&  vertex0,
-              VertexTL&  vertex1,
-              VertexTL&  vertex2
-    ) {
-        if (code0 != 0) {
-            if (code1 != 0) {
-                // p0 and p1 outside
-
-                StoreTriangle(
-                    TranslateIntersection(plane, vertex2, vertex0),
-                    TranslateIntersection(plane, vertex1, vertex2),
-                    TranslateIndex(vertex2)
-                );
-            } else if (code2 != 0) {
-                // p0 and p2 outside
-
-                StoreTriangle(
-                    TranslateIntersection(plane, vertex0, vertex1),
-                    TranslateIndex(vertex1),
-                    TranslateIntersection(plane, vertex2, vertex1)
-                );
-            } else {
-                // p0 outside
-
-                int index0 = TranslateIntersection(plane, vertex0, vertex1);
-                int index2 = TranslateIndex(vertex2);
-
-                StoreTriangle(
-                    index0,
-                    TranslateIndex(vertex1),
-                    index2
-                );
-
-                StoreTriangle(
-                    index0,
-                    index2,
-                    TranslateIntersection(plane, vertex0, vertex2)
-                );
-            }
-        } else {
-            if (code1 != 0) {
-                if (code2 != 0) {
-                    // p1 and p2 outside
-
-                    StoreTriangle(
-                        TranslateIndex(vertex0),
-                        TranslateIntersection(plane, vertex0, vertex1),
-                        TranslateIntersection(plane, vertex2, vertex0)
-                    );
-                } else {
-                    // p1 outside
-
-                    int index0 = TranslateIndex(vertex0);
-                    int index2 = TranslateIntersection(plane, vertex1, vertex2);
-
-                    StoreTriangle(
-                        index0,
-                        TranslateIntersection(plane, vertex0, vertex1),
-                        index2
-                    );
-
-                    StoreTriangle(
-                        index0,
-                        index2,
-                        TranslateIndex(vertex2)
-                    );
-                }
-            } else {
-                // p2 outside
-
-                int index0 = TranslateIndex(vertex0);
-                int index2 = TranslateIntersection(plane, vertex1, vertex2);
-
-                StoreTriangle(
-                    index0,
-                    TranslateIndex(vertex1),
-                    index2
-                );
-
-                StoreTriangle(
-                    index0,
-                    index2,
-                    TranslateIntersection(plane, vertex2, vertex0)
-                );
-            }
-        }
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Clip Triangles
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void ClipTriangles(VertexTL* pvertex, int vcountIn, const MeshIndex* pindex, int icountIn)
-    {
-        //
-        // Clip each triangle
-        //
-
-        for(int index = 0; index < icountIn; index += 3) {
-            int index0 = pindex[index + 0];
-            int index1 = pindex[index + 1];
-            int index2 = pindex[index + 2];
-
-            Code code0 = pvertex[index0].m_code;
-            Code code1 = pvertex[index1].m_code;
-            Code code2 = pvertex[index2].m_code;
-
-            Code codeAnd = code0 & code1 & code2;
-
-            if (codeAnd == 0) {
-                Code codeOr  = code0 | code1 | code2;
-
-                if (codeOr == 0) {
-                    //
-                    // Not clipped
-                    //
-
-                    StoreTriangle(
-                        TranslateIndex(pvertex[index0]),
-                        TranslateIndex(pvertex[index1]),
-                        TranslateIndex(pvertex[index2])
-                    );
-                } else {
-                    //
-                    // Partially clipped
-                    //
-
-                    Code bit = 1;
-                    int pindex = 0;
-
-                    while (
-                           (pindex < m_countPlanes)
-                        && (codeOr != bit)
-                    ) {
-                        pindex++;
-                        bit *= 2;
-                    }
-
-                    if (pindex < m_countPlanes) {
-                        //
-                        // Clipped by a single plane
-                        //
-
-                        ClipPolygonToPlane(
-                            m_pplane[pindex],
-                            code0,
-                            code1,
-                            code2,
-                            pvertex[index0],
-                            pvertex[index1],
-                            pvertex[index2]
-                        );
-                    } else {
-                        //
-                        // Clipped by multiple planes
-                        //
-
-                        ClipPolygonToPlanes(
-                            m_pplane,
-                            m_countPlanes,
-                            codeOr,
-                            pvertex[index0],
-                            pvertex[index1],
-                            pvertex[index2]
-                        );
-                    }
-                }
-            } else {
-                //
-                // Completely clipped
-                //
-
-                int i = 0;
-            }
-        }
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -1320,73 +953,6 @@ public:
                 ConvertVertex(pvertex[index]);
             }
         }
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Transform with deformation and clipping
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void TransformDeformClip(const VertexL* pvertex, int vcount, const MeshIndex* pindex, int icount, PFNClip pfnClip, PFNDraw pfnDraw)
-    {
-        SizeVertexTLBuffer(vcount);
-
-        Matrix mat = m_mat;
-        m_mat.SetIdentity();
-        m_bUpdateMatFull = true;
-        const Matrix& matFull = GetFullMatrix();
-
-        for (int index = 0; index < vcount; index++) {
-            Vector vecLocal = Vector(pvertex[index].x, pvertex[index].y, pvertex[index].z);
-
-            HVector hvec(
-                m_pdeform->Deform(
-                    mat.Transform(
-                        vecLocal
-                    )
-                )
-            );
-
-            m_pvertexTLBuffer[index].m_pos          = matFull.Transform(hvec);
-            m_pvertexTLBuffer[index].m_pointTexture = Point(pvertex[index].u, pvertex[index].v);
-            m_pvertexTLBuffer[index].m_color        = 
-                Color(
-                    pvertex[index].r,
-                    pvertex[index].g,
-                    pvertex[index].b,
-                    pvertex[index].a
-                );
-            m_pvertexTLBuffer[index].m_index = 0xffff;
-
-            m_pvertexTLBuffer[index].UpdateClipCode();
-        }
-
-        if (m_countPlanes > 6) {
-            for (int index = 0; index < vcount; index++) {
-                Code code = ClipPlane;
-
-                for (int iplane = 6; iplane < m_countPlanes; iplane++, code <<= 1) {
-                    m_pvertexTLBuffer[index].UpdateClipCode(m_pplane[iplane], code);
-                }
-            }
-        }
-
-        m_indexVertexScreenBuffer = 0;
-        m_indexIndexBuffer = 0;
-
-        (this->*pfnClip)(m_pvertexTLBuffer, vcount, pindex, icount);
-
-        if (m_indexVertexScreenBuffer != 0) {
-            (this->*pfnDraw)(
-                m_pvertexScreenBuffer, 
-                m_indexVertexScreenBuffer, 
-                m_pindexBuffer, 
-                m_indexIndexBuffer
-            );
-        }
-
-        m_mat = mat;
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -1790,26 +1356,6 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    void StoreVertex(
-        VertexScreen& pvertex,
-        float    x,
-        float    y,
-        float    z,
-        float    qw,
-        D3DCOLOR color,
-        float    u,
-        float    v
-    ) {
-        pvertex.x        = x;
-        pvertex.y        = y;
-        pvertex.z        = z;
-        pvertex.qw       = qw;
-        pvertex.color    = color;
-        pvertex.specular = 0;
-        pvertex.u        = u;
-        pvertex.v        = v;
-    }
-
     void DrawLinesWithPolygons(const VertexScreen* pvertexInArg, int vcount, const MeshIndex* pindexInArg, int icount)
     {
         bool bUsingVertexBuffer = (pvertexInArg == m_pvertexScreenBuffer);
@@ -1932,16 +1478,11 @@ public:
     //
     // Model-space triangles and one-pixel lines go to the rasterizer as they
     // are, with the matrices and lighting below; the shader does what the
-    // Transform* and Light* functions above do. Deformations (a per-vertex
-    // callback), wide lines (built in screen space) and points (plotted
-    // without texture, blending or z) keep the CPU path.
+    // Transform* and Light* functions above do. Wide lines (built in screen
+    // space) and points (plotted without texture, blending or z) keep the
+    // CPU path.
     //
     //////////////////////////////////////////////////////////////////////////////
-
-    bool UseShaderTL()
-    {
-        return m_pdeform == nullptr;
-    }
 
     void BuildTransformAndLight(TransformAndLight& tl, bool bNormal)
     {
@@ -2204,15 +1745,9 @@ public:
             m_countTriangles += icount / 3;
         #endif
 
-        if (UseShaderTL()) {
-            TransformAndLight tl;
-            BuildTransformAndLight(tl, true);
-            m_prasterizer->DrawTriangles(tl, pvertex, vcount, pindex, icount);
-            return;
-        }
-
-        UpdatePointers();
-        (this->*m_pfnLightVertex)(pvertex, vcount, pindex, icount, &Device3D::ClipTriangles, &Device3D::DrawTriangles);
+        TransformAndLight tl;
+        BuildTransformAndLight(tl, true);
+        m_prasterizer->DrawTriangles(tl, pvertex, vcount, pindex, icount);
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -2229,7 +1764,7 @@ public:
 
         UpdatePointers();
 
-        if (UseShaderTL() && m_pfnDrawLines == &Device3D::DrawLinesRasterizer) {
+        if (m_pfnDrawLines == &Device3D::DrawLinesRasterizer) {
             TransformAndLight tl;
             BuildTransformAndLight(tl, true);
             m_prasterizer->DrawLines(tl, pvertex, vcount, pindex, icount);
@@ -2266,15 +1801,9 @@ public:
             m_countTriangles += icount / 3;
         #endif
 
-        if (UseShaderTL()) {
-            TransformAndLight tl;
-            BuildTransformAndLight(tl, false);
-            m_prasterizer->DrawTriangles(tl, pvertex, vcount, pindex, icount);
-            return;
-        }
-
-        UpdatePointers();
-        (this->*m_pfnLightVertexL)(pvertex, vcount, pindex, icount, &Device3D::ClipTriangles, &Device3D::DrawTriangles);
+        TransformAndLight tl;
+        BuildTransformAndLight(tl, false);
+        m_prasterizer->DrawTriangles(tl, pvertex, vcount, pindex, icount);
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -2291,7 +1820,7 @@ public:
 
         UpdatePointers();
 
-        if (UseShaderTL() && m_pfnDrawLines == &Device3D::DrawLinesRasterizer) {
+        if (m_pfnDrawLines == &Device3D::DrawLinesRasterizer) {
             TransformAndLight tl;
             BuildTransformAndLight(tl, false);
             m_prasterizer->DrawLines(tl, pvertex, vcount, pindex, icount);

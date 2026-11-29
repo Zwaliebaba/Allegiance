@@ -220,7 +220,6 @@ public:
     virtual void SetLinearFilter(bool bLinearFilter)                   = 0;
     virtual void SetColorKey(bool bColorKey)                           = 0;
     virtual void SetLineWidth(float width)                             = 0;
-    virtual void SetDeformation(Deformation* pdeform)                  = 0;
 
     virtual void SetGlobalColor(const Color& color)                                               = 0;
     virtual void DirectionalLight(const Vector& vec, const Color& color)                          = 0;
