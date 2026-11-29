@@ -1039,7 +1039,7 @@ class       CshipIGC : public TmodelIGC<IshipIGC>
                                                 short   newAmmo = ammo + ppartOther->GetAmount();
                                                 if (newAmmo > maxAmmo)
                                                 {
-                                                    ppartOther->SetAmount(maxAmmo - newAmmo);
+                                                    ppartOther->SetAmount(newAmmo - maxAmmo);   // what did not fit stays in the old part
                                                     newAmmo = maxAmmo;
                                                 }
                                                 else
@@ -1051,6 +1051,11 @@ class       CshipIGC : public TmodelIGC<IshipIGC>
                                                 }
 
                                                 ppart->SetAmount(newAmmo);
+
+                                                // the next old part tops up from here, not from the starting amount
+                                                ammo = newAmmo;
+                                                if (ammo >= maxAmmo)
+                                                    break;
                                             }
                                         }
                                     }
