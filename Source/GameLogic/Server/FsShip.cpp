@@ -77,6 +77,10 @@ CFSShip::~CFSShip()
   m_cShips--;
   m_rgpfsShip[GetShipID()] = nullptr;
   m_pShip->Terminate();
+
+  // Whatever still holds the IGC ship (a missile's target, a TRef) must not reach this wrapper through
+  // it, as ~CFSSide and ~CFSCluster ensure for theirs. After Terminate, whose callbacks may still read it.
+  m_pShip->SetPrivateData(0);
 }
 
 

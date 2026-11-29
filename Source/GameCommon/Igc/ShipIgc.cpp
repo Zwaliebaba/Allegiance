@@ -2689,6 +2689,14 @@ void CshipIGC::SetMission(ImissionIGC* pMission)
     {
         AddRef();
 
+        // The damage track lives in the old mission's set, and its destructor reaches back into it, so it
+        // cannot follow the ship to another mission or outlive this one
+        if (m_damageTrack)
+        {
+            delete m_damageTrack;
+            m_damageTrack = nullptr;
+        }
+
         SetSide(nullptr);
 
         //Blow away all of the ships parts ... essentially re-initialize it with no parts and no hull

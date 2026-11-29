@@ -1117,6 +1117,10 @@ void BaseClient::FlushGameState()
 {
     m_pchaffLastCreated = nullptr;
 
+    // The view cluster dies with the mission below, and GetCluster returns it before the ship's. The
+    // base field directly: the client's SetViewCluster override also moves the camera.
+    m_viewCluster = nullptr;
+
     if (m_ship)
         m_ship->AddRef();
     //Offline, we need to explicitly terminate all of the ships
@@ -3740,6 +3744,16 @@ static void DoDecrypt(int size, char* pdata)
 bool BaseClient::ResetStaticData(const char * szIGCStaticFile, ImissionIGC** ppStaticIGC, Time tNow, bool bEncrypt)
 {
     assert(ppStaticIGC);
+
+    // Check the core's version first: on a mismatch the current mission and core name stay as they were,
+    // rather than a new mission with no static core and the new name recorded as loaded (which made the
+    // next attempt skip the reload). The version-only check does not touch the mission.
+    int coreVersion = LoadIGCStaticCore (szIGCStaticFile, nullptr, true);
+    if (coreVersion != m_pMissionInfo->GetIGCStaticVer())
+    {
+        return false;
+    }
+
     if (&m_pCoreIGC == ppStaticIGC)
     {
         FlushGameState();
@@ -3754,15 +3768,6 @@ bool BaseClient::ResetStaticData(const char * szIGCStaticFile, ImissionIGC** ppS
 
     // copy the core name
     Bounded::Copy(m_szIGCStaticFile, szIGCStaticFile);
-
-    // here we load the static core data
-    int iStaticCoreVersion = LoadIGCStaticCore (szIGCStaticFile, *ppStaticIGC, true); // first just check version
-
-    // only reload the static igc core if this game uses a different one
-    if (iStaticCoreVersion != m_pMissionInfo->GetIGCStaticVer())
-    {
-        return false;
-    }
 
     // actually load the data
     LoadIGCStaticCore (szIGCStaticFile, *ppStaticIGC, false,  bEncrypt ? DoDecrypt : nullptr); // then actually load the data
