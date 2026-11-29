@@ -121,7 +121,7 @@ private:
         }
     };
 
-    typedef TList<TRef<Topic> > TopicList;
+    typedef std::vector<TRef<Topic> > TopicList;
 
     //////////////////////////////////////////////////////////////////////////////
     //
@@ -165,7 +165,7 @@ public:
         InsertAtBottom(m_pcolumn);
 
         ReadTopicList(plist, 0, nullptr);
-        m_ptopicSelected = m_listTopic.GetFront();
+        m_ptopicSelected = m_listTopic.front();
         UpdatePanes();
     }
 
@@ -199,7 +199,7 @@ public:
                     m_colorHighlight
                 );
 
-            m_listTopic.PushEnd(ptopic);
+            m_listTopic.push_back(ptopic);
 
             if (plistSubTopic->GetCount() != 0) {
                 ReadTopicList(plistSubTopic, indent + 1, ptopic);
@@ -254,10 +254,10 @@ public:
     {
         m_pcolumn->RemoveAllChildren();
 
-        TopicList::Iterator iter(m_listTopic);
+        auto iter = m_listTopic.begin();
 
-        while (!iter.End()) {
-            Topic* ptopic = iter.Value();
+        while (iter != m_listTopic.end()) {
+            Topic* ptopic = *iter;
 
             if (IsTopicOpen(ptopic)) {
                 ptopic->SetColor(
@@ -269,22 +269,22 @@ public:
                 m_pcolumn->InsertAtBottom(ptopic->GetPane());
             }
 
-            iter.Next();
+            ++iter;
         }
     }
 
     Topic* FindTopic(const ZString& str)
     {
-        TopicList::Iterator iter(m_listTopic);
+        auto iter = m_listTopic.begin();
 
-        while (!iter.End()) {
-            Topic* ptopic = iter.Value();
+        while (iter != m_listTopic.end()) {
+            Topic* ptopic = *iter;
 
             if (ptopic->m_strMain == str) {
                 return ptopic;
             }
 
-            iter.Next();
+            ++iter;
         }
 
         return nullptr;

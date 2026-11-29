@@ -1266,7 +1266,7 @@ protected:
         TRef<ValueType> m_pvalue;
     };
 
-    typedef TList<Data, DefaultNoEquals> DataList;
+    typedef std::deque<Data> DataList;
 
     //////////////////////////////////////////////////////////////////////////////
     //
@@ -1304,9 +1304,9 @@ public:
 
     void AddValue(float number, ValueType* pvalue)
     {
-        m_list.PushFront();
-        m_list.GetFront().m_number = number;
-        m_list.GetFront().m_pvalue = pvalue;
+        m_list.emplace_front();
+        m_list.front().m_number = number;
+        m_list.front().m_pvalue = pvalue;
 
         if (m_number == number) {
             pvalue->Update();
@@ -1326,15 +1326,15 @@ public:
 
         if (m_number != number) {
             m_number = number;
-            typename DataList::Iterator iter(m_list);
+            auto iter = m_list.begin();
 
             while (true) {
-                if (iter.End()) {
+                if (iter == m_list.end()) {
                     m_pdefault->Update();
                     this->SetChild(0, m_pdefault);
                     break;
                 }
-                const Data& data = iter.Value();
+                const Data& data = *iter;
 
                 if (data.m_number == number) {
                     data.m_pvalue->Update();
@@ -1342,7 +1342,7 @@ public:
                     break;
                 }
 
-                iter.Next();
+                ++iter;
             }
         }
 
@@ -1990,7 +1990,7 @@ private:
     TRef<ModelerSite> m_psite;
     PathString        m_pathStr;
 
-    TMap<ZString, TRef<INameSpace> > m_mapNameSpace;
+    std::map<ZString, TRef<INameSpace> > m_mapNameSpace;
 
 public:
     ModelerImpl(Engine* pengine) :
@@ -2018,7 +2018,7 @@ public:
 
     void Terminate() override
     {
-        m_mapNameSpace.SetEmpty();
+        m_mapNameSpace.clear();
         m_pengine = nullptr;
         m_psite   = nullptr;
     }
@@ -2383,7 +2383,7 @@ public:
     {
          TRef<INameSpace> pns = ::CreateNameSpace(str);
 
-         m_mapNameSpace.Set(str, pns);
+         m_mapNameSpace[str] = pns;
 
          return pns;
     }
@@ -2392,7 +2392,7 @@ public:
     {
          TRef<INameSpace> pns = ::CreateNameSpace(str, pnsParent);
 
-         m_mapNameSpace.Set(str, pns);
+         m_mapNameSpace[str] = pns;
 
          return pns;
     }
@@ -2401,7 +2401,7 @@ public:
     {
         TRef<INameSpace> pns;
 
-        if (m_mapNameSpace.Find(str, pns)) {
+        if (MapLookup::Find(m_mapNameSpace, str, pns)) {
             return pns;
         }
 
@@ -2489,7 +2489,7 @@ public:
             if (g_bMDLLog) {
                 ZDebugOutput(("Reading DDS image '" + str + "'\n").c_str());
             }
-            m_mapNameSpace.Set(str, pns);
+            m_mapNameSpace[str] = pns;
             return pns;
         }
 
@@ -2508,7 +2508,7 @@ public:
                 pns = ::CreateNameSpace(str, this, pfile);
             }
 
-            m_mapNameSpace.Set(str, pns);
+            m_mapNameSpace[str] = pns;
             return pns;
         }
 
@@ -2517,12 +2517,15 @@ public:
 
     void UnloadNameSpace(const ZString& str) override
     {
-        m_mapNameSpace.Remove(str);
+        m_mapNameSpace.erase(str);
     }
 
     void UnloadNameSpace(INameSpace* pns) override
     {
-        m_mapNameSpace.Remove(TRef<INameSpace>(pns));
+        auto found = std::find_if(m_mapNameSpace.begin(), m_mapNameSpace.end(), [pns](const auto& _entry) { return _entry.second == pns; });
+        if (found != m_mapNameSpace.end()) {
+            m_mapNameSpace.erase(found);
+        }
     }
 };
 

@@ -46,6 +46,7 @@
     <ClInclude Include="Base\FtpSession.h" />
     <ClInclude Include="Base\GenericList.h" />
     <ClInclude Include="Base\Input.h" />
+    <ClInclude Include="Base\MapLookup.h" />
     <ClInclude Include="Base\Mask.h" />
     <ClInclude Include="Base\Matrix.h" />
     <ClInclude Include="Base\Orientation.h" />
@@ -55,7 +56,6 @@
     <ClInclude Include="Base\TCompare.h" />
     <ClInclude Include="Base\TList.h" />
     <ClInclude Include="Base\TlsValue.h" />
-    <ClInclude Include="Base\TMap.h" />
     <ClInclude Include="Base\Token.h" />
     <ClInclude Include="Base\TRef.h" />
     <ClInclude Include="Base\Vector.h" />

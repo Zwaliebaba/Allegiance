@@ -190,7 +190,7 @@ public:
         }
     }
 
-    HRESULT Initialize(const ZString& strCommandLine) override
+    HRESULT Initialize(const std::string& strCommandLine) override
     {
         // Unbuffered, so the last line printed before a crash shows how far a
         // batch got (stdout is a pipe under MSBuild, hence fully buffered).

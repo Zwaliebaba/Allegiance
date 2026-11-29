@@ -74,17 +74,17 @@ DWORD ZFile::Write(void* p, DWORD length)
     return cbActual;
 }
 
-bool ZFile::Write(const ZString& str)
+bool ZFile::Write(const std::string& str)
 {
     return (Write((void*)str.c_str(), (int)str.size()) != 0);
 }
 
-bool  ZFile::WriteString(const ZString& str)
+bool  ZFile::WriteString(const std::string& str)
 {
     return (Write((void*)str.c_str(), (int)str.size() + 1) != 0);
 }
 
-bool  ZFile::WriteAlignedString(const ZString& str)
+bool  ZFile::WriteAlignedString(const std::string& str)
 {
     int length = (int)str.size() + 1;
 

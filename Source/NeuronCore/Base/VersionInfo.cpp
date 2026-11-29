@@ -183,7 +183,7 @@ void ZVersionInfo::Unload()
 /////////////////////////////////////////////////////////////////////////////
 // String Values
 
-ZString ZVersionInfo::GetStringValue(LPCTSTR pszKey, bool* pbExists) const
+std::string ZVersionInfo::GetStringValue(LPCTSTR pszKey, bool* pbExists) const
 {
   // Initialize the [out] parameter
   if (pbExists)
@@ -193,7 +193,7 @@ ZString ZVersionInfo::GetStringValue(LPCTSTR pszKey, bool* pbExists) const
   if (!pszKey)
   {
     SetLastError(ERROR_INVALID_PARAMETER);
-    return ZString();
+    return std::string();
   }
 
   // Determine if a LANGID was specified
@@ -236,12 +236,12 @@ ZString ZVersionInfo::GetStringValue(LPCTSTR pszKey, bool* pbExists) const
 
       // Indicate success
       SetLastError(0);
-      return ZString(pszValue);
+      return StrFromNullable(pszValue);
     }
   }
 
   // Indicate success
   SetLastError(0);
-  return ZString();  
+  return std::string();  
 }
 

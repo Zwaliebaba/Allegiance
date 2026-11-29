@@ -22,7 +22,7 @@ public:
 
     static  void    Exit(int value);
 
-    virtual HRESULT Initialize(const ZString& strCommandLine);
+    virtual HRESULT Initialize(const std::string& strCommandLine);
     virtual void    Terminate();
     virtual int     OnException(DWORD code, ExceptionData* pdata);
 

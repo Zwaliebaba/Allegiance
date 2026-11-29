@@ -1158,7 +1158,6 @@ public:
     TRef<WrapImage>        m_pwrapImageTop;
     TRef<ConsoleImage>     m_pconsoleImage;
     TRef<RadarImage>       m_pradarImage;
-    TRef<MuzzleFlareImage> m_pmuzzleFlareImage;
     TRef<WrapImage>        m_pwrapImageBackdrop;
     TRef<GroupImage>       m_pgroupImage;
     TRef<GroupImage>       m_pgroupImage3D;
@@ -1332,14 +1331,14 @@ public:
     //////////////////////////////////////////////////////////////////////////////
 
 protected:
-    TMap<ZString, TRef<AnimatedImage> > m_mapAnimatedImages;
+    std::map<ZString, TRef<AnimatedImage> > m_mapAnimatedImages;
 
 public:
     TRef<AnimatedImage> LoadAnimatedImage(Number* ptime, const ZString& str) override
     {
         TRef<AnimatedImage> pimage;
 
-        if (m_mapAnimatedImages.Find(str, pimage)) {
+        if (MapLookup::Find(m_mapAnimatedImages, str, pimage)) {
             return new AnimatedImage(ptime, pimage);
         } else {
             TRef<Surface> psurface = GetModeler()->LoadSurface(str, true);
@@ -1350,7 +1349,7 @@ public:
 
             pimage = new AnimatedImage(ptime, psurface);
 
-            m_mapAnimatedImages.Set(str, pimage);
+            m_mapAnimatedImages[str] = pimage;
 
             return pimage;
         }
@@ -1853,12 +1852,12 @@ public:
             {
                 //Player side is the top rank
                 pgrid->SetString(0, 0, c_rank[0]);
-                pgrid->SetString(0, 1, CensorBadWords(psideMe->GetName()));
+                pgrid->SetString(0, 1, CensorBadWords(StrFromNullable(psideMe->GetName())));
                 pgrid->SetColor(0, psideMe->GetColor());
                 info.FillLine(pgrid, 0, psideMe);
 
                 pgrid->SetString(1, 0, c_rank[1]);
-                pgrid->SetString(1, 1, CensorBadWords(psideTop->GetName()));
+                pgrid->SetString(1, 1, CensorBadWords(StrFromNullable(psideTop->GetName())));
                 pgrid->SetColor(1, psideTop->GetColor());
                 info.FillLine(pgrid, 1, psideTop);
             }
@@ -1866,12 +1865,12 @@ public:
             {
                 //Another side is the top rank
                 pgrid->SetString(0, 0, c_rank[0]);
-                pgrid->SetString(0, 1, CensorBadWords(psideTop->GetName()));
+                pgrid->SetString(0, 1, CensorBadWords(StrFromNullable(psideTop->GetName())));
                 pgrid->SetColor(0, psideTop->GetColor());
                 info.FillLine(pgrid, 0, psideTop);
 
                 pgrid->SetString(1, 0, c_rank[myRank - 1]);
-                pgrid->SetString(1, 1, CensorBadWords(psideMe->GetName()));
+                pgrid->SetString(1, 1, CensorBadWords(StrFromNullable(psideMe->GetName())));
                 pgrid->SetColor(1, psideMe->GetColor());
                 info.FillLine(pgrid, 1, psideMe);
             }
@@ -1906,14 +1905,14 @@ public:
             {
                 //Player side is the top rank
                 pgrid->SetString(2, 0, c_rank[0]);
-                pgrid->SetString(2, 1, pshipMe->GetName());
+                pgrid->SetString(2, 1, StrFromNullable(pshipMe->GetName()));
                 pgrid->SetColor(2, psideMe->GetColor());
                 shipInfo.FillLine(pgrid, 2, pshipMe);
 
                 if (pshipTop)
                 {
                     pgrid->SetString(3, 0, c_rank[1]);
-                    pgrid->SetString(3, 1, pshipTop->GetName());
+                    pgrid->SetString(3, 1, StrFromNullable(pshipTop->GetName()));
                     pgrid->SetColor(3, pshipTop->GetSide()->GetColor());
                     shipInfo.FillLine(pgrid, 3, pshipTop);
                 }
@@ -1930,12 +1929,12 @@ public:
 
                 //Another side is the top rank
                 pgrid->SetString(2, 0, c_rank[0]);
-                pgrid->SetString(2, 1, pshipTop->GetName());
+                pgrid->SetString(2, 1, StrFromNullable(pshipTop->GetName()));
                 pgrid->SetColor(2, pshipTop->GetSide()->GetColor());
                 shipInfo.FillLine(pgrid, 2, pshipTop);
 
                 pgrid->SetString(3, 0, c_pound + StrFromInt(myRank));
-                pgrid->SetString(3, 1, pshipMe->GetName());
+                pgrid->SetString(3, 1, StrFromNullable(pshipMe->GetName()));
                 pgrid->SetColor(3, psideMe->GetColor());
                 shipInfo.FillLine(pgrid, 3, pshipMe);
             }
@@ -2709,7 +2708,6 @@ public:
         // The muzzle flare
         //
 
-        m_pmuzzleFlareImage = CreateMuzzleFlareImage(GetModeler(), GetTime());
 
         //
         // The HUD
@@ -2761,7 +2759,6 @@ public:
         m_pgroupImage3D = new GroupImage();
 
         m_pgroupImage3D->AddImage(m_pwrapImageHudGroup   );
-        m_pgroupImage3D->AddImage(m_pmuzzleFlareImage    );
         m_pgroupImage3D->AddImage(m_pwrapImageLensFlare  );
         m_pgroupImage3D->AddImage(m_pwrapImageScene      );
         m_pgroupImage3D->AddImage(m_pwrapImagePosters    );
@@ -2905,7 +2902,7 @@ public:
     void RestoreCursor() override
     {
         TRef<Image> pimageCursor;
-        CastTo(pimageCursor, (Value*)GetModeler()->GetNameSpace("cursor")->FindMember(m_pszCursor));
+        CastTo(pimageCursor, (Value*)GetModeler()->GetNameSpace("cursor")->FindMember(StrFromNullable(m_pszCursor)));
         assert(pimageCursor);
         SetCursorImage(pimageCursor);
     }
@@ -2939,7 +2936,7 @@ public:
 
     ZString LoadPreference(const ZString& szName, const ZString& strDefault)
     {
-        return ZString(ZSettings::GetString(szName.c_str(), strDefault.c_str()).c_str());
+        return StrFromNullable(ZSettings::GetString(szName.c_str(), strDefault.c_str()).c_str());
     }
 
     void Terminate() override
@@ -2986,7 +2983,7 @@ public:
         extern  void KillTrainingStandaloneGame (void);
         KillTrainingStandaloneGame ();
 
-        m_mapAnimatedImages.SetEmpty();
+        m_mapAnimatedImages.clear();
 
         TerminateGameStateContainer();
         m_pimageBackdrop   = NULL;
@@ -5336,22 +5333,11 @@ public:
 
                 pshipSource->SetVisibleF(v);
             }
-
-            m_pmuzzleFlareImage->SetVisible(!bAnimating);
         }
     }
 
     void AddMuzzleFlare(const Vector& vecDirection, float duration) override
     {
-        /*  , doesn't work
-        if (vecDirection.LengthSquared() != 0) {
-            Point pointNDC;
-
-            if (m_pcamera->TransformEyeToNDC(vecDirection, pointNDC)) {
-                m_pmuzzleFlareImage->AddFlare(pointNDC, duration);
-            }
-        }
-        */
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -7111,7 +7097,7 @@ public:
             // Help pages can include a file named by a setting
             //
 
-            ZString strFile(ZSettings::GetString(str.c_str(), "").c_str());
+            ZString strFile(StrFromNullable(ZSettings::GetString(str.c_str(), "").c_str()));
 
             if (strFile.empty()) {
                 return NULL;
@@ -7129,7 +7115,7 @@ public:
 
     ZString GetProductID()
     {
-        return ZString(ZSettings::GetString("PID", "<unknown pid>").c_str());
+        return StrFromNullable(ZSettings::GetString("PID", "<unknown pid>").c_str());
     }
 
     ZString GetVersionString()
@@ -7297,7 +7283,7 @@ public:
 
             case TK_ToggleMouse:
             {
-                m_bEnableVirtualJoystick = !m_bEnableVirtualJoystick;
+                ToggleVirtualJoystick();
             }
             break;
 

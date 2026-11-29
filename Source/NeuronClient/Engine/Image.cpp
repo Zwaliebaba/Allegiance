@@ -1250,7 +1250,7 @@ protected:
         TRef<Image> m_pimage;
     };
 
-    typedef TList<Data, DefaultNoEquals> DataList;
+    typedef std::deque<Data> DataList;
 
     //////////////////////////////////////////////////////////////////////////////
     //
@@ -1284,9 +1284,9 @@ public:
 
     void AddImage(float number, Image* pimage) override
     {
-        m_list.PushFront();
-        m_list.GetFront().m_number = number;
-        m_list.GetFront().m_pimage = pimage;
+        m_list.emplace_front();
+        m_list.front().m_number = number;
+        m_list.front().m_pimage = pimage;
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -1299,10 +1299,10 @@ public:
     {
         float number = GetNumber()->GetValue();
 
-        DataList::Iterator iter(m_list);
+        auto iter = m_list.begin();
 
-        while (!iter.End()) {
-            const Data& data = iter.Value();
+        while (iter != m_list.end()) {
+            const Data& data = *iter;
 
             if (data.m_number == number) {
                 SetImage(data.m_pimage);
@@ -1310,7 +1310,7 @@ public:
                 return;
             }
 
-            iter.Next();
+            ++iter;
         }
 
         SetImage(m_pimage);

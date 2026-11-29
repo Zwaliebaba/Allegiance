@@ -71,7 +71,7 @@ private:
         //
         // ZString str((PCC)m_pdata, true);
 
-        ZString str((PCC)m_pdata);
+        ZString str(StrFromNullable((PCC)m_pdata));
 
         int length       = (int)str.size() + 1;
         int paddedlength = (length + 3) & (~0x3);

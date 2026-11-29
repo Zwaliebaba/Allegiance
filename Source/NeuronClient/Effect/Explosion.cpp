@@ -38,7 +38,7 @@ private:
         float               m_scale;
     };
 
-    typedef TList<ExplosionData> ExplosionDataList;
+    typedef std::list<ExplosionData> ExplosionDataList;
 
     //////////////////////////////////////////////////////////////////////////////
     //
@@ -46,7 +46,7 @@ private:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    TList<ShockwaveData>       m_listShockwave;
+    std::list<ShockwaveData>   m_listShockwave;
     std::vector<ExplosionDataList> m_vlistExplosion;
 
     //////////////////////////////////////////////////////////////////////////////
@@ -87,8 +87,8 @@ public:
         //
 
 		if (pimageShockwave != nullptr) {
-			m_listShockwave.PushFront();
-			ShockwaveData& sdata = m_listShockwave.GetFront();
+			m_listShockwave.emplace_front();
+			ShockwaveData& sdata = m_listShockwave.front();
 
 			sdata.m_timeStart       = GetTime()->GetValue();
 			sdata.m_pimageShockwave = pimageShockwave;
@@ -109,8 +109,8 @@ public:
 
         for (int index = 0; index < countDecals; index++) {
             ExplosionDataList& list  = m_vlistExplosion[index];
-            list.PushFront();
-            ExplosionData&     edata = list.GetFront();
+            list.emplace_front();
+            ExplosionData&     edata = list.front();
 
             edata.m_timeStart = GetTime()->GetValue() + index * 0.25f;
             edata.m_pimage    = vpimage[indexImage];
@@ -144,16 +144,16 @@ public:
     {
         float fill = 0;
 
-        TList<ShockwaveData>::Iterator iter(m_listShockwave);
+        auto iter = m_listShockwave.begin();
 
-        while (!iter.End()) {
-            ShockwaveData& sdata = iter.Value();
+        while (iter != m_listShockwave.end()) {
+            ShockwaveData& sdata = *iter;
 
             float time   = GetTime()->GetValue() - sdata.m_timeStart;
             float bright = 1.0f - time * time;
 
             if (bright <= 0) {
-                iter.Remove();
+                iter = m_listShockwave.erase(iter);
             } else {
                 float scale = time * sdata.m_scale;
 
@@ -168,7 +168,7 @@ public:
                         0
                     );
 
-                iter.Next();
+                ++iter;
             }
         };
 
@@ -181,17 +181,17 @@ public:
     ) {
         float fill = 0;
 
-        ExplosionDataList::Iterator iter(list);
+        auto iter = list.begin();
 
-        while (!iter.End()) {
-            ExplosionData& edata = iter.Value();
+        while (iter != list.end()) {
+            ExplosionData& edata = *iter;
 
             float time = GetTime()->GetValue() - edata.m_timeStart;
             if (time >= 0) {
                 int frame = (int)(time * 20.0f);
 
                 if (frame >= edata.m_pimage->GetCount()) {
-                    iter.Remove();
+                    iter = list.erase(iter);
                     continue;
                 } else {
                     fill +=
@@ -207,7 +207,7 @@ public:
                 }
             }  
 
-            iter.Next();
+            ++iter;
         }
 
         return fill;
@@ -230,7 +230,7 @@ public:
 
             if (fill > 2.0f) {
                 for (int index2 = index + 1; index2 < count; index2++) {
-                    m_vlistExplosion[index2].SetEmpty();
+                    m_vlistExplosion[index2].clear();
                 }
                 return;
             }

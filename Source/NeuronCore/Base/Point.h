@@ -63,9 +63,9 @@ public:
         }
     }
 
-    ZString GetString() const
+    std::string GetString() const
     {
-        return ZString("(") + ZString(X()) + ", " + ZString(Y()) + ")";
+        return std::string("(") + std::string(X()) + ", " + std::string(Y()) + ")";
     }
 
     friend TPoint operator*(VSNET_TNFIX PointType::Number value, const TPoint& p1)
@@ -137,7 +137,7 @@ public:
 
 typedef TPoint<WinPointCore> WinPoint;
 
-inline ZString GetString(const WinPoint& point)
+inline std::string GetString(const WinPoint& point)
 {
     return "(" + StrFromInt(point.X()) + ", " + StrFromInt(point.Y()) + ")";
 }
@@ -183,7 +183,7 @@ public:
 
 typedef TPoint<PointCore> Point;
 
-inline ZString GetString(const Point& point)
+inline std::string GetString(const Point& point)
 {
     return "(" + StrFromFloat(point.X()) + ", " + StrFromFloat(point.Y()) + ")";
 }

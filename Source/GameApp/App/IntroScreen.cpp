@@ -314,7 +314,7 @@ class IntroScreen
 
     void FindGames(const char* szServerName)
     {
-      TList<TRef<LANServerInfo>> listResults;
+      std::vector<TRef<LANServerInfo>> listResults;
 
       trekClient.FindStandaloneServersByName(szServerName, listResults);
 
@@ -329,16 +329,16 @@ class IntroScreen
         bool bFound = false;
         ZString strOldName = iterOld.Value()->strGameName;
 
-        for (TList<TRef<LANServerInfo>>::Iterator iterNew(listResults); !iterNew.End(); iterNew.Next())
+        for (auto iterNew = listResults.begin(); iterNew != listResults.end(); ++iterNew)
         {
-          ZString strNewName = iterNew.Value()->strGameName;
-          if (memcmp(&(iterNew.Value()->guidSession), &(iterOld.Value()->guidSession), sizeof(GUID)) == 0 && iterNew.Value()->nMaxPlayers >
-              1 && iterNew.Value()->nMaxPlayers < 1000)
+          ZString strNewName = (*iterNew)->strGameName;
+          if (memcmp(&((*iterNew)->guidSession), &(iterOld.Value()->guidSession), sizeof(GUID)) == 0 && (*iterNew)->nMaxPlayers >
+              1 && (*iterNew)->nMaxPlayers < 1000)
           {
             // found it - update it with the new info
             bFound = true;
-            iterOld.Value()->strGameName = iterNew.Value()->strGameName;
-            iterNew.Remove();
+            iterOld.Value()->strGameName = (*iterNew)->strGameName;
+            listResults.erase(iterNew);
             break;
           }
         }
@@ -351,13 +351,13 @@ class IntroScreen
       }
 
       // for anything else that's new, just add it to the end.
-      for (TList<TRef<LANServerInfo>>::Iterator iterNew(listResults); !iterNew.End(); iterNew.Next())
+      for (const TRef<LANServerInfo>& pserverInfo : listResults)
       {
         // don't show single player games or zone server games
-        if (iterNew.Value()->nMaxPlayers > 1 && iterNew.Value()->nMaxPlayers < 1000)
+        if (pserverInfo->nMaxPlayers > 1 && pserverInfo->nMaxPlayers < 1000)
         {
-          ZString strNewName = iterNew.Value()->strGameName;
-          m_plistServers->PushEnd(iterNew.Value());
+          ZString strNewName = pserverInfo->strGameName;
+          m_plistServers->PushEnd(pserverInfo);
         }
       }
 
@@ -732,7 +732,7 @@ public:
     else
     {
       // tell the user why the logon failed
-      TRef<IMessageBox> pmsgBox = CreateMessageBox(szReason);
+      TRef<IMessageBox> pmsgBox = CreateMessageBox(StrFromNullable(szReason));
       GetWindow()->GetPopupContainer()->OpenPopup(pmsgBox, false);
     }
   }
