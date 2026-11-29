@@ -9,7 +9,7 @@
 
 class LogonSite : public IObject {
 public:
-    virtual void OnLogon(const ZString& strName) = 0;
+    virtual void OnLogon(const std::string& strName) = 0;
     virtual void OnAbort() = 0;
 };
 

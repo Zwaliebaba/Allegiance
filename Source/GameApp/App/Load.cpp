@@ -55,7 +55,7 @@ public:
         EquipmentType  m_equipmentType;
         Mount          m_mount;
         TRef<IpartIGC> m_ppart;
-        ZString        m_strPrefix;
+        std::string        m_strPrefix;
 
     public:
         Slot(
@@ -63,7 +63,7 @@ public:
             EquipmentType  equipmentType,
             Mount          mount,
             Image*         pimageDefault,
-            const ZString& strPrefix
+            const std::string& strPrefix
         ) :
             m_equipmentType(equipmentType),
             m_mount(mount),
@@ -124,7 +124,7 @@ public:
                 // Try to load the bitmap that fits this slot.
                 //
 
-                ZString str = StrToLower((m_strPrefix + StrFromNullable(ppartType->GetModelName()) + "bmp"));
+                std::string str = StrToLower((m_strPrefix + StrFromNullable(ppartType->GetModelName()) + "bmp"));
                 m_pimage = GetModeler()->LoadImage(str, false, false);
 
                 //
@@ -132,7 +132,7 @@ public:
                 //
 
                 if (m_pimage == nullptr) {
-                    ZString str = StrToLower((ZString("l") + StrFromNullable(ppartType->GetModelName()) + "bmp"));
+                    std::string str = StrToLower((std::string("l") + StrFromNullable(ppartType->GetModelName()) + "bmp"));
                     m_pimage = GetModeler()->LoadImage(str, false);
                 }
             } else {
@@ -201,7 +201,7 @@ public:
                     ObjectType  type = m_ppart->GetObjectType();
                     if ((type == OT_pack) || IlauncherIGC::IsLauncher(m_ppart->GetObjectType()))
                     {
-                        ZString strText = StrFromInt((int)m_ppart->GetAmount());
+                        std::string strText = StrFromInt((int)m_ppart->GetAmount());
                         int nTextWidth = TrekResources::SmallFont()->GetTextExtent(strText).X();
 
                         // display the count of expendibles
@@ -572,10 +572,10 @@ public:
             );
         }
         
-        pnsLoadoutData->AddMember("titleString",           m_pstringTitle           = new ModifiableString(ZString()));
-        pnsLoadoutData->AddMember("hullDescriptionString", m_pstringHullDescription = new ModifiableString(ZString()));
-        pnsLoadoutData->AddMember("partNameString",        m_pstringPartName        = new ModifiableString(ZString()));
-        pnsLoadoutData->AddMember("partDescriptionString", m_pstringPartDescription = new ModifiableString(ZString()));
+        pnsLoadoutData->AddMember("titleString",           m_pstringTitle           = new ModifiableString(std::string()));
+        pnsLoadoutData->AddMember("hullDescriptionString", m_pstringHullDescription = new ModifiableString(std::string()));
+        pnsLoadoutData->AddMember("partNameString",        m_pstringPartName        = new ModifiableString(std::string()));
+        pnsLoadoutData->AddMember("partDescriptionString", m_pstringPartDescription = new ModifiableString(std::string()));
     
         pnsLoadoutData->AddMember("money",             m_pnumberMoney            = new ModifiableNumber((float)trekClient.GetMoney()));
         pnsLoadoutData->AddMember("oldShipCost",       m_pnumberOldShipCost      = new ModifiableNumber((float)trekClient.GetShip()->GetValue()));
@@ -829,9 +829,9 @@ public:
         IsideIGC* pside = trekClient.GetSide();
 
         if (pside) {
-            ZString str = StrToLower(StrFromNullable(pside->GetCivilization()->GetIconName())) + "loadoutpanebmp";
+            std::string str = StrToLower(StrFromNullable(pside->GetCivilization()->GetIconName())) + "loadoutpanebmp";
             m_pwrapImageCiv->SetImage(GetModeler()->LoadImage(str, false));
-            ZString str2 = StrToLower(StrFromNullable(pside->GetCivilization()->GetIconName())) + "hullinfobmp";
+            std::string str2 = StrToLower(StrFromNullable(pside->GetCivilization()->GetIconName())) + "hullinfobmp";
             m_pwrapImageHullCiv->SetImage(GetModeler()->LoadImage(str2, false));
         } else {
             m_pwrapImageCiv->SetImage(GetModeler()->LoadImage("loadoutpanebmp", false));
@@ -1261,7 +1261,7 @@ public:
             //m_pstringPartDescription->SetValue("Part desc");
             m_pstringPartName->SetValue(StrFromNullable(GetBuyableName(ppartType)));
             
-            ZString str = ZString("l") + StrFromNullable(ppartType->GetModelName()) + StrToLower(ZString("bmp"));
+            std::string str = std::string("l") + StrFromNullable(ppartType->GetModelName()) + StrToLower(std::string("bmp"));
             TRef<Image> pimage = GetModeler()->LoadImage(str, false);
             m_pwrapImagePart->SetImage(pimage); 
             
@@ -1278,7 +1278,7 @@ public:
             }
         } else {
             m_pnumberEquipmentType->SetValue(-3); // equipmentTypeNone
-            ZString str = ZString("ldefaultbmp");
+            std::string str = std::string("ldefaultbmp");
             TRef<Image> pimage = GetModeler()->LoadImage(str, false);
             m_pwrapImagePart->SetImage(pimage);
             if (pslot) {
@@ -1929,10 +1929,10 @@ public:
         //
 
         {
-            ZString str =
-                  ZString("loadout")
+            std::string str =
+                  std::string("loadout")
                 + StrFromInt(m_phullType->GetObjectID())
-                + ZString("overlay");
+                + std::string("overlay");
             TRef<Image> pimage = m_pnsLoadout->FindImage(str);
 
             if (pimage != nullptr) {
@@ -1950,7 +1950,7 @@ public:
             // Find the loadout definition
             //
 
-            ZString str = ZString("loadout") + StrFromInt(m_phullType->GetObjectID());
+            std::string str = std::string("loadout") + StrFromInt(m_phullType->GetObjectID());
             TRef<IObjectList> plist = m_pnsLoadout->FindList(str);
 
             if (plist == nullptr) {

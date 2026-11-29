@@ -42,7 +42,7 @@ static  int                    m_iInTurretNumber;
     TRef<ModifiableNumber>  m_pnumberCurrentHover;
 
 public:
-    HangarScreen(Modeler* pmodeler, const ZString& strNamespace) :
+    HangarScreen(Modeler* pmodeler, const std::string& strNamespace) :
         m_pmodeler(pmodeler)
     {
         TRef<INameSpace> pnsHangarData = m_pmodeler->CreateNameSpace("hangardata", m_pmodeler->GetNameSpace("gamepanes"));
@@ -294,7 +294,7 @@ int             HangarScreen::m_iInTurretNumber = 0;
 //
 //////////////////////////////////////////////////////////////////////////////
 
-TRef<Screen> CreateHangarScreen(Modeler* pmodeler, const ZString& strNamespace)
+TRef<Screen> CreateHangarScreen(Modeler* pmodeler, const std::string& strNamespace)
 {
     return new HangarScreen(pmodeler, strNamespace);
 }

@@ -167,12 +167,12 @@ private:
     }
 
 public:
-    ZString YesNo(bool b)
+    std::string YesNo(bool b)
     {
         return b ? "yes" : "no";
     }
 
-    ZString GetNthString(const char* szContentName, int index)
+    std::string GetNthString(const char* szContentName, int index)
     {
         IObjectList* plist; 
     
@@ -188,7 +188,7 @@ public:
         return GetString(plist->GetCurrent());
     }
 
-    ZString GetLives(const MissionParams& missionparams)
+    std::string GetLives(const MissionParams& missionparams)
     {
         if (missionparams.iLives == 32767) {
             return "Unlimited";    
@@ -197,16 +197,16 @@ public:
         }
     }
 
-    ZString GetMapType(const MissionParams& missionparams)
+    std::string GetMapType(const MissionParams& missionparams)
     {
         if (missionparams.szCustomMapFile[0] == '\0') {
             return GetNthString("MapTypeNames", missionparams.mmMapType);
         } else {
-            return "Custom Map " + ZString(missionparams.szCustomMapFile);
+            return "Custom Map " + std::string(missionparams.szCustomMapFile);
         }
     }
 
-    ZString GetResourceString(const MissionParams& missionparams)
+    std::string GetResourceString(const MissionParams& missionparams)
     {
         const char* vszResourceNames[4] = {
             "ResourcesNeutralMinable", 
@@ -225,7 +225,7 @@ public:
         return GetNthString("ResourcesNames", FindClosestValue(vfResourceLevels, vszResourceNames, 4));
     }
 
-    NewGameScreen(Modeler* pmodeler, ZString& str)
+    NewGameScreen(Modeler* pmodeler, std::string& str)
     {
         //
         // Open the namespace
@@ -241,7 +241,7 @@ public:
         const MissionParams& mp = trekClient.MyMission()->GetMissionParams();
 
         str =
-              "Name: "                  + ZString(mp.strGameName)         + "<p>"
+              "Name: "                  + std::string(mp.strGameName)         + "<p>"
             + "<p>"
             + "Lives: "                 + GetLives(mp)                    + "<p>"
             + "Map Type: "              + GetMapType(mp)                  + "<p>"
@@ -1043,7 +1043,7 @@ TRef<Screen> CreateNewGameScreen(Modeler* pmodeler)
 
 TRef<IPopup> CreateMissionParametersPopup(Modeler* pmodeler)
 {
-    ZString str;
+    std::string str;
     TRef<NewGameScreen> pngs = new NewGameScreen(pmodeler, str);
 
     return

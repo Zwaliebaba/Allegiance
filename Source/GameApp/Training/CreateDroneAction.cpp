@@ -24,7 +24,7 @@ namespace Training
     //------------------------------------------------------------------------------
     // class methods
     //------------------------------------------------------------------------------
-    /* void */  CreateDroneAction::CreateDroneAction (const ZString& name, ShipID shipID, HullID hullID, SideID sideID, PilotType pilotType) : 
+    /* void */  CreateDroneAction::CreateDroneAction (const std::string& name, ShipID shipID, HullID hullID, SideID sideID, PilotType pilotType) : 
     m_name (name),
     m_shipID (shipID),
     m_hullID (hullID),

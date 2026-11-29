@@ -46,7 +46,7 @@ public:
         m_pImageBkgnd = GetModeler()->LoadImage(AWF_LOADOUT_ITEM, true);
         m_pImageSelect = GetModeler()->LoadImage("investhighlightbmp", true);
         m_pImagePart = GetModeler()->LoadImage(
-            StrToLower((ZString("i") + StrFromNullable(m_szModel) + "bmp")), 
+            StrToLower((std::string("i") + StrFromNullable(m_szModel) + "bmp")), 
             false
             );
         
@@ -126,7 +126,7 @@ public:
         return nullptr;
     }
     
-    ZString GetBuildingStatusText()
+    std::string GetBuildingStatusText()
     {
         IstationTypeIGC* pStationtype;
         CastTo(pStationtype, m_pBucket->GetBuyable());
@@ -154,7 +154,7 @@ public:
         }
         else
         {
-            return ZString("no ") 
+            return std::string("no ") 
                 + IasteroidIGC::GetTypeName(pStationtype->GetBuildAABM()) 
                 + " asteroid available";
         }
@@ -175,7 +175,7 @@ public:
             szPrice
         );
         
-        ZString strName = StrFromNullable(m_pBuyable->GetName());
+        std::string strName = StrFromNullable(m_pBuyable->GetName());
         
         if (m_pBucket)
         {
@@ -1095,10 +1095,10 @@ private:
         TRef<IEngineFont> pfont = TrekResources::SmallFont();
         Color             color = MakeColorFromCOLORREF(RGB(180,180,180));
 
-        pSurface->DrawString(pfont, color, WinPoint(nBorderWidth, 15 + nLineHeight),   ZString("Cost:           $") + StrFromInt(pBuyable->GetPrice()));
-        pSurface->DrawString(pfont, color, WinPoint(nBorderWidth, 15 + 2*nLineHeight), ZString("Time:          ") + StrFromInt((int)pBuyable->GetTimeToBuild()) + ZString(" Sec."));
+        pSurface->DrawString(pfont, color, WinPoint(nBorderWidth, 15 + nLineHeight),   std::string("Cost:           $") + StrFromInt(pBuyable->GetPrice()));
+        pSurface->DrawString(pfont, color, WinPoint(nBorderWidth, 15 + 2*nLineHeight), std::string("Time:          ") + StrFromInt((int)pBuyable->GetTimeToBuild()) + std::string(" Sec."));
 
-        ZString strDescription(pBuyable->GetDescription() + ZString(" "));
+        std::string strDescription(pBuyable->GetDescription() + std::string(" "));
         
         
         while ((int)strDescription.size() != 0)

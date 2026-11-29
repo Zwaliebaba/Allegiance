@@ -228,7 +228,7 @@ private:
                 && pitem->GetSideID() != SIDE_TEAMLOBBY)
             {
                 // draw "available" or "destroyed"
-                ZString strDescription;
+                std::string strDescription;
                 
                 if (m_pMission->SideAvailablePositions(pitem->GetSideID()) > 0
                     && m_pMission->SideActive(pitem->GetSideID()))
@@ -364,14 +364,14 @@ private:
                 TrekResources::SmallFont(),
                 color,
                 WinPoint(m_viColumns[2] + 2, 0),
-                ZString(" (") + StrFromInt(pplayer->GetPersistScore(NA).GetRank()) + ZString(")") + ZString(trekClient.LookupRankName(pplayer->Rank(), pplayer->GetCivID()))
+                std::string(" (") + StrFromInt(pplayer->GetPersistScore(NA).GetRank()) + std::string(")") + std::string(trekClient.LookupRankName(pplayer->Rank(), pplayer->GetCivID()))
             );
             psurface->RestoreClipRect(rectClipOld);
 
 
             // draw their current status
 
-            ZString strStatus;
+            std::string strStatus;
 
             if (bRequesting)
                 strStatus = "Requesting";
@@ -458,7 +458,7 @@ private:
         void SetCivilization(IcivilizationIGC* pciv)
         {
             m_pimageCivIcon = GetModeler()->LoadImage(
-                ZString("icon") + StrToLower(StrFromNullable(pciv->GetIconName())) + ZString("bmp"), true
+                std::string("icon") + StrToLower(StrFromNullable(pciv->GetIconName())) + std::string("bmp"), true
                 );
         }
 
@@ -489,19 +489,19 @@ private:
 
     public:
 
-        ZString GetString(const ZString& strName, TRef<INameSpace> pns)
+        std::string GetString(const std::string& strName, TRef<INameSpace> pns)
         {
             TRef<StringValue> pval;
             CastTo(pval, pns->FindMember(strName));
             return pval->GetValue();
         }
 
-        ZString GetCivString(const ZString& strName, TRef<INameSpace> pns)
+        std::string GetCivString(const std::string& strName, TRef<INameSpace> pns)
         {
             return GetString(trekClient.GetSide()->GetCivilization()->GetIconName() + strName, pns);
         }
 
-        ZString GetCivListString()
+        std::string GetCivListString()
         {
             std::vector<CivID> vectCivs;
 
@@ -521,7 +521,7 @@ private:
 
             assert((int)vectCivs.size() >= 1);
             
-            ZString strResult;
+            std::string strResult;
 
             for (int nCiv = 0; nCiv < (int)vectCivs.size() - 1; nCiv++)
             {
@@ -538,7 +538,7 @@ private:
             return strResult;
         }
 
-        ZString GetMissionBriefingBodyText(TRef<INameSpace> pns)
+        std::string GetMissionBriefingBodyText(TRef<INameSpace> pns)
         {
             if (trekClient.GenerateCivBriefing())
                 return GetCivMissionBriefing(pns);
@@ -546,13 +546,13 @@ private:
                 return trekClient.GetBriefingText();
         }
 
-        ZString GetCivMissionBriefing(TRef<INameSpace> pns)
+        std::string GetCivMissionBriefing(TRef<INameSpace> pns)
         {
-            ZString strResult;
+            std::string strResult;
             const int nMaxText = 2048;
             char cbTemp[nMaxText];
             
-            ZString strMainText;
+            std::string strMainText;
             const MissionParams& misparams = trekClient.MyMission()->GetMissionParams();
 
             if (misparams.IsNoWinningConditionsGame())
@@ -609,7 +609,7 @@ private:
             return strResult;
         }
         
-        ZString GetMissionBriefingTitle(TRef<INameSpace> pns)
+        std::string GetMissionBriefingTitle(TRef<INameSpace> pns)
         {
             return GetCivString("Title", pns);
         }
@@ -1123,7 +1123,7 @@ public:
         return m_sideCurrent;
     }
 
-    void SendChat(const ZString& strChat)
+    void SendChat(const std::string& strChat)
     {
         PlayerInfo* pplayer;
 
@@ -1249,18 +1249,18 @@ public:
 
     void UpdateTitleText()
     {   
-        ZString str = StrToUpper(StrFromNullable(m_pMission->Name()));
-        m_ptextTitle->SetString(((strcmp(str.c_str(), "") != 0) ? CensorBadWords (StrFromNullable(m_pMission->Name())) : ZString("THIS GAME")));
+        std::string str = StrToUpper(StrFromNullable(m_pMission->Name()));
+        m_ptextTitle->SetString(((strcmp(str.c_str(), "") != 0) ? CensorBadWords (StrFromNullable(m_pMission->Name())) : std::string("THIS GAME")));
     }
     
     void UpdatePromptText()
     {
         if (trekClient.GetSideID() != NA && trekClient.GetSideID() != SIDE_TEAMLOBBY)
             m_ptextPrompt->SetString(StrToUpper(StrFromNullable(trekClient.GetShip()->GetName())) 
-                + ZString(", YOU ARE ON TEAM ") + StrToUpper(CensorBadWords (StrFromNullable(trekClient.GetSide()->GetName()))));
+                + std::string(", YOU ARE ON TEAM ") + StrToUpper(CensorBadWords (StrFromNullable(trekClient.GetSide()->GetName()))));
         else
             m_ptextPrompt->SetString(StrToUpper(StrFromNullable(trekClient.GetShip()->GetName())) 
-                + ZString(" -- you need to pick a team"));
+                + std::string(" -- you need to pick a team"));
     }
 
     void OnFrame() override
@@ -1403,12 +1403,12 @@ public:
                     if (idBlockingSide == NA)
                     {
                         m_ptextStatus->SetString("ONE OR MORE TEAMS");
-                        m_ptextStatus2->SetString(ZString("ARE ") + szBlockingReason);
+                        m_ptextStatus2->SetString(std::string("ARE ") + szBlockingReason);
                     }
                     else
                     {
                         m_ptextStatus->SetString(StrToUpper(CensorBadWords (StrFromNullable(trekClient.GetCore()->GetSide(idBlockingSide)->GetName()))));
-                        m_ptextStatus2->SetString(ZString("IS ") + szBlockingReason);
+                        m_ptextStatus2->SetString(std::string("IS ") + szBlockingReason);
                     }
                     m_pbuttonStart->SetEnabled(false);
                 }
@@ -1674,7 +1674,7 @@ public:
         TRef<Image> pimage;
 
         if (pside && m_sideCurrent != SIDE_TEAMLOBBY && pside->GetShips()->n() > 0) {
-            ZString str = StrToLower(StrFromNullable(pside->GetCivilization()->GetIconName())) + "lobbybmp";
+            std::string str = StrToLower(StrFromNullable(pside->GetCivilization()->GetIconName())) + "lobbybmp";
 
             m_pwrapImageCiv->SetImage(GetModeler()->LoadImage(str, true));
         } else {
@@ -1772,7 +1772,7 @@ public:
     {
         if (!str.empty())
             SendChat(str);
-        m_peditPane->SetString(ZString());
+        m_peditPane->SetString(std::string());
 
         return true;
     }
@@ -2192,11 +2192,11 @@ public:
 
     bool OnButtonSend()
     {
-        ZString str = m_peditPane->GetString();
+        std::string str = m_peditPane->GetString();
 
         if (!str.empty())
             SendChat(str);
-        m_peditPane->SetString(ZString());
+        m_peditPane->SetString(std::string());
 
         return true;
     }
@@ -2328,7 +2328,7 @@ public:
         // if this is me...
         if (trekClient.MyPlayerInfo()->ShipID() == pPlayerInfo->ShipID())
         {
-            ZString strMessage;
+            std::string strMessage;
 
             switch (reason)
             {
@@ -2478,7 +2478,7 @@ public:
             if (reason != DPR_Canceled)
             {
                 // rejected !!
-                ZString strReason;
+                std::string strReason;
 
                 switch (reason)
                 {

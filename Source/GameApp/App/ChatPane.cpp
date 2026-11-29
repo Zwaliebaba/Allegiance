@@ -13,7 +13,7 @@ private:
 
     LONG_PTR                m_lData;
     ChatInfo*           m_pchatInfo;
-    std::vector<ZString>    m_vMsgLines;
+    std::vector<std::string>    m_vMsgLines;
     WinPoint            m_ptLineSize;
     
 public:
@@ -23,7 +23,7 @@ public:
         m_pchatInfo(pchatInfo),
         m_ptLineSize(ptLineSize)
     {
-        ZString strMsg = CensorBadWords (m_pchatInfo->GetMessage());
+        std::string strMsg = CensorBadWords (m_pchatInfo->GetMessage());
         IEngineFont* pfont = pchatInfo->IsFromLeader() ? TrekResources::SmallBoldFont() : TrekResources::SmallFont();
         int nStrLenLeft = (int)strMsg.size();
         int nStrLenLine;

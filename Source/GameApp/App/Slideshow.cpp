@@ -30,7 +30,7 @@ void    Slideshow::StopSound (void)
         }
 }
 
-Slideshow::Slideshow (Modeler* pmodeler, const ZString& strNamespace) :
+Slideshow::Slideshow (Modeler* pmodeler, const std::string& strNamespace) :
 m_bNextSlide (false),
 m_bInTimer (false)
 {

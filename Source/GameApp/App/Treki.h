@@ -47,7 +47,7 @@ class TrekWindow : public EffectWindow {
 protected:
     TrekWindow(
         EffectApp* papp,
-        const ZString&     strCommandLine,
+        const std::string&     strCommandLine,
               bool         bStartFullscreen,
         const WinRect&     rect,
         const WinPoint&    sizeMin
@@ -66,13 +66,13 @@ protected:
 public:
     static TRef<TrekWindow> Create(
         EffectApp*     papp, 
-        const ZString& strCommandLine, 
+        const std::string& strCommandLine, 
         bool           _movies
     );
 
     static LPCTSTR          GetWindowTitle() { return TEXT("Allegiance"); };
 
-    virtual TRef<AnimatedImage> LoadAnimatedImage(Number* ptime, const ZString& str) = 0;
+    virtual TRef<AnimatedImage> LoadAnimatedImage(Number* ptime, const std::string& str) = 0;
 
     virtual void             UpdateGameStateContainer() = 0;
 
@@ -202,7 +202,7 @@ public:
 
     virtual void OnHelp(bool bOn) = 0;
     virtual void OpenMainQuickChatMenu() = 0;
-    virtual ZString GetSonicChatText(int id, int voice) = 0;
+    virtual std::string GetSonicChatText(int id, int voice) = 0;
     virtual void PlaySonicChat(int id, int voice) = 0;
 
     virtual void                  SoundEngineUpdate (void) = 0;
@@ -217,7 +217,7 @@ public:
     virtual void SetLobbyChatTarget(ChatTarget ct) = 0;
     virtual ChatTarget GetLobbyChatTarget() = 0;
 
-    virtual void StartLockDown(const ZString& strReason) = 0;
+    virtual void StartLockDown(const std::string& strReason) = 0;
     virtual void EndLockDown() = 0;
 
     virtual void ShowWebPage(const char* szURL = "") = 0;

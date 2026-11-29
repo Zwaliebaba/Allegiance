@@ -11,9 +11,9 @@ class PasswordDialogSink
 {
 public:
     virtual void OnCancelPassword() = 0;
-    virtual void OnPassword(ZString strPassword) = 0;
+    virtual void OnPassword(std::string strPassword) = 0;
 };
 
-TRef<IPopup> CreatePasswordPopup(PasswordDialogSink* psink, const ZString& strPassword, MissionInfo* pmission = nullptr);
+TRef<IPopup> CreatePasswordPopup(PasswordDialogSink* psink, const std::string& strPassword, MissionInfo* pmission = nullptr);
 
 #endif _passworddialog_h_

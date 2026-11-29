@@ -82,7 +82,7 @@ namespace Training
             {
                 TrekWindow* pWindow = GetWindow ();
                 IshipIGC*   pCommander = g_pMission->GetCommanderShip ();
-                ZString     strOrder = ZString (c_cdAllCommands[m_commandID].szVerb);
+                std::string     strOrder = std::string (c_cdAllCommands[m_commandID].szVerb);
                 if (pTarget)
                     strOrder = strOrder + " " + GetModelName (pTarget);
                 pWindow->SetQueuedCommand (pCommander, m_commandID, pTarget);

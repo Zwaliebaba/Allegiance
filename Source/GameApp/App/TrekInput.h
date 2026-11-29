@@ -14,13 +14,13 @@ public:
 
 class TrekInput : public IObject {
 public:
-    virtual bool         LoadMap(const ZString& str)                                               = 0;
+    virtual bool         LoadMap(const std::string& str)                                               = 0;
     virtual void         SetFocus(bool bFocus)                                                     = 0;
     virtual bool         IsTrekKeyDown(TrekKey trekkey, bool bCheckKeyboard)                       = 0;
     virtual TrekKey      TranslateKeyMessage(const KeyState& ks)                                   = 0;
     virtual TrekKey      HandleKeyMessage(const KeyState& ks)                                      = 0;
     virtual void         GetButtonTrekKeys(TrekInputSite* psite)                                   = 0;
-    virtual ZString      GetFPSString()                                                            = 0;
+    virtual std::string      GetFPSString()                                                            = 0;
     virtual TRef<IPopup> CreateInputMapPopup(Modeler* pmodeler, IEngineFont* pfont, Number* ptime) = 0;
 };
 

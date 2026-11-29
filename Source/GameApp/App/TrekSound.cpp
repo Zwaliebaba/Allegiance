@@ -18,7 +18,7 @@ public:
         TRef<ISoundTemplate> pTemplate;
 
         // Artwork\Audio (ArtFolders.h)
-        ZString strFilename = m_pmodeler->GetArtFile(pstring->GetValue(), "wav");
+        std::string strFilename = m_pmodeler->GetArtFile(pstring->GetValue(), "wav");
 
         if (FAILED(CreateWaveFileSoundTemplate(pTemplate, strFilename)))
         {

@@ -68,7 +68,7 @@ class  WinTrekClient :
     public IIntegerEventSink
 {
     private:
-        TRef<AnimatedImage> LoadExplosionImage(const ZString& str);
+        TRef<AnimatedImage> LoadExplosionImage(const std::string& str);
         bool OnEvent(IIntegerEventSource* pevent, int value) override;
 
     public:
@@ -104,7 +104,7 @@ class  WinTrekClient :
         SideID                  m_sideidLastWinner;
         bool                    m_bWonLastGame;
         bool                    m_bLostLastGame;
-        ZString                 m_strGameOverMessage;
+        std::string                 m_strGameOverMessage;
         int                     m_nNumEndgamePlayers;
         PlayerEndgameInfo*      m_vplayerEndgameInfo;
         int                     m_nNumEndgameSides;
@@ -113,7 +113,7 @@ class  WinTrekClient :
         bool                    m_bGameCounted;
         bool                    m_bScoresCounted;
 
-        ZString                 m_strDisconnectReason;
+        std::string                 m_strDisconnectReason;
 
         bool                    m_bFilterChatsToAll;
         bool                    m_bFilterQuickComms;
@@ -127,7 +127,7 @@ class  WinTrekClient :
         std::vector<TRef<AnimatedImage>>  m_vpimageExplosion[8];
         TRef<Image>                   m_pimageShockWave;
 
-        TRef<AnimatedImage> LoadExplosion(const ZString& str);
+        TRef<AnimatedImage> LoadExplosion(const std::string& str);
         
     public:
         void      DevelopmentCompleted(IbucketIGC*  b, IdevelopmentIGC*   d, Time now) override;
@@ -218,7 +218,7 @@ class  WinTrekClient :
 
         void      OnReload(IpartIGC* ppart, bool bConsumed) override;
         void      Preload(const char* pszModelName, const char* pszTextureName) override;
-        void      SetCDKey(const ZString& strCDKey) override;
+        void      SetCDKey(const std::string& strCDKey) override;
         void      ChangeGameState(void) override { GetWindow()->UpdateGameStateContainer(); }
 
         const char* GetArtPath() override  { return GetModeler()->GetArtPath().c_str(); }
@@ -245,7 +245,7 @@ class  WinTrekClient :
         bool              GetLostLastGame() { return m_bLostLastGame; };
         void              SetGameoverInfo(FMD_S_GAME_OVER* pfmGameOver);
         void              AddGameoverPlayers(PlayerEndgameInfo* vEndgamePlayerInfo, int nCount);
-        ZString           GetGameoverMessage();
+        std::string           GetGameoverMessage();
         PlayerEndgameInfo* GetEndgamePlayerInfo(int nIndex);
         int               GetNumEndgamePlayers();
         SideEndgameInfo*  GetSideEndgameInfo(SideID sideId);
@@ -259,12 +259,12 @@ class  WinTrekClient :
         void      SaveSquadMemberships(const char* szCharacterName) override;
         void      RestoreSquadMemberships(const char* szCharacterName) override;
 
-        void      StartLockDown(const ZString& strReason, LockdownCriteria criteria) override;
+        void      StartLockDown(const std::string& strReason, LockdownCriteria criteria) override;
         void      EndLockDown(LockdownCriteria criteria) override;
 
         int               GetGrooveLevel();
-        ZString           GetSavedCharacterName();
-        void              SaveCharacterName(ZString strName);
+        std::string           GetSavedCharacterName();
+        void              SaveCharacterName(std::string strName);
         
 
     private:
@@ -292,7 +292,7 @@ typedef struct
 extern FrameDumpInfo g_fdInfo;
 
 TRef<IMessageBox> CreateMessageBox(
-    const ZString& str, 
+    const std::string& str, 
     ButtonPane*    pbuttonIn         = nullptr, 
     bool           fAddDefaultButton = true,
     bool           fAddCancelButton  = false,

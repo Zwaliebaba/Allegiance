@@ -366,14 +366,14 @@ void    FilterBadWords (char* szString)
 //------------------------------------------------------------------------------
 // censor a zstring, returning a new one
 //------------------------------------------------------------------------------
-ZString CensorBadWords (const ZString& string)
+std::string CensorBadWords (const std::string& string)
 {
     if (g_bCensor)
     {
         char*       szBuffer = new char[string.size() + 1];
         Bounded::Copy(szBuffer, string.size() + 1, string.c_str());
         FilterBadWords (szBuffer);
-        ZString     result (StrFromNullable(szBuffer));
+        std::string     result (StrFromNullable(szBuffer));
         delete[] szBuffer;
         return result;
     }

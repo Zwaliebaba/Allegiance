@@ -44,14 +44,14 @@ namespace Training
                     IshipIGC*               GetCommanderShip (void) const;
                     void                    AddPartToShip (IshipIGC* pShip, PartID part, Mount mount, short ammo = 0);
                     void                    AddPartToShip (PartID part, Mount mount, short ammo = 0);
-                    IshipIGC*               CreateDrone (const ZString& name, ShipID shipID, HullID hullID, SideID sideID, PilotType pilotType);
+                    IshipIGC*               CreateDrone (const std::string& name, ShipID shipID, HullID hullID, SideID sideID, PilotType pilotType);
                     void                    SetSkipPostSlideshow (void);
                     void                    SetShuttingDown (void);
 
         protected:
             virtual void                    CreateUniverse (void) = 0;
             virtual Condition*              CreateMission (void) = 0;
-                    void                    LoadUniverse (const ZString& name, HullID hullID, StationID homeStationID);
+                    void                    LoadUniverse (const std::string& name, HullID hullID, StationID homeStationID);
                     void                    DefaultLoadout (IshipIGC* pShip);
                     void                    CreatePlayerInfo (IshipIGC* pShip, SideID side, ShipID shipID);
 

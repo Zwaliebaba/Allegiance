@@ -26,14 +26,14 @@ namespace Training
     {
         public:
                     /* void */          MessageAction (void);
-                    /* void */          MessageAction (const ZString message);
+                    /* void */          MessageAction (const std::string message);
             virtual /* void */          ~MessageAction (void);
             void                Execute (void) override;
-                    void                AddMessage (const ZString message);
+                    void                AddMessage (const std::string message);
 
         protected:
-                    std::list<ZString>              m_messageList;
-                    std::list<ZString>::iterator    m_iterator;
+                    std::list<std::string>              m_messageList;
+                    std::list<std::string>::iterator    m_iterator;
     };
 
     //------------------------------------------------------------------------------

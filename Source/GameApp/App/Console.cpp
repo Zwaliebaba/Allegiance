@@ -531,7 +531,7 @@ private:
     CommandID              m_cidVerb;
     TRef<ImodelIGC>        m_pmodelTarget;
 
-    ZString                m_strTypedText;
+    std::string                m_strTypedText;
 
     bool                   m_bMouseIn;
 
@@ -928,7 +928,7 @@ public:
                 !(m_rPreviousMissileLock > 0.0f && m_rPreviousMissileLock < 1.0f))
             trekClient.PostText(false, "Partial missile lock - center the target on screen to improve the lock.");
         else if (rMissileLock == 1.0f && m_rPreviousMissileLock != 1.0f)
-            trekClient.PostText(false, "%s", ((ZString("Missile lock acquired - press [Ctrl]-[Space] to fire a ")
+            trekClient.PostText(false, "%s", ((std::string("Missile lock acquired - press [Ctrl]-[Space] to fire a ")
                 + magazine->GetMissileType()->GetName() + " missile at the target.")).c_str());
         else if (rMissileLock == 0.0f && m_rPreviousMissileLock != 0.0f && !m_fTargetChanged)
             trekClient.PostText(false, "Missile lock lost.");
@@ -939,7 +939,7 @@ public:
 
         BallotInfo* pballotinfo = trekClient.GetCurrentBallot();
         m_pnumberHasVote->SetValue(pballotinfo ? 1.0f : 0.0f);
-        m_pstringCurrentVote->SetValue(pballotinfo ? ZString(pballotinfo->GetBallotText()) : ZString());
+        m_pstringCurrentVote->SetValue(pballotinfo ? std::string(pballotinfo->GetBallotText()) : std::string());
 
         /*
         if (m_bRecipientVisible)
@@ -1019,13 +1019,13 @@ public:
             QuitComposing();
     }
 
-    void SetTipText(const ZString& strHelp) override
+    void SetTipText(const std::string& strHelp) override
     {
         m_timeLastTipSet = Time::Now();
         m_pstringTipText->SetValue(strHelp);        
     }
 
-    void SetCriticalTipText(const ZString& strHelp) override
+    void SetCriticalTipText(const std::string& strHelp) override
     {
         if (!Training::IsTraining())
         {
@@ -1260,7 +1260,7 @@ public:
             //Fill in the typed text
             if (m_csComposeState != c_csComposeMouseCommand)
             {
-                ZString displayedChat = m_strTypedText + "|";
+                std::string displayedChat = m_strTypedText + "|";
 
                 if (m_csComposeState == c_csComposeCommand)
                 {
@@ -2297,7 +2297,7 @@ public:
                     {
                         if ((m_csComposeState == c_csComposeChat) && m_strTypedText.empty())
                         {
-                            m_strTypedText = ZString("!");
+                            m_strTypedText = std::string("!");
                             SetComposeState(c_csComposeShell);
                             UpdateComposedChat();
                             break;

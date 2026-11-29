@@ -25,7 +25,7 @@ namespace Training
     class CreateDroneAction : public Action
     {
         public:
-                    /* void */          CreateDroneAction (const ZString& name, ShipID shipID, HullID hullID, SideID sideID, PilotType pilotType);
+                    /* void */          CreateDroneAction (const std::string& name, ShipID shipID, HullID hullID, SideID sideID, PilotType pilotType);
             virtual /* void */          ~CreateDroneAction (void);
             void                Execute (void) override;
                     void                SetCreatedLocation (SectorID sectorID, const Vector& position);
@@ -34,7 +34,7 @@ namespace Training
                     void                SetExpendableType (ExpendableTypeID expendableTypeID);
 
         protected:
-                    ZString             m_name;
+                    std::string             m_name;
                     ShipID              m_shipID;
                     HullID              m_hullID;
                     SideID              m_sideID;

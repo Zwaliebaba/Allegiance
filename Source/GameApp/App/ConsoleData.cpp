@@ -28,10 +28,10 @@ float ModelData::GetModelType()
     return (float)GetModelTypeInternal();
 }
 
-static ZString  s_empty("");
-static ZString  s_unknown("unknown");
+static std::string  s_empty("");
+static std::string  s_unknown("unknown");
 
-ZString ModelData::GetModelTypeDesc()
+std::string ModelData::GetModelTypeDesc()
 {
     ImodelIGC*      pmodel = GetModel();
     if (pmodel)
@@ -56,12 +56,12 @@ TRef<Image> ModelData::GetModelTypeIcon()
     return Image::GetEmpty();
 }
 
-ZString ModelData::GetName()
+std::string ModelData::GetName()
 {
     return m_pmodel ? StrFromNullable(::GetModelName(m_pmodel)) : s_empty;
 }
 
-ZString ModelData::GetSectorName()
+std::string ModelData::GetSectorName()
 {
     ImodelIGC*      pmodel = GetModel();
     if (pmodel)
@@ -81,7 +81,7 @@ ZString ModelData::GetSectorName()
     return s_unknown;
 }
 
-ZString ModelData::GetSideName()
+std::string ModelData::GetSideName()
 {
     if (m_pmodel)
     {
@@ -417,7 +417,7 @@ bool ModelData::IsVisible()
 //
 /////////////////////////////////////////////////////////////////////////////
 
-ZString PartWrapper::GetPartName()
+std::string PartWrapper::GetPartName()
 {
     return StrFromNullable(m_ppart ? m_ppart->GetPartType()->GetName() : "");
 }

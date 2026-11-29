@@ -31,7 +31,7 @@ namespace Training
     }
 
     //------------------------------------------------------------------------------
-    /* void */  MessageAction::MessageAction (const ZString message)
+    /* void */  MessageAction::MessageAction (const std::string message)
     {
         AddMessage (message);
     }
@@ -51,7 +51,7 @@ namespace Training
     }
 
     //------------------------------------------------------------------------------
-    void        MessageAction::AddMessage (const ZString message)
+    void        MessageAction::AddMessage (const std::string message)
     {
         // Store the messages in the order they are added. This gives the
         // author some modicum of control over playback order.

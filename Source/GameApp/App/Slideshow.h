@@ -54,7 +54,7 @@ class Slideshow :
         static  bool        m_bIsInSlideShow;
 
     public:
-                /* void */  Slideshow (Modeler* pmodeler, const ZString& strNamespace);
+                /* void */  Slideshow (Modeler* pmodeler, const std::string& strNamespace);
                 /* void */  ~Slideshow (void);
                 void        NextSlide (void);
         Image*      GetImage (void) override;

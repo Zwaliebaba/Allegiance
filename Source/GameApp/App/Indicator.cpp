@@ -450,7 +450,7 @@ public:
         Point               pointTextSize;
         std::vector<VertexL>    edgeVertices;
         std::vector<MeshIndex>  edgeIndices;
-        ZString             description;
+        std::string             description;
         Color               colorLine (1.0f, 0.0f, 0.0f, 0.9f);
 
         // depending on the overlay we want to draw, this sets the point for the hilite dot,
