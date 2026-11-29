@@ -50,4 +50,11 @@ if (Test-Path $trxPath) {
 $md -join "`n" | Write-Host
 if ($env:GITHUB_STEP_SUMMARY) { ($md -join "`n") | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8 }
 
+# A test that did not run counts as a failure: vstest reports a test whose host died (a __debugbreak, a
+# stack overflow) as NotExecuted and can still exit 0
+if ($code -eq 0 -and (Test-Path $trxPath)) {
+    $notRun = @(Select-Xml -Xml $x -XPath '//t:UnitTestResult[@outcome="NotExecuted" or @outcome="Aborted"]' -Namespace $ns)
+    if ($notRun.Count) { Write-Host "$($notRun.Count) test(s) did not run"; $code = 1 }
+}
+
 exit $code

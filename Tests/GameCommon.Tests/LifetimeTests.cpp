@@ -56,6 +56,18 @@ namespace LifetimeTests
     return false;
   }
 
+  // A failed ZAssert becomes a test failure that says which one. With no application object it is a
+  // __debugbreak, which kills the test host, and vstest then reports the test only as not executed.
+  class AssertingApp : public Win32App
+  {
+  public:
+    bool OnAssert(const char* _expression, const char* _file, int _line, const char* _module) override
+    {
+      Assert::Fail(Wide(std::string("ZAssert failed: ") + _expression + " (" + _file + ":" + std::to_string(_line) + ")").c_str());
+      return false;
+    }
+  };
+
   // The test's own references, released at the end
   class Holder
   {
@@ -99,6 +111,10 @@ namespace LifetimeTests
   public:
     TEST_METHOD(TornDownWithNothingLeftHoldingItsObjects)
     {
+      // For the life of the process: ~Win32App leaves g_papp pointing at it
+      static AssertingApp* g_app = new AssertingApp();
+      (void)g_app;
+
       std::filesystem::path art = ArtFolder();
       Assert::IsTrue(std::filesystem::exists(art / "Data" / "static_core.igc"),
                      Wide("no static core under " + art.string() + " (set ALLEGIANCE_TEST_ART to built art)").c_str());
