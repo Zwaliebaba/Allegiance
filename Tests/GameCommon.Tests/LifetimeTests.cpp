@@ -97,10 +97,10 @@ namespace LifetimeTests
       {
         IbaseIGC* object = *it;
         ObjectType type = object->GetObjectType();
-        ObjectID id = object->GetObjectID();
+        bool isPart = type >= OT_partBegin && type <= OT_partEnd;   // parts have no ID (GetObjectID asserts)
+        std::string what = "object type " + std::to_string(type) + (isPart ? "" : " id " + std::to_string(object->GetObjectID()));
         DWORD left = object->Release();
-        Assert::AreEqual<DWORD>(0, left, Wide("object type " + std::to_string(type) + " id " + std::to_string(id)
-                                              + " is still held after its mission was deleted").c_str());
+        Assert::AreEqual<DWORD>(0, left, Wide(what + " is still held after its mission was deleted").c_str());
       }
       m_objects.clear();
     }
