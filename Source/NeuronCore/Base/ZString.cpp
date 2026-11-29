@@ -344,7 +344,7 @@ FilenameString PathString::GetFilename() const
     if (index == -1) {
         return *this;
     } else {
-        return StrRight(*this, (int)size() - index - 1);
+        return ZString(StrRight(*this, (int)size() - index - 1));
     }
 }
 
