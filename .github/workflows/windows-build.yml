@@ -105,12 +105,22 @@ jobs:
           }
           if ($failed.Count) { Write-Host "Failed: $($failed -join ', ')"; exit 1 }
 
+      # The IGC lifetime test (GameCommon.Tests) loads the static core; the checkout leaves Artwork/ out
+      - name: Fetch the test core
+        if: always()
+        shell: cmd
+        run: |
+          mkdir out\test-art\Data
+          git cat-file blob HEAD:Artwork/Data/static_core.igc > out\test-art\Data\static_core.igc
+
       - name: Unit tests
         id: tests
         if: always()
         continue-on-error: true
         timeout-minutes: 10
         shell: pwsh
+        env:
+          ALLEGIANCE_TEST_ART: ${{ github.workspace }}\out\test-art
         run: |
           $dlls = $env:TESTS -split '\s+' | Where-Object { $_ } | ForEach-Object { "out/bin/x64/${{ matrix.configuration }}/$_.dll" }
           ./Tools/ci/unit-tests.ps1 -Dll $dlls -Out out/logs -Label ${{ matrix.configuration }}
@@ -327,12 +337,22 @@ jobs:
             "$f links clang_rt.asan_dynamic-x86_64.dll"
           }
 
+      # The IGC lifetime test (GameCommon.Tests) loads the static core; the checkout leaves Artwork/ out
+      - name: Fetch the test core
+        if: always()
+        shell: cmd
+        run: |
+          mkdir out\test-art\Data
+          git cat-file blob HEAD:Artwork/Data/static_core.igc > out\test-art\Data\static_core.igc
+
       - name: Unit tests under ASan
         id: tests
         if: always()
         continue-on-error: true
         timeout-minutes: 10
         shell: pwsh
+        env:
+          ALLEGIANCE_TEST_ART: ${{ github.workspace }}\out\test-art
         run: |
           $dlls = $env:TESTS -split '\s+' | Where-Object { $_ } | ForEach-Object { "out/bin/x64/$env:CONFIGURATION/$_.dll" }
           ./Tools/ci/unit-tests.ps1 -Dll $dlls -Out out/logs -Label asan
