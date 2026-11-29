@@ -142,36 +142,16 @@ bool    g_bCensor = true;
 //------------------------------------------------------------------------------
 // bad word storage
 //------------------------------------------------------------------------------
-char**  g_pBadWordList = nullptr;         // this has a memory leak, but it is only one per app, so it shouldn't be a real problem
-int     g_iBadWordListSize = 0;
-int     g_iBadWordListMaxSize = 0;
+static std::vector<char*> g_badWords;            // longest first, each pointing into the buffer BuildFilterAutomata was given
+static std::unique_ptr<char[]> g_badWordText;    // that buffer, when LoadBadWords read it from allbad.dll
 
 //------------------------------------------------------------------------------
 // bad word table management
 //------------------------------------------------------------------------------
 void    AddWord (char* pDirtyWord)
 {
-    // initialize the table if it hasn't already been initialized
-    if (g_iBadWordListMaxSize == 0)
-    {
-        g_iBadWordListMaxSize = 8;
-        g_pBadWordList = new char*[g_iBadWordListMaxSize];
-    }
-
-    // grow the table if necessary
-    while (g_iBadWordListSize >= g_iBadWordListMaxSize)
-    {
-        int     iNewSize = g_iBadWordListMaxSize * 2;
-        char**  pNewBadWordList = new char*[iNewSize];
-        for (int i = 0; i < g_iBadWordListMaxSize; i++)
-            pNewBadWordList[i] = g_pBadWordList[i];
-        delete[] g_pBadWordList;
-        g_iBadWordListMaxSize = iNewSize;
-        g_pBadWordList = pNewBadWordList;
-    }
-
     // store the word in the table
-    g_pBadWordList[g_iBadWordListSize++] = pDirtyWord;
+    g_badWords.push_back(pDirtyWord);
 }
 
 //------------------------------------------------------------------------------
@@ -222,7 +202,7 @@ void    BuildFilterAutomata (char* pBuffer)
     }
 
     // now sort the list by length
-    qsort (g_pBadWordList, g_iBadWordListSize, sizeof (char*), sortfunc);
+    qsort (g_badWords.data(), g_badWords.size(), sizeof (char*), sortfunc);
 }
 
 //------------------------------------------------------------------------------
@@ -281,9 +261,11 @@ void    LoadBadWords (void)
                     void*   pResourceData = LockResource (hResourceData);
                     if (pResourceData)
                     {
-                        // allocate the buffer for our own copy of the data
-                        char*   pBuffer = new char[iSize];
-                        if (pBuffer)
+                        // allocate the buffer for our own copy of the data, which the table points into; the
+                        // words of an earlier load point into the buffer this replaces, so they go first
+                        g_badWords.clear();
+                        g_badWordText = std::make_unique<char[]>(iSize);
+                        char*   pBuffer = g_badWordText.get();
                         {
                             // copy the data
                             CopyMemory (pBuffer, pResourceData, iSize);
@@ -297,10 +279,6 @@ void    LoadBadWords (void)
 
                             // build the filter automata
                             BuildFilterAutomata (pBuffer);
-
-                            // release the buffer
-                            // actually, don't because the pointers are stored directly in the table now. Yes, this is a memory leak on a global scale.
-                            //delete[] pBuffer;
                         }
                     }
                 }
@@ -325,10 +303,9 @@ void    FilterBadWords (char* szString)
     const char*    random = "*&^%$#@!!@#$%^&*@$^*!#%&&%#!*^$@";
 
     // copy the string and make it totally lowercase
-    size_t  cbLowerCopy = strlen (szString) + 1;
-    char*   szLowerCopy = new char[cbLowerCopy];
-    Bounded::Copy(szLowerCopy, cbLowerCopy, szString);
-    char*   tmp = szLowerCopy;
+    std::string lowerText(szString);
+    char*   lower = lowerText.data();
+    char*   tmp = lower;
     while (*tmp)
     {
         *tmp = gszConvertToLowerCase[(unsigned char)*tmp]; // a char above 0x7F is negative
@@ -336,15 +313,15 @@ void    FilterBadWords (char* szString)
     }
 
     // loop over all of the bad words and look for them in the string
-    for (int i = 0; i < g_iBadWordListSize; i++)
+    for (char* badWord : g_badWords)
     {
         // perform the search on the lower case copy
-        char*   szFound = strstr (szLowerCopy, g_pBadWordList[i]);
+        char*   szFound = strstr (lower, badWord);
         while (szFound)
         {
             // we found a match, so figure the offset and copy the 
-            char*   cpy = g_pBadWordList[i];
-            tmp = szString + (szFound - szLowerCopy);
+            char*   cpy = badWord;
+            tmp = szString + (szFound - lower);
             while (*cpy)
             {
                 // we have to make the changes to the original and the copy
@@ -355,12 +332,9 @@ void    FilterBadWords (char* szString)
             }
 
             // now search again, in case there are more instances of the word
-            szFound = strstr (szLowerCopy, g_pBadWordList[i]);
+            szFound = strstr (lower, badWord);
         }
     }
-
-    // delete the buffer
-    delete[] szLowerCopy;
 }
 
 //------------------------------------------------------------------------------
@@ -370,11 +344,8 @@ std::string CensorBadWords (const std::string& string)
 {
     if (g_bCensor)
     {
-        char*       szBuffer = new char[string.size() + 1];
-        Bounded::Copy(szBuffer, string.size() + 1, string.c_str());
-        FilterBadWords (szBuffer);
-        std::string     result (StrFromNullable(szBuffer));
-        delete[] szBuffer;
+        std::string     result (string.c_str());   // up to a first null, as the copy it replaces was
+        FilterBadWords (result.data());
         return result;
     }
     else
