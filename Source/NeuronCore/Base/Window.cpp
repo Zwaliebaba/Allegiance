@@ -958,7 +958,7 @@ void CallIdleFunctions()
 //
 //////////////////////////////////////////////////////////////////////////////
 
-std::map<HWND, Window*> Window::sm_windows;
+std::map<HWND, Window*>& Window::sm_windows = *new std::map<HWND, Window*>;  // never destroyed (Window.h)
 
 DWORD CALLBACK Window::Win32WndProc(
     HWND hwnd,
