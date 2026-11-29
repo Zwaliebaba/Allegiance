@@ -1190,9 +1190,6 @@ class   CollisionQueue
 {
     public:
         CollisionQueue(void);
-        CollisionQueue(int              m_maxCollisions,
-                       CollisionEntry*  pCollisions);
-        ~CollisionQueue(void);
 
         inline int     n(void) const
         {
@@ -1201,7 +1198,7 @@ class   CollisionQueue
 
         inline CollisionEntry& operator [] (int i)
         {
-            return m_pCollisions[i];
+            return m_entries[i];
         }
 
         void    sort(int                    start);
@@ -1217,9 +1214,8 @@ class   CollisionQueue
 
     private:
         int             m_nCollisions;
-        CollisionEntry* m_pCollisions;
+        std::unique_ptr<CollisionEntry[]> m_entries;
         int             m_maxCollisions;
-        bool            m_fDelete;
 };
 
 class UTL
