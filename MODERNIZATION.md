@@ -1205,9 +1205,10 @@ switch would need conversions at every interface, since `ZString` is in all of t
      today; `std::string + int` does not compile either.
    - A virtual's signature changes with all its overrides, in whichever library they are:
      `Win32App::Initialize` went with NeuronCore.
-   NeuronCore: done (205 sites). Kept until the last library: the `ZString` class itself, the classes
-   derived from it (`PathString`, `FilenameString`, `URLString`), and the `StringEvent` typedef, whose
-   sinks are overridden across the tree.
+   NeuronCore: done (205 sites). NeuronClient: done (730 sites, with the `StringEvent` typedef, now
+   `TEvent<std::string>`, and the 25 GameApp overrides and sinks whose signatures followed NeuronClient's
+   virtuals, found by recompiling the tree until nothing mismatched). Kept until the last library: the
+   `ZString` class itself and the classes derived from it (`PathString`, `FilenameString`, `URLString`).
 
 #### override everywhere (done)
 
