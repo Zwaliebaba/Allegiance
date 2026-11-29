@@ -481,6 +481,77 @@ public:
     Assert::IsTrue(CountRows(surface, centre, 4, LINE_COLOR) >= 1, L"2D wide line rows in its own colour");
     Assert::AreEqual(0, CountDrawnRows(surface, WinPoint(4, centre.Y()), 4), L"2D wide line rows past its end");
   }
+
+  // Two draws whose vertices (about 2 MB each, most of them unused padding)
+  // overrun the 4 MB vertex ring, so the second wraps it: the first must
+  // still draw from its own data
+  TEST_METHOD(DrawsThatWrapTheVertexRing)
+  {
+    constexpr int PADDED_VERTICES = 60000;
+
+    std::vector<VertexL> nearQuad = ColoredQuad(0.5f, NEAR_Z, NEAR_COLOR);
+    std::vector<VertexL> farQuad = ColoredQuad(2.0f, FAR_Z, FAR_COLOR);
+    nearQuad.resize(PADDED_VERTICES, nearQuad[0]);
+    farQuad.resize(PADDED_VERTICES, farQuad[0]);
+
+    TRef<Surface> surface = RenderLayer(
+      [&](Context* _context)
+      {
+        DrawQuad(_context, nearQuad);
+        DrawQuad(_context, farQuad);
+      });
+
+    AssertColor(surface, ImageToPixel(0.0f, 0.0f), NEAR_COLOR, L"the first draw");
+    AssertColor(surface, ImageToPixel(0.375f, 0.0f), FAR_COLOR, L"the second draw");
+  }
+
+  // 300 draws, each with its own transform (in the constants), wrap the
+  // 64 KB constant ring twice: every one must land where its transform puts
+  // it. The quads are placed on a 16 x 16 grid of cells across the layer by
+  // a translation in the 3D layer, as the game places its objects.
+  TEST_METHOD(DrawsThatWrapTheConstantRing)
+  {
+    constexpr int DRAWS = 300;
+    constexpr int CELLS_PER_ROW = 16;
+    constexpr float CELL_IMAGE = 2.0f / CELLS_PER_ROW; // a cell's width in image units
+
+    // three quarters of a cell across, at NEAR_Z
+    std::vector<VertexL> quad = ColoredQuad(0.375f * CELL_IMAGE * -NEAR_Z, NEAR_Z, LINE_COLOR);
+
+    auto cellCentre = [&](int _cell, float& _x, float& _y)
+    {
+      _x = (_cell % CELLS_PER_ROW + 0.5f) * CELL_IMAGE - 1.0f;
+      _y = (_cell / CELLS_PER_ROW + 0.5f) * CELL_IMAGE - 1.0f;
+    };
+
+    TRef<Surface> surface = RenderLayer(
+      [&](Context* _context)
+      {
+        for (int draw = 0; draw < DRAWS; draw++)
+        {
+          float x;
+          float y;
+          cellCentre(draw % (CELLS_PER_ROW * CELLS_PER_ROW), x, y);
+
+          _context->PushState();
+          _context->Translate(Vector(x * -NEAR_Z, y * -NEAR_Z, 0.0f));
+          DrawQuad(_context, quad);
+          _context->PopState();
+        }
+      });
+
+    for (int cell = 0; cell < CELLS_PER_ROW * CELLS_PER_ROW; cell++)
+    {
+      float x;
+      float y;
+      cellCentre(cell, x, y);
+
+      if (CountDrawnRows(surface, ImageToPixel(x, y), 1) == 0)
+      {
+        Assert::Fail((L"nothing drawn in cell " + std::to_wstring(cell)).c_str());
+      }
+    }
+  }
 };
 
 } // namespace RenderTests

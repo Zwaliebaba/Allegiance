@@ -137,6 +137,27 @@ const float c_bloomStrength  = 0.35f;
 const float c_softDistance = 3.0f;
 
 //
+// A dynamic buffer written as a ring. Each draw's data goes after the
+// previous draw's, mapped with D3D11_MAP_WRITE_NO_OVERWRITE, which promises
+// the driver that nothing the GPU may still read is touched; only when the
+// ring is full is it mapped with D3D11_MAP_WRITE_DISCARD, which gives a fresh
+// copy, and written from the start. Discarding for every draw, as the
+// rasterizer did, had the driver rename the buffer each time.
+//
+
+struct StreamRing {
+    TRef<ID3D11Buffer> buffer;
+    UINT               capacityBytes = 0;
+    UINT               usedBytes     = 0;
+};
+
+constexpr UINT VERTEX_RING_BYTES   = 4 * 1024 * 1024;
+constexpr UINT INDEX_RING_BYTES    = 1024 * 1024;
+constexpr UINT CONSTANT_RING_BYTES = 64 * 1024;          // 4096 constants, all a shader can see of one buffer
+constexpr UINT STREAM_ALIGNMENT_BYTES   = 16;
+constexpr UINT CONSTANT_ALIGNMENT_BYTES = 256;           // offsets are whole multiples of 16 constants
+
+//
 // Pipeline objects shared by every rasterizer, re-created with the device
 //
 
@@ -169,10 +190,18 @@ struct Pipeline {
     TRef<ID3D11InputLayout>        m_playoutTLL;
     TRef<ID3D11Buffer>             m_pcbTL;
     TRef<ID3D11Buffer>             m_pcb;
-    TRef<ID3D11Buffer>             m_pvb;
-    TRef<ID3D11Buffer>             m_pib;
-    int                            m_vbCapacity;
-    int                            m_ibCapacity;
+
+    //
+    // The draws' vertices and indices, and (where the device can bind part
+    // of a constant buffer: contextWithOffsets) their transform-and-light
+    // constants; otherwise the constants go through m_pcbTL, discarded for
+    // each draw
+    //
+
+    StreamRing                     vertexRing;
+    StreamRing                     indexRing;
+    StreamRing                     constantRing;
+    TRef<ID3D11DeviceContext1>     contextWithOffsets;
 
     TRef<ID3D11BlendState>         m_pblend[3];         // BlendMode
     TRef<ID3D11BlendState>         m_pblendNoColor;
@@ -218,8 +247,6 @@ struct Pipeline {
     Pipeline() :
         m_pdevice(nullptr),
         m_generation(-1),
-        m_vbCapacity(0),
-        m_ibCapacity(0),
         m_samplesScene(1),
         m_bSoftParticles(false)
     {
@@ -301,6 +328,26 @@ bool CreatePipeline(D3D11Device* pdevice)
 
     bd.ByteWidth = 18 * 4 * sizeof(float);   // TLConstants
     if (FAILED(pd3d->CreateBuffer(&bd, nullptr, &p.m_pcbTL))) return false;
+
+    //
+    // Constants in a ring too, where the runtime and driver can bind part of
+    // a buffer and map one without discarding it (Direct3D 11.1); the
+    // runtime silently drops offset bindings where they cannot
+    //
+
+    {
+        TRef<ID3D11DeviceContext1>        context1;
+        D3D11_FEATURE_DATA_D3D11_OPTIONS options = {};
+
+        if (
+               SUCCEEDED(pdevice->GetContext()->QueryInterface(__uuidof(ID3D11DeviceContext1), (void**)&context1))
+            && SUCCEEDED(pd3d->CheckFeatureSupport(D3D11_FEATURE_D3D11_OPTIONS, &options, sizeof(options)))
+            && options.ConstantBufferOffsetting
+            && options.MapNoOverwriteOnDynamicConstantBuffer
+        ) {
+            p.contextWithOffsets = context1;
+        }
+    }
 
     //
     // Blend: BlendModeSource (off), BlendModeAdd (one, one),
@@ -582,29 +629,87 @@ bool CreatePipeline(D3D11Device* pdevice)
     return true;
 }
 
-bool EnsureBuffer(TRef<ID3D11Buffer>& pbuffer, int& capacity, int bytes, UINT bind)
-{
-    if (pbuffer != nullptr && capacity >= bytes) {
-        return true;
+//
+// Writes _sizeBytes of _data into the ring, at an offset that is a multiple
+// of _alignmentBytes, and gives that offset. Data larger than the ring makes
+// it anew, as large as the data.
+//
+
+bool WriteRing(
+    ID3D11DeviceContext* _context,
+    StreamRing&          _ring,
+    UINT                 _bind,
+    UINT                 _ringBytes,
+    UINT                 _alignmentBytes,
+    const void*          _data,
+    UINT                 _sizeBytes,
+    UINT&                _offsetBytes
+) {
+    D3D11_MAP mode   = D3D11_MAP_WRITE_NO_OVERWRITE;
+    UINT      offset = (_ring.usedBytes + _alignmentBytes - 1) / _alignmentBytes * _alignmentBytes;
+
+    if (_ring.buffer == nullptr || _ring.capacityBytes < _sizeBytes) {
+        D3D11_BUFFER_DESC desc = {};
+        desc.ByteWidth      = MaxOf(_ringBytes, (_sizeBytes + _alignmentBytes - 1) / _alignmentBytes * _alignmentBytes);
+        desc.Usage          = D3D11_USAGE_DYNAMIC;
+        desc.BindFlags      = _bind;
+        desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+
+        _ring.buffer        = nullptr;
+        _ring.capacityBytes = 0;
+        _ring.usedBytes     = 0;
+
+        if (FAILED(g_pipeline.m_pdevice->GetDevice()->CreateBuffer(&desc, nullptr, &_ring.buffer))) {
+            return false;
+        }
+
+        _ring.capacityBytes = desc.ByteWidth;
+        mode                = D3D11_MAP_WRITE_DISCARD;
+        offset              = 0;
+    } else if (offset + _sizeBytes > _ring.capacityBytes) {
+        mode   = D3D11_MAP_WRITE_DISCARD;
+        offset = 0;
     }
 
-    int size = MaxOf(bytes, 64 * 1024);
+    D3D11_MAPPED_SUBRESOURCE mapped;
 
-    D3D11_BUFFER_DESC desc = {};
-    desc.ByteWidth      = size;
-    desc.Usage          = D3D11_USAGE_DYNAMIC;
-    desc.BindFlags      = bind;
-    desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-
-    pbuffer  = nullptr;
-    capacity = 0;
-
-    if (FAILED(g_pipeline.m_pdevice->GetDevice()->CreateBuffer(&desc, nullptr, &pbuffer))) {
+    if (FAILED(_context->Map(_ring.buffer, 0, mode, 0, &mapped))) {
         return false;
     }
 
-    capacity = size;
+    memcpy((BYTE*)mapped.pData + offset, _data, _sizeBytes);
+    _context->Unmap(_ring.buffer, 0);
+
+    _ring.usedBytes = offset + _sizeBytes;
+    _offsetBytes    = offset;
+    g_d3d11Stats.bytesStreamed3D += _sizeBytes;
     return true;
+}
+
+//
+// Binds the transform-and-light constants (slot 1) to a stage: part of the
+// constant ring where the device can, else the whole buffer
+//
+
+enum class ShaderStage { Vertex, Pixel, Geometry };
+
+void BindTlConstants(ID3D11DeviceContext* _context, ShaderStage _stage, ID3D11Buffer* _buffer, UINT _firstConstant, UINT _constantCount)
+{
+    ID3D11DeviceContext1* context1 = g_pipeline.contextWithOffsets;
+
+    if (context1 != nullptr) {
+        switch (_stage) {
+            case ShaderStage::Vertex:   context1->VSSetConstantBuffers1(1, 1, &_buffer, &_firstConstant, &_constantCount); break;
+            case ShaderStage::Pixel:    context1->PSSetConstantBuffers1(1, 1, &_buffer, &_firstConstant, &_constantCount); break;
+            case ShaderStage::Geometry: context1->GSSetConstantBuffers1(1, 1, &_buffer, &_firstConstant, &_constantCount); break;
+        }
+    } else {
+        switch (_stage) {
+            case ShaderStage::Vertex:   _context->VSSetConstantBuffers(1, 1, &_buffer); break;
+            case ShaderStage::Pixel:    _context->PSSetConstantBuffers(1, 1, &_buffer); break;
+            case ShaderStage::Geometry: _context->GSSetConstantBuffers(1, 1, &_buffer); break;
+        }
+    }
 }
 
 //
@@ -1055,10 +1160,10 @@ public:
 
             UINT stride = sizeof(VertexScreen);
             UINT offset = 0;
-            ID3D11Buffer* pvb = p.m_pvb;
+            ID3D11Buffer* vertexBuffer = p.vertexRing.buffer;
             pcontext->IASetInputLayout(p.m_playout);
-            pcontext->IASetVertexBuffers(0, 1, &pvb, &stride, &offset);
-            pcontext->IASetIndexBuffer(p.m_pib, DXGI_FORMAT_R16_UINT, 0);
+            pcontext->IASetVertexBuffers(0, 1, &vertexBuffer, &stride, &offset);
+            pcontext->IASetIndexBuffer(p.indexRing.buffer, DXGI_FORMAT_R16_UINT, 0);
 
             ID3D11Buffer* pcb = p.m_pcb;
             pcontext->VSSetConstantBuffers(0, 1, &pcb);
@@ -1919,52 +2024,33 @@ public:
         Pipeline&            p        = g_pipeline;
         ID3D11DeviceContext* pcontext = pdevice->GetContext();
 
-        int vbytes = vcount * stride;
-        int ibytes = icount * sizeof(MeshIndex);
+        UINT vertexBytes = vcount * stride;
+        UINT indexBytes  = icount * sizeof(MeshIndex);
 
-        ID3D11Buffer* pibOld = p.m_pib;
+        //
+        // The vertices and indices go into the rings (StreamRing); screen
+        // and model-space vertices share one with different strides, so the
+        // vertex buffer is bound for every draw, at the draw's offset
+        //
+
+        UINT vertexOffset = 0;
+        UINT indexOffset  = 0;
 
         if (
-               !EnsureBuffer(p.m_pvb, p.m_vbCapacity, vbytes, D3D11_BIND_VERTEX_BUFFER)
-            || (icount > 0 && !EnsureBuffer(p.m_pib, p.m_ibCapacity, ibytes, D3D11_BIND_INDEX_BUFFER))
+               !WriteRing(pcontext, p.vertexRing, D3D11_BIND_VERTEX_BUFFER, VERTEX_RING_BYTES, STREAM_ALIGNMENT_BYTES, pvertex, vertexBytes, vertexOffset)
+            || (icount > 0 && !WriteRing(pcontext, p.indexRing, D3D11_BIND_INDEX_BUFFER, INDEX_RING_BYTES, STREAM_ALIGNMENT_BYTES, pindex, indexBytes, indexOffset))
         ) {
             return;
         }
 
-        //
-        // Screen and model-space vertices share the buffer with different
-        // strides, so bind it every time
-        //
-
-        UINT          ustride = stride;
-        UINT          offset  = 0;
-        ID3D11Buffer* pvb     = p.m_pvb;
-        pcontext->IASetVertexBuffers(0, 1, &pvb, &ustride, &offset);
-
-        if (p.m_pib != pibOld) {
-            pcontext->IASetIndexBuffer(p.m_pib, DXGI_FORMAT_R16_UINT, 0);
-        }
-
-        D3D11_MAPPED_SUBRESOURCE mapped;
-
-        if (FAILED(pcontext->Map(p.m_pvb, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped))) {
-            return;
-        }
-        memcpy(mapped.pData, pvertex, vbytes);
-        pcontext->Unmap(p.m_pvb, 0);
-        g_d3d11Stats.bytesStreamed3D += vbytes;
-
+        UINT          strideBytes  = stride;
+        ID3D11Buffer* vertexBuffer = p.vertexRing.buffer;
+        pcontext->IASetVertexBuffers(0, 1, &vertexBuffer, &strideBytes, &vertexOffset);
         pcontext->IASetPrimitiveTopology(topology);
 
         if (icount > 0) {
-            if (FAILED(pcontext->Map(p.m_pib, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped))) {
-                return;
-            }
-            memcpy(mapped.pData, pindex, ibytes);
-            pcontext->Unmap(p.m_pib, 0);
-            g_d3d11Stats.bytesStreamed3D += ibytes;
-
-            pcontext->DrawIndexed(icount, 0, 0);
+            pcontext->IASetIndexBuffer(p.indexRing.buffer, DXGI_FORMAT_R16_UINT, 0);
+            pcontext->DrawIndexed(icount, indexOffset / sizeof(MeshIndex), 0);
         } else {
             pcontext->Draw(vcount, 0);
         }
@@ -2078,23 +2164,24 @@ public:
         ID3D11DeviceContext* pcontext = pdevice->GetContext();
         Pipeline&            p        = g_pipeline;
 
-        D3D11_MAPPED_SUBRESOURCE mapped;
+        //
+        // The constants, padded to the 16 constants an offset binding counts in
+        //
 
-        if (FAILED(pcontext->Map(p.m_pcbTL, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped))) {
-            return;
-        }
+        constexpr UINT TL_CONSTANT_BYTES = (sizeof(TLConstants) + CONSTANT_ALIGNMENT_BYTES - 1) / CONSTANT_ALIGNMENT_BYTES * CONSTANT_ALIGNMENT_BYTES;
 
-        TLConstants* pc = (TLConstants*)mapped.pData;
+        alignas(16) BYTE constants[TL_CONSTANT_BYTES] = {};
+        TLConstants*     tlConstants = (TLConstants*)constants;
 
-        memcpy(pc->m_full,     tl.m_full,     sizeof(pc->m_full));
-        memcpy(pc->m_post,     tl.m_post,     sizeof(pc->m_post));
-        memcpy(pc->m_light,    tl.m_light,    sizeof(pc->m_light));
-        memcpy(pc->m_color,    tl.m_color,    sizeof(pc->m_color));
-        memcpy(pc->m_colorAlt, tl.m_colorAlt, sizeof(pc->m_colorAlt));
-        memcpy(pc->m_global,   tl.m_global,   sizeof(pc->m_global));
-        memcpy(pc->m_planes,   tl.m_planes,   sizeof(pc->m_planes));
-        memcpy(pc->m_eye,      tl.m_eye,      sizeof(pc->m_eye));
-        memcpy(pc->m_zrev,     tl.m_zrev,     sizeof(pc->m_zrev));
+        memcpy(tlConstants->m_full,     tl.m_full,     sizeof(tlConstants->m_full));
+        memcpy(tlConstants->m_post,     tl.m_post,     sizeof(tlConstants->m_post));
+        memcpy(tlConstants->m_light,    tl.m_light,    sizeof(tlConstants->m_light));
+        memcpy(tlConstants->m_color,    tl.m_color,    sizeof(tlConstants->m_color));
+        memcpy(tlConstants->m_colorAlt, tl.m_colorAlt, sizeof(tlConstants->m_colorAlt));
+        memcpy(tlConstants->m_global,   tl.m_global,   sizeof(tlConstants->m_global));
+        memcpy(tlConstants->m_planes,   tl.m_planes,   sizeof(tlConstants->m_planes));
+        memcpy(tlConstants->m_eye,      tl.m_eye,      sizeof(tlConstants->m_eye));
+        memcpy(tlConstants->m_zrev,     tl.m_zrev,     sizeof(tlConstants->m_zrev));
 
         //
         // A line wider than a pixel: half its width, and pixels to clip
@@ -2103,23 +2190,47 @@ public:
 
         bool isWideLine = topology == D3D11_PRIMITIVE_TOPOLOGY_LINELIST && tl.lineWidthPixels > 0;
 
-        pc->m_params[0] = tl.m_ambient;
-        pc->m_params[1] = isWideLine ? 0.5f * tl.lineWidthPixels : 0;
-        pc->m_params[2] = 2.0f / m_sizeTarget.X();
-        pc->m_params[3] = 2.0f / m_sizeTarget.Y();
-        pc->m_mode[0]   = tl.m_mode;
-        pc->m_mode[1]   = MinOf(tl.m_countPlanes, c_maxTLClipPlanes);
-        pc->m_mode[2]   = m_pscene != nullptr ? 1 : 0;   // linear light
-        pc->m_mode[3]   = m_pscene != nullptr ? 1 : 0;   // reversed depth
+        tlConstants->m_params[0] = tl.m_ambient;
+        tlConstants->m_params[1] = isWideLine ? 0.5f * tl.lineWidthPixels : 0;
+        tlConstants->m_params[2] = 2.0f / m_sizeTarget.X();
+        tlConstants->m_params[3] = 2.0f / m_sizeTarget.Y();
+        tlConstants->m_mode[0]   = tl.m_mode;
+        tlConstants->m_mode[1]   = MinOf(tl.m_countPlanes, c_maxTLClipPlanes);
+        tlConstants->m_mode[2]   = m_pscene != nullptr ? 1 : 0;   // linear light
+        tlConstants->m_mode[3]   = m_pscene != nullptr ? 1 : 0;   // reversed depth
 
-        pcontext->Unmap(p.m_pcbTL, 0);
-        g_d3d11Stats.bytesStreamed3D += sizeof(TLConstants);
+        ID3D11Buffer* constantBuffer = p.m_pcbTL;
+        UINT          firstConstant  = 0;
+        UINT          constantCount  = TL_CONSTANT_BYTES / 16;
+
+        if (p.contextWithOffsets != nullptr) {
+            UINT offsetBytes;
+
+            if (!WriteRing(
+                    pcontext, p.constantRing, D3D11_BIND_CONSTANT_BUFFER, CONSTANT_RING_BYTES, CONSTANT_ALIGNMENT_BYTES,
+                    constants, TL_CONSTANT_BYTES, offsetBytes
+                )) {
+                return;
+            }
+
+            constantBuffer = p.constantRing.buffer;
+            firstConstant  = offsetBytes / 16;
+        } else {
+            D3D11_MAPPED_SUBRESOURCE mapped;
+
+            if (FAILED(pcontext->Map(p.m_pcbTL, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped))) {
+                return;
+            }
+
+            memcpy(mapped.pData, constants, sizeof(TLConstants));
+            pcontext->Unmap(p.m_pcbTL, 0);
+            g_d3d11Stats.bytesStreamed3D += sizeof(TLConstants);
+        }
 
         bool bFlat = m_shadeMode == ShadeModeFlat;
         int  cull  = m_cullMode == CullModeCW ? 1 : (m_cullMode == CullModeCCW ? 2 : 0);
 
-        ID3D11Buffer* pcb = p.m_pcbTL;
-        pcontext->VSSetConstantBuffers(1, 1, &pcb);
+        BindTlConstants(pcontext, ShaderStage::Vertex, constantBuffer, firstConstant, constantCount);
         pcontext->VSSetShader(
             bNormal
                 ? (bFlat ? p.m_pvsTLFlat  : p.m_pvsTL )
@@ -2134,7 +2245,7 @@ public:
         //
 
         if (bNormal) {
-            pcontext->PSSetConstantBuffers(1, 1, &pcb);
+            BindTlConstants(pcontext, ShaderStage::Pixel, constantBuffer, firstConstant, constantCount);
             pcontext->PSSetShader(
                 m_bOit
                     ? (bFlat ? p.m_ppsTLOitFlat : p.m_ppsTLOit)
@@ -2151,7 +2262,7 @@ public:
         //
 
         if (isWideLine) {
-            pcontext->GSSetConstantBuffers(1, 1, &pcb);
+            BindTlConstants(pcontext, ShaderStage::Geometry, constantBuffer, firstConstant, constantCount);
             pcontext->GSSetShader(
                 bNormal
                     ? (bFlat ? p.wideLineGsFlat  : p.wideLineGs )
