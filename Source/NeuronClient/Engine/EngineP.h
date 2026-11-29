@@ -123,6 +123,7 @@ struct TransformAndLight {
     float m_eye[4];         // model-space eye position (per-pixel specular)
     float m_zrev[4];        // model -> reversed clip-space z (1 at the near plane, 0 at the far), for float depth
     float m_depth[2];       // reversed depth -> view distance d = m_depth[1] / (m_depth[0] - depth); 0, 0 if not a perspective
+    float lineWidthPixels;  // lines: 0 for one pixel, else the width the geometry shader widens them to
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -250,15 +251,12 @@ public:
 
     virtual void DrawTriangles(const D3DVertex* pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;
     virtual void     DrawLines(const D3DVertex* pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;
-    virtual void    DrawPoints(const D3DVertex* pvertex, int vcount)                                 = 0;
 
     virtual void DrawTriangles(const Vertex* psource, int count, const MeshIndex* pindex, int icount) = 0;
     virtual void     DrawLines(const Vertex* psource, int count, const MeshIndex* pindex, int icount) = 0;
-    virtual void    DrawPoints(const Vertex* psource, int count)                                 = 0;
 
     virtual void DrawTriangles(const VertexL* psource, int count, const MeshIndex* pindex, int icount) = 0;
     virtual void     DrawLines(const VertexL* psource, int count, const MeshIndex* pindex, int icount) = 0;
-    virtual void    DrawPoints(const VertexL* psource, int count                                ) = 0;
 
     virtual void DrawTriangles(const VertexScreen* pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;
     virtual void     DrawLines(const VertexScreen* pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;

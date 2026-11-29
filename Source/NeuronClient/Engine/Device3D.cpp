@@ -7,84 +7,11 @@
 
 //////////////////////////////////////////////////////////////////////////////
 //
-// Clipping Planes
+// Clipping Planes: the frustum's six, then the extra ones (SV_ClipDistance)
 //
 //////////////////////////////////////////////////////////////////////////////
 
 const int g_maxCountPlanes = 8;
-
-typedef BYTE Code;
-const Code ClipFront  = 0x01;
-const Code ClipBack   = 0x02;
-const Code ClipLeft   = 0x04;
-const Code ClipRight  = 0x08;
-const Code ClipBottom = 0x10;
-const Code ClipTop    = 0x20;
-const Code ClipPlane  = 0x40;
-
-//////////////////////////////////////////////////////////////////////////////
-//
-// Transformed and Lit Vertex
-//
-//////////////////////////////////////////////////////////////////////////////
-
-class VertexTL {
-public:
-    HVector    m_pos;
-    Color      m_color;
-    Point      m_pointTexture;
-    MeshIndex  m_index;
-    Code       m_code;
-    
-    VertexTL()
-    {
-    }
-
-    VertexTL(const VertexTL& v) :
-        m_pos(v.m_pos),
-        m_color(v.m_color),
-        m_pointTexture(v.m_pointTexture),
-        m_index(v.m_index),
-        m_code(v.m_code)
-    {
-    }
-
-    void Interpolate(const VertexTL& vertex0, const VertexTL& vertex1, float alpha)
-    {
-        float beta = 1 - alpha;
-
-        m_pos = ::Interpolate(vertex0.m_pos, vertex1.m_pos, alpha);
-        m_color =
-            Color(
-                alpha * vertex1.m_color.GetRed()   + beta * vertex0.m_color.GetRed()  ,
-                alpha * vertex1.m_color.GetGreen() + beta * vertex0.m_color.GetGreen(),
-                alpha * vertex1.m_color.GetBlue()  + beta * vertex0.m_color.GetBlue() ,
-                alpha * vertex1.m_color.GetAlpha() + beta * vertex0.m_color.GetAlpha()
-            );
-        m_pointTexture = ::Interpolate(vertex0.m_pointTexture, vertex1.m_pointTexture, alpha);
-    }
-
-    void UpdateClipCode()
-    {
-        m_code = 0;
-
-        if (m_pos.x < -m_pos.w) m_code |= ClipLeft;
-        if (m_pos.x >  m_pos.w) m_code |= ClipRight;
-
-        if (m_pos.y < -m_pos.w) m_code |= ClipBottom;
-        if (m_pos.y >  m_pos.w) m_code |= ClipTop;
-
-        if (m_pos.z <  0      ) m_code |= ClipFront;
-        if (m_pos.z >  m_pos.w) m_code |= ClipBack;
-    }
-
-    void UpdateClipCode(const Plane& plane, Code code)
-    {
-        if (plane.Distance(m_pos) <= 0) {
-            m_code |= code;
-        }
-    }
-};
 
 //////////////////////////////////////////////////////////////////////////////
 //
@@ -93,15 +20,6 @@ public:
 //////////////////////////////////////////////////////////////////////////////
 
 class Device3D : public IDevice3D {
-    //
-    // Types
-    //
-
-    typedef void (Device3D::*PFNClip)(VertexTL* pvertex, int vcount, const MeshIndex* pindex, int icount);
-    typedef void (Device3D::*PFNDraw)(const VertexScreen* pvertex, int vcount, const MeshIndex* pindex, int icount);
-    typedef void (Device3D::*PFNVertex)(const Vertex* pvertex, int vcount, const MeshIndex* pindex, int icount, PFNClip pfnClip, PFNDraw pfnDraw);
-    typedef void (Device3D::*PFNVertexL)(const VertexL* pvertex, int vcount, const MeshIndex* pindex, int icount, PFNClip pfnClip, PFNDraw pfnDraw);
-
     //
     // Interfaces
     //
@@ -119,18 +37,12 @@ class Device3D : public IDevice3D {
 
     ShadeMode            m_shadeMode;
 
-    PFNVertexL           m_pfnTransform;
-    PFNVertex            m_pfnLightVertex;
-    PFNVertexL           m_pfnLightVertexL;
-    PFNDraw              m_pfnDrawLines;
-
     Matrix               m_mat;
     Matrix               m_matPerspective;
     Matrix               m_matFull;
     Matrix               m_matInverse;
     bool                 m_bUpdateMatFull;
     bool                 m_bUpdateLighting;
-    bool                 m_bUpdatePointers;
     bool                 m_bUpdateInverse;
 
     TRef<Material>       m_pmaterial;
@@ -166,22 +78,18 @@ class Device3D : public IDevice3D {
     Plane m_pplane[g_maxCountPlanes];
 
     //
-    // Temporary vertex and index buffers
+    // Vertex buffers callers fill (GetVertexLBuffer, GetVertexScreenBuffer),
+    // and the wide screen-space lines' index buffer
     //
 
     VertexL*      m_pvertexLBuffer;
     int           m_countVertexLBuffer;
 
-    VertexTL*     m_pvertexTLBuffer;
-    int           m_countVertexTLBuffer;
-
     VertexScreen* m_pvertexScreenBuffer;
     int           m_countVertexScreenBuffer;
-    int           m_indexVertexScreenBuffer;
 
     MeshIndex*    m_pindexBuffer;
     int           m_countIndexBuffer;
-    int           m_indexIndexBuffer;
 
     //
     // Performance counters
@@ -210,29 +118,22 @@ public:
         m_pvertexLBuffer(nullptr),
         m_countVertexLBuffer(0),
 
-        m_pvertexTLBuffer(nullptr),
-        m_countVertexTLBuffer(0),
-
         m_pvertexScreenBuffer(nullptr),
         m_countVertexScreenBuffer(0),
-        m_indexVertexScreenBuffer(0),
 
         m_pindexBuffer(nullptr),
         m_countIndexBuffer(0),
-        m_indexIndexBuffer(0),
 
         m_bClip(true),
         m_shadeMode(ShadeModeGouraud),
         m_bUpdateMatFull(true),
         m_bUpdateLighting(true),
-        m_bUpdatePointers(true),
         m_brightAmbient(0.0f),
         m_vecLightWorld(1, 0, 0),
         m_color(Color::White()),
         m_colorAlt(Color::White()),
         m_colorGlobal(Color::White()),
 
-        m_pfnDrawLines(&Device3D::DrawLinesRasterizer),
         m_lineWidth(0.5f)
     {
         m_sizeSurface = prasterizer->GetSurfaceSize();
@@ -310,10 +211,6 @@ public:
     {
         if (m_pvertexLBuffer) {
             free(m_pvertexLBuffer);
-        }
-
-        if (m_pvertexTLBuffer) {
-            free(m_pvertexTLBuffer);
         }
 
         if (m_pvertexScreenBuffer) {
@@ -485,72 +382,6 @@ public:
 
     //////////////////////////////////////////////////////////////////////////////
     //
-    // Update Pointers
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void UpdatePointers()
-    {
-        if (m_bUpdatePointers) {
-            m_bUpdatePointers = false;
-
-            bool bClip = m_bClip || m_countPlanes > 6;
-
-            if (bClip) {
-                m_pfnTransform = &Device3D::TransformClip;
-            } else {
-                m_pfnTransform = &Device3D::TransformNoClip;
-            }
-
-            m_pfnLightVertexL = m_pfnTransform;
-
-            switch (m_shadeMode) {
-                case ShadeModeNone:
-                case ShadeModeCopy:
-                    if (bClip) {
-                        m_pfnLightVertex = &Device3D::LightVertexCopy;
-                    } else {
-                        m_pfnLightVertex = &Device3D::TransformNoClipNoLight;
-                    }
-                    break;
-
-                case ShadeModeGlobalColor:
-                    m_pfnLightVertex = &Device3D::LightVertexGlobalColor;
-                    break;
-
-                case ShadeModeFlat:
-                case ShadeModeGouraud:
-                    if (m_pmaterial) {
-                        m_pfnLightVertex = &Device3D::MaterialLightVertex;
-                    } else if (m_bBidirectional) {
-                        m_pfnLightVertex = &Device3D::BidirectionalLightVertex;
-                    } else {
-                        if (bClip) {
-                            m_pfnLightVertex = &Device3D::LightVertex;
-                        } else {
-                            m_pfnLightVertex = &Device3D::TransformAndLightNoClip;
-                        }
-                    }
-                    break;
-
-                default:
-                    ZError("Invalid ShadeMode");
-            }
-
-            //
-            // Lines
-            //
-
-            if (m_lineWidth == 0.5f) {
-                m_pfnDrawLines = &Device3D::DrawLinesRasterizer;
-            } else {
-                m_pfnDrawLines = &Device3D::DrawLinesWithPolygons;
-            }
-        }
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
     // Get State
     //
     //////////////////////////////////////////////////////////////////////////////
@@ -599,7 +430,6 @@ public:
     {
         m_bClip = bClip;
         m_bUpdateMatFull  = true;
-        m_bUpdatePointers = true;
     }
 
     void RemoveClipPlane(int indexRemove) override
@@ -638,14 +468,12 @@ public:
     void SetShadeMode(ShadeMode shadeMode) override
     {
         m_shadeMode = shadeMode;
-        m_bUpdatePointers = true;
         m_prasterizer->SetShadeMode(shadeMode);
     }
 
     void SetMaterial(Material* pmaterial) override
     {
         m_pmaterial = pmaterial;
-        m_bUpdatePointers = true;
     }
 
     void SetBlendMode(BlendMode blendMode) override
@@ -706,14 +534,6 @@ public:
         }
     }
 
-    void SizeVertexTLBuffer(int count)
-    {
-        if (m_countVertexTLBuffer < count) {
-            m_countVertexTLBuffer = count;
-            m_pvertexTLBuffer = (VertexTL*)realloc(m_pvertexTLBuffer, sizeof(VertexTL) * count);
-        }
-    }
-
     void SizeVertexScreenBuffer(int count)
     {
         if (m_countVertexScreenBuffer < count) {
@@ -749,605 +569,6 @@ public:
     {
         SizeVertexScreenBuffer(count);
         return m_pvertexScreenBuffer;
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    //
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void StoreLine(MeshIndex index1, MeshIndex index2)
-    {
-        SizeIndexBuffer(m_indexIndexBuffer + 2);
-
-        m_pindexBuffer[m_indexIndexBuffer    ] = index1;
-        m_pindexBuffer[m_indexIndexBuffer + 1] = index2;
-
-        m_indexIndexBuffer += 2;
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    //
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void ClampVertex(VertexScreen& vertex)
-    {
-        if (vertex.x < m_rectClipScreen.XMin()) {
-            vertex.x = m_rectClipScreen.XMin();
-        } else if (vertex.x > m_rectClipScreen.XMax()) {
-            vertex.x = m_rectClipScreen.XMax();
-        }
-
-        if (vertex.y < m_rectClipScreen.YMin()) {
-            vertex.y = m_rectClipScreen.YMin();
-        } else if (vertex.y > m_rectClipScreen.YMax()) {
-            vertex.y = m_rectClipScreen.YMax();
-        }
-
-        if (vertex.z < 0) {
-            vertex.z = 0;
-        } else if (vertex.z > 1) {
-            vertex.z = 1;
-        }
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    //
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    MeshIndex ConvertVertex(VertexTL& vertex)
-    {
-        SizeVertexScreenBuffer(m_indexVertexScreenBuffer + 1);
-
-        vertex.m_index = m_indexVertexScreenBuffer;
-        VertexScreen* pvertex = m_pvertexScreenBuffer + m_indexVertexScreenBuffer;
-
-        float rhw  = 1.0f / vertex.m_pos.w;
-
-        pvertex->x        = m_scalex * rhw * vertex.m_pos.x + m_xoffset;
-        pvertex->y        = m_scaley * rhw * vertex.m_pos.y + m_yoffset;
-        pvertex->z        = rhw * vertex.m_pos.z;
-        pvertex->qw       = rhw;
-        pvertex->u        = vertex.m_pointTexture.X();
-        pvertex->v        = vertex.m_pointTexture.Y();
-        pvertex->color    = MakeD3DCOLOR(vertex.m_color);
-        pvertex->specular = 0;
-
-        ClampVertex(*pvertex);
-
-        m_indexVertexScreenBuffer++;
-
-        return vertex.m_index;
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    //
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    MeshIndex TranslateIndex(VertexTL& vertex)
-    {
-        if (vertex.m_index == 0xffff) {
-            return ConvertVertex(vertex);
-        }
-
-        return vertex.m_index;
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Clip a line to a set of planess
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void ClipLineToPlanes(
-        const Plane* pplane,
-              int        pcount,
-              Code       codeOr,
-        const VertexTL&  vertex0,
-        const VertexTL&  vertex1
-    ) {
-        float t0 = 0;
-        float t1 = 1;
-
-        int  vcount = 3;
-        Code bit    = 1;
-        int  pindex = 0;
-
-        while (pindex < pcount) {
-            if ((codeOr & bit) != 0) {
-                float t = pplane[pindex].Intersect(vertex0.m_pos, vertex1.m_pos);
-
-                if ((vertex0.m_code & bit) != 0) {
-                    if (t > t0) {
-                        t0 = t;
-                    }
-                } else {
-                    if (t < t1) {
-                        t1 = t;
-                    }
-                }
-            }
-
-            bit *= 2;
-            pindex++;
-        }
-
-        if (t0 < t1) {
-            VertexTL vertexT0; vertexT0.Interpolate(vertex0, vertex1, t0);
-            VertexTL vertexT1; vertexT1.Interpolate(vertex0, vertex1, t1);
-
-            StoreLine(
-                ConvertVertex(vertexT0),
-                ConvertVertex(vertexT1)
-            );
-        }
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Clip Lines
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void ClipLines(VertexTL* pvertex, int vcount, const MeshIndex* pindex, int icount)
-    {
-        for (int index = 0; index < icount; index += 2) {
-            int index0 = pindex[index + 0];
-            int index1 = pindex[index + 1];
-
-            Code code0 = pvertex[index0].m_code;
-            Code code1 = pvertex[index1].m_code;
-
-            Code codeAnd = code0 & code1;
-
-            if (codeAnd == 0) {
-                Code codeOr  = code0 | code1;
-
-                if (codeOr == 0) {
-                    //
-                    // Not clipped
-                    //
-
-                    StoreLine(
-                        TranslateIndex(pvertex[index0]),
-                        TranslateIndex(pvertex[index1])
-                    );
-                } else {
-                    //
-                    // Clipped
-                    //
-
-                    ClipLineToPlanes(
-                        m_pplane,
-                        m_countPlanes,
-                        codeOr,
-                        pvertex[index0],
-                        pvertex[index1]
-                    );
-                }
-            } else {
-                //
-                // Completely clipped
-                //
-            }
-        }
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Clip Points
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void ClipPoints(VertexTL* pvertex, int vcount, const MeshIndex* pindex, int icount)
-    {
-        for(int index = 0; index < vcount; index++) {
-            if (pvertex[index].m_code == 0) {
-                ConvertVertex(pvertex[index]);
-            }
-        }
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Transform with clipping
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void TransformClip(const VertexL* pvertex, int vcount, const MeshIndex* pindex, int icount, PFNClip pfnClip, PFNDraw pfnDraw)
-    {
-        SizeVertexTLBuffer(vcount);
-
-        const Matrix& mat = GetFullMatrix();
-
-        for (int index = 0; index < vcount; index++) {
-            HVector hvec(
-                pvertex[index].x,
-                pvertex[index].y,
-                pvertex[index].z,
-                1
-            );
-
-            m_pvertexTLBuffer[index].m_pos          = mat.Transform(hvec);
-            m_pvertexTLBuffer[index].m_pointTexture = Point(pvertex[index].u, pvertex[index].v);
-            m_pvertexTLBuffer[index].m_color        = 
-                Color(
-                    pvertex[index].r,
-                    pvertex[index].g,
-                    pvertex[index].b,
-                    pvertex[index].a
-                );
-            m_pvertexTLBuffer[index].m_index = 0xffff;
-
-            m_pvertexTLBuffer[index].UpdateClipCode();
-        }
-
-        if (m_countPlanes > 6) {
-            for (int index = 0; index < vcount; index++) {
-                Code code = ClipPlane;
-
-                for (int iplane = 6; iplane < m_countPlanes; iplane++, code <<= 1) {
-                    m_pvertexTLBuffer[index].UpdateClipCode(m_pplane[iplane], code);
-                }
-            }
-        }
-
-        m_indexVertexScreenBuffer = 0;
-        m_indexIndexBuffer = 0;
-
-        (this->*pfnClip)(m_pvertexTLBuffer, vcount, pindex, icount);
-
-        if (m_indexVertexScreenBuffer != 0) {
-            (this->*pfnDraw)(
-                m_pvertexScreenBuffer, 
-                m_indexVertexScreenBuffer, 
-                m_pindexBuffer, 
-                m_indexIndexBuffer
-            );
-        }
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Special case Transform and light without clipping
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void TransformAndLightNoClip(
-        const Vertex* pvertex, 
-        int vcount, 
-        const MeshIndex* pindex, 
-        int icount, 
-        PFNClip pfnClip, 
-        PFNDraw pfnDraw
-    ) {
-        SizeVertexScreenBuffer(vcount);
-
-        UpdateLighting();
-        const Matrix& mat = GetFullMatrix();
-
-        for (int index = 0; index < vcount; index++) {
-            const float x = pvertex[index].x;
-            const float y = pvertex[index].y;
-            const float z = pvertex[index].z;
-
-            const float rhw = 1.0f / (mat[3][0] * x + mat[3][1] * y + mat[3][2] * z + mat[3][3]);
-
-            m_pvertexScreenBuffer[index].x  = rhw * (mat[0][0] * x + mat[0][1] * y + mat[0][2] * z + mat[0][3]);
-            m_pvertexScreenBuffer[index].y  = rhw * (mat[1][0] * x + mat[1][1] * y + mat[1][2] * z + mat[1][3]);
-            m_pvertexScreenBuffer[index].z  = rhw * (mat[2][0] * x + mat[2][1] * y + mat[2][2] * z + mat[2][3]);
-            m_pvertexScreenBuffer[index].qw = rhw;
-            m_pvertexScreenBuffer[index].u  = pvertex[index].u;
-            m_pvertexScreenBuffer[index].v  = pvertex[index].v;
-
-            {
-                float fbright =
-                    255.0f * (
-                          pvertex[index].nx * m_vecLight.X()
-                        + pvertex[index].ny * m_vecLight.Y()
-                        + pvertex[index].nz * m_vecLight.Z()
-                        + m_brightAmbient
-                    );
-
-                int bright = MakeInt(fbright);
-
-                if (bright > 255) {
-                    bright = 255;
-                } else if (bright < 0) {
-                    bright = 0;
-                }
-
-                m_pvertexScreenBuffer[index].color = 0xff000000 | bright | (bright << 8) | (bright << 16);
-            }
-        }
-
-        (this->*pfnDraw)(m_pvertexScreenBuffer, vcount, pindex, icount);
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Tranform without clipping
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void TransformNoClip(const VertexL* pvertex, int vcount, const MeshIndex* pindex, int icount, PFNClip pfnClip, PFNDraw pfnDraw)
-    {
-        SizeVertexScreenBuffer(vcount);
-
-        const Matrix& mat = GetFullMatrix();
-
-        for (int index = 0; index < vcount; index++) {
-            const float x = pvertex[index].x;
-            const float y = pvertex[index].y;
-            const float z = pvertex[index].z;
-
-            const float rhw = 1.0f / (mat[3][0] * x + mat[3][1] * y + mat[3][2] * z + mat[3][3]);
-
-            m_pvertexScreenBuffer[index].x  = rhw * (mat[0][0] * x + mat[0][1] * y + mat[0][2] * z + mat[0][3]);
-            m_pvertexScreenBuffer[index].y  = rhw * (mat[1][0] * x + mat[1][1] * y + mat[1][2] * z + mat[1][3]);
-            m_pvertexScreenBuffer[index].z  = rhw * (mat[2][0] * x + mat[2][1] * y + mat[2][2] * z + mat[2][3]);
-            m_pvertexScreenBuffer[index].qw = rhw;
-            m_pvertexScreenBuffer[index].u  = pvertex[index].u;
-            m_pvertexScreenBuffer[index].v  = pvertex[index].v;
-
-            m_pvertexScreenBuffer[index].color = 
-                MakeD3DCOLOR(
-                    Color(
-                        pvertex[index].r,
-                        pvertex[index].g,
-                        pvertex[index].b,
-                        pvertex[index].a
-                    )
-                );
-        }
-
-        (this->*pfnDraw)(m_pvertexScreenBuffer, vcount, pindex, icount);
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Tranform without clipping or lighting
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void TransformNoClipNoLight(const Vertex* pvertex, int vcount, const MeshIndex* pindex, int icount, PFNClip pfnClip, PFNDraw pfnDraw)
-    {
-        SizeVertexScreenBuffer(vcount);
-
-        const Matrix& mat = GetFullMatrix();
-
-        for (int index = 0; index < vcount; index++) {
-            const float x = pvertex[index].x;
-            const float y = pvertex[index].y;
-            const float z = pvertex[index].z;
-
-            const float rhw = 1.0f / (mat[3][0] * x + mat[3][1] * y + mat[3][2] * z + mat[3][3]);
-
-            m_pvertexScreenBuffer[index].x  = rhw * (mat[0][0] * x + mat[0][1] * y + mat[0][2] * z + mat[0][3]);
-            m_pvertexScreenBuffer[index].y  = rhw * (mat[1][0] * x + mat[1][1] * y + mat[1][2] * z + mat[1][3]);
-            m_pvertexScreenBuffer[index].z  = rhw * (mat[2][0] * x + mat[2][1] * y + mat[2][2] * z + mat[2][3]);
-            m_pvertexScreenBuffer[index].qw = rhw;
-            m_pvertexScreenBuffer[index].u  = pvertex[index].u;
-            m_pvertexScreenBuffer[index].v  = pvertex[index].v;
-        }
-
-        (this->*pfnDraw)(m_pvertexScreenBuffer, vcount, pindex, icount);
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Copy Lighting
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void LightVertexCopy(const Vertex* pvertex, int vcount, const MeshIndex* pindex, int icount, PFNClip pfnClip, PFNDraw pfnDraw)
-    {
-        SizeVertexLBuffer(vcount);
-
-        for (int index = 0; index < vcount; index++) {
-            m_pvertexLBuffer[index].x = pvertex[index].x;
-            m_pvertexLBuffer[index].y = pvertex[index].y;
-            m_pvertexLBuffer[index].z = pvertex[index].z;
-            m_pvertexLBuffer[index].u = pvertex[index].u;
-            m_pvertexLBuffer[index].v = pvertex[index].v;
-            m_pvertexLBuffer[index].r = 1;
-            m_pvertexLBuffer[index].g = 1;
-            m_pvertexLBuffer[index].b = 1;
-            m_pvertexLBuffer[index].a = 1;
-        }
-
-        (this->*m_pfnTransform)(m_pvertexLBuffer, vcount, pindex, icount, pfnClip, pfnDraw);
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Copy Lighting
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void LightVertexGlobalColor(const Vertex* pvertex, int vcount, const MeshIndex* pindex, int icount, PFNClip pfnClip, PFNDraw pfnDraw)
-    {
-        SizeVertexLBuffer(vcount);
-
-        float r = m_colorGlobal.R();
-        float g = m_colorGlobal.G();
-        float b = m_colorGlobal.B();
-        float a = m_colorGlobal.A();
-
-        for (int index = 0; index < vcount; index++) {
-            m_pvertexLBuffer[index].x = pvertex[index].x;
-            m_pvertexLBuffer[index].y = pvertex[index].y;
-            m_pvertexLBuffer[index].z = pvertex[index].z;
-            m_pvertexLBuffer[index].u = pvertex[index].u;
-            m_pvertexLBuffer[index].v = pvertex[index].v;
-            m_pvertexLBuffer[index].r = r;
-            m_pvertexLBuffer[index].g = g;
-            m_pvertexLBuffer[index].b = b;
-            m_pvertexLBuffer[index].a = a;
-        }
-
-        (this->*m_pfnTransform)(m_pvertexLBuffer, vcount, pindex, icount, pfnClip, pfnDraw);
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Bi-Directional Lighting
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    float Saturate(float value)
-    {
-        if (value > 1) {
-            return 1;
-        } else if (value < 0) {
-            return 0;
-        }
-
-        return value;
-    }
-
-    void BidirectionalLightVertex(const Vertex* pvertex, int vcount, const MeshIndex* pindex, int icount, PFNClip pfnClip, PFNDraw pfnDraw)
-    {
-        UpdateLighting();
-
-        SizeVertexLBuffer(vcount);
-
-        for (int index = 0; index < vcount; index++) {
-            m_pvertexLBuffer[index].x = pvertex[index].x;
-            m_pvertexLBuffer[index].y = pvertex[index].y;
-            m_pvertexLBuffer[index].z = pvertex[index].z;
-            m_pvertexLBuffer[index].u = pvertex[index].u;
-            m_pvertexLBuffer[index].v = pvertex[index].v;
-
-            float bright =
-                  pvertex[index].nx * m_vecLight.X()
-                + pvertex[index].ny * m_vecLight.Y()
-                + pvertex[index].nz * m_vecLight.Z();
-
-            if (bright >= 0) {
-                //bright += m_brightAmbient;
-                /*
-                bright = Saturate(bright);
-
-                m_pvertexLBuffer[index].r = bright * m_color.R();
-                m_pvertexLBuffer[index].g = bright * m_color.G();
-                m_pvertexLBuffer[index].b = bright * m_color.B();
-                */
-
-                m_pvertexLBuffer[index].r = Saturate(bright * m_color.R() + m_brightAmbient);
-                m_pvertexLBuffer[index].g = Saturate(bright * m_color.G() + m_brightAmbient);
-                m_pvertexLBuffer[index].b = Saturate(bright * m_color.B() + m_brightAmbient);
-            } else {
-                bright = /*m_brightAmbient*/ - bright;
-                /*
-                bright = Saturate(bright);
-
-                m_pvertexLBuffer[index].r = bright * m_colorAlt.R();
-                m_pvertexLBuffer[index].g = bright * m_colorAlt.G();
-                m_pvertexLBuffer[index].b = bright * m_colorAlt.B();
-                */
-
-                m_pvertexLBuffer[index].r = Saturate(bright * m_colorAlt.R() + m_brightAmbient);
-                m_pvertexLBuffer[index].g = Saturate(bright * m_colorAlt.G() + m_brightAmbient);
-                m_pvertexLBuffer[index].b = Saturate(bright * m_colorAlt.B() + m_brightAmbient);
-            }
-
-            m_pvertexLBuffer[index].a = 1;
-        }
-
-        (this->*m_pfnTransform)(m_pvertexLBuffer, vcount, pindex, icount, pfnClip, pfnDraw);
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Directional Lighting
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void LightVertex(const Vertex* pvertex, int vcount, const MeshIndex* pindex, int icount, PFNClip pfnClip, PFNDraw pfnDraw)
-    {
-        UpdateLighting();
-
-        SizeVertexLBuffer(vcount);
-
-        for (int index = 0; index < vcount; index++) {
-            m_pvertexLBuffer[index].x = pvertex[index].x;
-            m_pvertexLBuffer[index].y = pvertex[index].y;
-            m_pvertexLBuffer[index].z = pvertex[index].z;
-            m_pvertexLBuffer[index].u = pvertex[index].u;
-            m_pvertexLBuffer[index].v = pvertex[index].v;
-
-            float bright =
-                  pvertex[index].nx * m_vecLight.X()
-                + pvertex[index].ny * m_vecLight.Y()
-                + pvertex[index].nz * m_vecLight.Z()
-                + m_brightAmbient;
-
-            if (bright > 1) {
-                bright = 1;
-            } else if (bright < 0) {
-                bright = 0;
-            }
-
-            m_pvertexLBuffer[index].r = bright;
-            m_pvertexLBuffer[index].g = bright;
-            m_pvertexLBuffer[index].b = bright;
-            m_pvertexLBuffer[index].a = 1;
-        }
-
-        (this->*m_pfnTransform)(m_pvertexLBuffer, vcount, pindex, icount, pfnClip, pfnDraw);
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Directional Lighting
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void MaterialLightVertex(const Vertex* pvertex, int vcount, const MeshIndex* pindex, int icount, PFNClip pfnClip, PFNDraw pfnDraw)
-    {
-        UpdateLighting();
-
-        SizeVertexLBuffer(vcount);
-
-        float r = m_pmaterial->GetDiffuse().GetRed();
-        float g = m_pmaterial->GetDiffuse().GetGreen();
-        float b = m_pmaterial->GetDiffuse().GetBlue();
-        float a = m_pmaterial->GetDiffuse().GetAlpha();
-
-        for (int index = 0; index < vcount; index++) {
-            m_pvertexLBuffer[index].x = pvertex[index].x;
-            m_pvertexLBuffer[index].y = pvertex[index].y;
-            m_pvertexLBuffer[index].z = pvertex[index].z;
-            m_pvertexLBuffer[index].u = pvertex[index].u;
-            m_pvertexLBuffer[index].v = pvertex[index].v;
-
-            float bright =
-                  pvertex[index].nx * m_vecLight.X()
-                + pvertex[index].ny * m_vecLight.Y()
-                + pvertex[index].nz * m_vecLight.Z()
-                + m_brightAmbient;
-
-            if (bright > 1) {
-                bright = 1;
-            } else if (bright < 0) {
-                bright = 0;
-            }
-
-            m_pvertexLBuffer[index].r = r * bright;
-            m_pvertexLBuffer[index].g = g * bright;
-            m_pvertexLBuffer[index].b = b * bright;
-            m_pvertexLBuffer[index].a = a;
-        }
-
-        (this->*m_pfnTransform)(m_pvertexLBuffer, vcount, pindex, icount, pfnClip, pfnDraw);
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -1476,11 +697,12 @@ public:
     //
     // Transform and lighting in the vertex shader
     //
-    // Model-space triangles and one-pixel lines go to the rasterizer as they
-    // are, with the matrices and lighting below; the shader does what the
-    // Transform* and Light* functions above do. Wide lines (built in screen
-    // space) and points (plotted without texture, blending or z) keep the
-    // CPU path.
+    // Model-space triangles and lines go to the rasterizer as they are, with
+    // the matrices and lighting below, and the vertex shader transforms,
+    // lights and clips them (the CPU functions that did are gone). A line
+    // wider than a pixel is widened into a quad by a geometry shader
+    // (TlGs.hlsli), in pixels, as DrawLinesWithPolygons widens screen-space
+    // lines.
     //
     //////////////////////////////////////////////////////////////////////////////
 
@@ -1489,8 +711,8 @@ public:
         const Matrix& matFull = GetFullMatrix();
 
         //
-        // Full matrix: model to the space the CPU clipper works in, which is
-        // where the extra clip planes are kept
+        // Full matrix: model to the space the extra clip planes are kept in
+        // (AddClipPlane), with the clip rect mapped to [-1, 1]
         //
 
         for (int row = 0; row < 4; row++) {
@@ -1569,7 +791,7 @@ public:
         }
 
         //
-        // Lighting, chosen as UpdatePointers chooses the CPU function
+        // Lighting: the mode the shade mode, material and lights call for
         //
 
         for (int index = 0; index < 4; index++) {
@@ -1580,6 +802,12 @@ public:
         }
 
         tl.m_ambient = m_brightAmbient;
+
+        //
+        // Lines: one pixel wide (0), or widened in pixels by the geometry shader
+        //
+
+        tl.lineWidthPixels = m_lineWidth == 0.5f ? 0.0f : 2.0f * m_lineWidth;
 
         //
         // Reversed depth for the scene targets' float depth buffers: clip z
@@ -1681,11 +909,6 @@ public:
         }
     }
 
-    void DrawLinesRasterizer(const VertexScreen* pvertex, int vcount, const MeshIndex* pindex, int icount)
-    {
-        m_prasterizer->DrawLines(pvertex, vcount, pindex, icount);
-    }
-
     //////////////////////////////////////////////////////////////////////////////
     //
     // Screen Vertices
@@ -1697,15 +920,18 @@ public:
         m_prasterizer->DrawTriangles(pvertex, vcount, pindex, icount);
     }
 
+    //
+    // A screen-space line wider than a pixel is built from triangles here
+    // (DrawLinesWithPolygons); model-space ones are widened on the GPU
+    //
+
     void DrawLines(const VertexScreen* pvertex, int vcount, const MeshIndex* pindex, int icount) override
     {
-        UpdatePointers();
-        (this->*m_pfnDrawLines)(pvertex, vcount, pindex, icount);
-    }
-
-    void DrawPoints(const VertexScreen* pvertex, int vcount, const MeshIndex* pindex, int icount)
-    {
-        m_prasterizer->DrawPoints(pvertex, vcount);
+        if (m_lineWidth == 0.5f) {
+            m_prasterizer->DrawLines(pvertex, vcount, pindex, icount);
+        } else {
+            DrawLinesWithPolygons(pvertex, vcount, pindex, icount);
+        }
     }
 
     void DrawPoints(const VertexScreen* pvertex, int vcount) override
@@ -1719,16 +945,6 @@ public:
     }
 
     void DrawLines(const D3DVertex* pvertex, int vcount, const MeshIndex* pindex, int icount) override
-    {
-        ZAssert(false);
-    }
-
-    void DrawPoints(const D3DVertex* pvertex, int vcount, const MeshIndex* pindex, int icount)
-    {
-        ZAssert(false);
-    }
-
-    void DrawPoints(const D3DVertex* pvertex, int vcount) override
     {
         ZAssert(false);
     }
@@ -1762,31 +978,9 @@ public:
             m_countLines += icount - 1;
         #endif
 
-        UpdatePointers();
-
-        if (m_pfnDrawLines == &Device3D::DrawLinesRasterizer) {
-            TransformAndLight tl;
-            BuildTransformAndLight(tl, true);
-            m_prasterizer->DrawLines(tl, pvertex, vcount, pindex, icount);
-            return;
-        }
-        (this->*m_pfnLightVertex)(pvertex, vcount, pindex, icount, &Device3D::ClipLines, m_pfnDrawLines);
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    //
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void DrawPoints(const Vertex* pvertex, int vcount) override
-    {
-        #ifdef EnablePerformanceCounters
-            m_countPoints += vcount;
-        #endif
-
-        UpdatePointers();
-        (this->*m_pfnLightVertex)(pvertex, vcount, nullptr, 0, &Device3D::ClipPoints, &Device3D::DrawPoints);
+        TransformAndLight tl;
+        BuildTransformAndLight(tl, true);
+        m_prasterizer->DrawLines(tl, pvertex, vcount, pindex, icount);
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -1818,32 +1012,11 @@ public:
             m_countLines += icount - 1;
         #endif
 
-        UpdatePointers();
-
-        if (m_pfnDrawLines == &Device3D::DrawLinesRasterizer) {
-            TransformAndLight tl;
-            BuildTransformAndLight(tl, false);
-            m_prasterizer->DrawLines(tl, pvertex, vcount, pindex, icount);
-            return;
-        }
-        (this->*m_pfnLightVertexL)(pvertex, vcount, pindex, icount, &Device3D::ClipLines, m_pfnDrawLines);
+        TransformAndLight tl;
+        BuildTransformAndLight(tl, false);
+        m_prasterizer->DrawLines(tl, pvertex, vcount, pindex, icount);
     }
 
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Draw Colored Points
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void DrawPoints(const VertexL* pvertex, int vcount) override
-    {
-        #ifdef EnablePerformanceCounters
-            m_countPoints += vcount;
-        #endif
-
-        UpdatePointers();
-        (this->*m_pfnLightVertexL)(pvertex, vcount, nullptr, 0, &Device3D::ClipPoints, &Device3D::DrawPoints);
-    }
 };
 
 TRef<IDevice3D> CreateDevice3D(Rasterizer* prasterizer)

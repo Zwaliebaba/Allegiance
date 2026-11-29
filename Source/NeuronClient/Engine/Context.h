@@ -786,9 +786,6 @@ public:
 
     virtual void DrawCallbackGeo(IGeoCallback* pgeo, bool bSortObject) = 0;
 
-    virtual void DrawPoints(const D3DVertex*    pvertex, int vcount) = 0;
-    virtual void DrawPoints(const Vertex*       pvertex, int vcount) = 0;
-    virtual void DrawPoints(const VertexL*      pvertex, int vcount) = 0;
     virtual void DrawPoints(const VertexScreen* pvertex, int vcount) = 0;
 
     virtual void DrawLineStrip(const D3DVertex*    pvertex, int vcount) = 0;
@@ -810,7 +807,6 @@ public:
     // Rendering with TVectors
     //
 
-    virtual void DrawPoints(const std::vector<VertexL>& vertices) = 0;
 
     virtual void DrawLines(const std::vector<D3DVertex>& vertices, const std::vector<MeshIndex>& indices) = 0;
     virtual void DrawLines(const std::vector<Vertex>&    vertices, const std::vector<MeshIndex>& indices) = 0;

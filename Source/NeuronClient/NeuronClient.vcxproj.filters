@@ -168,6 +168,10 @@
     <FxCompile Include="Engine\shaders\ScenePs.hlsl" />
     <FxCompile Include="Engine\shaders\ScenePsMs.hlsl" />
     <FxCompile Include="Engine\shaders\SceneVs.hlsl" />
+    <FxCompile Include="Engine\shaders\TlGs.hlsl" />
+    <FxCompile Include="Engine\shaders\TlGsFlat.hlsl" />
+    <FxCompile Include="Engine\shaders\TlGsL.hlsl" />
+    <FxCompile Include="Engine\shaders\TlGsLFlat.hlsl" />
     <FxCompile Include="Engine\shaders\TlPs.hlsl" />
     <FxCompile Include="Engine\shaders\TlPsFlat.hlsl" />
     <FxCompile Include="Engine\shaders\TlPsFlatOit.hlsl" />
@@ -183,6 +187,7 @@
     <None Include="Engine\shaders\Raster.hlsli" />
     <None Include="Engine\shaders\Scene.hlsli" />
     <None Include="Engine\shaders\Tl.hlsli" />
+    <None Include="Engine\shaders\TlGs.hlsli" />
     <None Include="Engine\shaders\TlPixel.hlsli" />
   </ItemGroup>
 </Project>

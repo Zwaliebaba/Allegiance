@@ -9,6 +9,10 @@
 #include "TlVsFlat.h"
 #include "TlVsL.h"
 #include "TlVsLFlat.h"
+#include "TlGs.h"
+#include "TlGsFlat.h"
+#include "TlGsL.h"
+#include "TlGsLFlat.h"
 #include "TlPs.h"
 #include "TlPsFlat.h"
 #include "SceneVs.h"
@@ -146,6 +150,16 @@ struct Pipeline {
     TRef<ID3D11VertexShader>       m_pvsTLFlat;
     TRef<ID3D11VertexShader>       m_pvsTLL;            // VertexL: own colours
     TRef<ID3D11VertexShader>       m_pvsTLLFlat;
+
+    //
+    // Model-space lines wider than a pixel, widened into quads (TlGs.hlsli)
+    //
+
+    TRef<ID3D11GeometryShader>     wideLineGs;          // Vertex
+    TRef<ID3D11GeometryShader>     wideLineGsFlat;
+    TRef<ID3D11GeometryShader>     wideLineGsL;         // VertexL
+    TRef<ID3D11GeometryShader>     wideLineGsLFlat;
+
     TRef<ID3D11PixelShader>        m_pps;
     TRef<ID3D11PixelShader>        m_ppsFlat;
     TRef<ID3D11PixelShader>        m_ppsTL;             // Vertex: lit per pixel
@@ -238,6 +252,10 @@ bool CreatePipeline(D3D11Device* pdevice)
     if (FAILED(pd3d->CreateVertexShader(g_TlVsFlat,     sizeof(g_TlVsFlat),     nullptr, &p.m_pvsTLFlat ))) return false;
     if (FAILED(pd3d->CreateVertexShader(g_TlVsL,        sizeof(g_TlVsL),        nullptr, &p.m_pvsTLL    ))) return false;
     if (FAILED(pd3d->CreateVertexShader(g_TlVsLFlat,   sizeof(g_TlVsLFlat),   nullptr, &p.m_pvsTLLFlat))) return false;
+    if (FAILED(pd3d->CreateGeometryShader(g_TlGs,      sizeof(g_TlGs),      nullptr, &p.wideLineGs     ))) return false;
+    if (FAILED(pd3d->CreateGeometryShader(g_TlGsFlat,  sizeof(g_TlGsFlat),  nullptr, &p.wideLineGsFlat ))) return false;
+    if (FAILED(pd3d->CreateGeometryShader(g_TlGsL,     sizeof(g_TlGsL),     nullptr, &p.wideLineGsL    ))) return false;
+    if (FAILED(pd3d->CreateGeometryShader(g_TlGsLFlat, sizeof(g_TlGsLFlat), nullptr, &p.wideLineGsLFlat))) return false;
     if (FAILED(pd3d->CreatePixelShader (g_RasterPs,      sizeof(g_RasterPs),      nullptr, &p.m_pps    ))) return false;
     if (FAILED(pd3d->CreatePixelShader (g_RasterPsFlat, sizeof(g_RasterPsFlat), nullptr, &p.m_ppsFlat))) return false;
     if (FAILED(pd3d->CreatePixelShader (g_TlPs,          sizeof(g_TlPs),          nullptr, &p.m_ppsTL    ))) return false;
@@ -2078,10 +2096,17 @@ public:
         memcpy(pc->m_eye,      tl.m_eye,      sizeof(pc->m_eye));
         memcpy(pc->m_zrev,     tl.m_zrev,     sizeof(pc->m_zrev));
 
+        //
+        // A line wider than a pixel: half its width, and pixels to clip
+        // space, for the geometry shader that widens it (TlGs.hlsli)
+        //
+
+        bool isWideLine = topology == D3D11_PRIMITIVE_TOPOLOGY_LINELIST && tl.lineWidthPixels > 0;
+
         pc->m_params[0] = tl.m_ambient;
-        pc->m_params[1] = 0;
-        pc->m_params[2] = 0;
-        pc->m_params[3] = 0;
+        pc->m_params[1] = isWideLine ? 0.5f * tl.lineWidthPixels : 0;
+        pc->m_params[2] = 2.0f / m_sizeTarget.X();
+        pc->m_params[3] = 2.0f / m_sizeTarget.Y();
         pc->m_mode[0]   = tl.m_mode;
         pc->m_mode[1]   = MinOf(tl.m_countPlanes, c_maxTLClipPlanes);
         pc->m_mode[2]   = m_pscene != nullptr ? 1 : 0;   // linear light
@@ -2119,10 +2144,31 @@ public:
             );
         }
         pcontext->IASetInputLayout(bNormal ? p.m_playoutTL : p.m_playoutTLL);
-        pcontext->RSSetState(p.m_prasterTL[cull]);
+
+        //
+        // A wide line's quads face whichever way the line runs, so they are
+        // never culled (as the screen-space ones Device3D builds are not)
+        //
+
+        if (isWideLine) {
+            pcontext->GSSetConstantBuffers(1, 1, &pcb);
+            pcontext->GSSetShader(
+                bNormal
+                    ? (bFlat ? p.wideLineGsFlat  : p.wideLineGs )
+                    : (bFlat ? p.wideLineGsLFlat : p.wideLineGsL),
+                nullptr,
+                0
+            );
+        }
+
+        pcontext->RSSetState(p.m_prasterTL[isWideLine ? 0 : cull]);
 
         Draw(pdevice, topology, pvertex, stride, vcount, pindex, icount);
         g_d3d11Stats.m_draws3D++;
+
+        if (isWideLine) {
+            pcontext->GSSetShader(nullptr, nullptr, 0);
+        }
 
         //
         // Screen-vertex draws only bind their layout when the rasterizer is
