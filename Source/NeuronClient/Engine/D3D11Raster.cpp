@@ -775,6 +775,35 @@ bool EnsureOitTargets(D3D11Device* pdevice, SceneTarget* pscene)
     return true;
 }
 
+//
+// Adds the time from its construction to its destruction to the overlay's
+// 3D stream time
+//
+
+class StreamTimer {
+public:
+    StreamTimer()
+    {
+        QueryPerformanceCounter(&m_start);
+    }
+
+    ~StreamTimer()
+    {
+        static const double SECONDS_PER_TICK = [] {
+            LARGE_INTEGER frequency;
+            QueryPerformanceFrequency(&frequency);
+            return 1.0 / frequency.QuadPart;
+        }();
+
+        LARGE_INTEGER end;
+        QueryPerformanceCounter(&end);
+        g_d3d11Stats.streamSeconds3D += (end.QuadPart - m_start.QuadPart) * SECONDS_PER_TICK;
+    }
+
+private:
+    LARGE_INTEGER m_start;
+};
+
 } // namespace
 
 void D3D11BoundRasterizerChanged()
@@ -1113,6 +1142,7 @@ public:
                 pdw[3] = 0;
 
                 pcontext->Unmap(p.m_pcb, 0);
+                g_d3d11Stats.bytesStreamed3D += 8 * sizeof(float);
             }
 
             m_flagsBound = flags;
@@ -1867,6 +1897,7 @@ public:
         const MeshIndex*         pindex,
         int                      icount
     ) {
+        StreamTimer          timer;
         Pipeline&            p        = g_pipeline;
         ID3D11DeviceContext* pcontext = pdevice->GetContext();
 
@@ -1903,6 +1934,7 @@ public:
         }
         memcpy(mapped.pData, pvertex, vbytes);
         pcontext->Unmap(p.m_pvb, 0);
+        g_d3d11Stats.bytesStreamed3D += vbytes;
 
         pcontext->IASetPrimitiveTopology(topology);
 
@@ -1912,6 +1944,7 @@ public:
             }
             memcpy(mapped.pData, pindex, ibytes);
             pcontext->Unmap(p.m_pib, 0);
+            g_d3d11Stats.bytesStreamed3D += ibytes;
 
             pcontext->DrawIndexed(icount, 0, 0);
         } else {
@@ -2055,6 +2088,7 @@ public:
         pc->m_mode[3]   = m_pscene != nullptr ? 1 : 0;   // reversed depth
 
         pcontext->Unmap(p.m_pcbTL, 0);
+        g_d3d11Stats.bytesStreamed3D += sizeof(TLConstants);
 
         bool bFlat = m_shadeMode == ShadeModeFlat;
         int  cull  = m_cullMode == CullModeCW ? 1 : (m_cullMode == CullModeCCW ? 2 : 0);
