@@ -1156,9 +1156,12 @@ void                        CmissionIGC::AddSide(IsideIGC*  s)
         sidedata.squadID = NA;
 
         m_sideTeamLobby = (IsideIGC*)CreateObject(Time::Now(), OT_side, &sidedata, sizeof(sidedata));
-        m_sideTeamLobby->SetActiveF(true);
-        DeleteSide(m_sideTeamLobby); // make sure it does not appear in the normal side list
         ZAssert(m_sideTeamLobby != NULL);
+        if (m_sideTeamLobby)
+        {
+            m_sideTeamLobby->SetActiveF(true);
+            DeleteSide(m_sideTeamLobby); // make sure it does not appear in the normal side list
+        }
     }
 
     AddIbaseIGC((BaseListIGC*)&m_sides, s);
