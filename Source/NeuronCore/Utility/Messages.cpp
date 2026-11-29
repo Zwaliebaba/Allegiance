@@ -209,6 +209,11 @@ StartOver: // if we overrun our buffer, need to start over after flushing it
   ((FEDMESSAGE*)pbFM)->fmid = fmid;
 
   pBlobDst = pbFM + cbfm; // where we start putting the blobs
+
+  // A message built for the caller in m_rgbbuffAlloc cannot flush and start over as a queued one can, so
+  // what does not fit in that buffer is cut off (a prealloc'd buffer is the caller's to size)
+  BYTE * allocEnd = (!fQueueMsg && !pbFMBuff) ? m_rgbbuffAlloc + sizeof(m_rgbbuffAlloc) : nullptr;
+  assert (!allocEnd || pBlobDst <= allocEnd);
   IB * pib = (IB*)(pbFM + sizeof(FEDMESSAGE)); // relies on ib/cb pairs starting immediately after fm
   CB * pcb;
   CB cbBlob;
@@ -241,10 +246,19 @@ StartOver: // if we overrun our buffer, need to start over after flushing it
             goto StartOver;
           }
 
-          CopyMemory(pBlobDst, pBlobSrc, cbLen);
-          *(pBlobDst + cbLen++) = 0;
-          pBlobDst += cbLen;
-          *pcb = cbLen;
+          if (allocEnd && pBlobDst + cbLen + 1 > allocEnd)  // the text and its terminator
+          {
+            assert (!"FedMessaging: an allocated message's text was cut to fit its buffer");
+            cbLen = (int)(allocEnd - pBlobDst) - 1;   // -1: not even the terminator fits
+          }
+
+          if (cbLen >= 0)
+          {
+            CopyMemory(pBlobDst, pBlobSrc, cbLen);
+            *(pBlobDst + cbLen++) = 0;
+            pBlobDst += cbLen;
+            *pcb = cbLen;
+          }
         }
       }
     }
@@ -256,6 +270,12 @@ StartOver: // if we overrun our buffer, need to start over after flushing it
         SendToDefault(FM_FLUSH);
         goto StartOver;
       }
+      if (allocEnd && pBlobDst + cbBlob > allocEnd)
+      {
+        assert (!"FedMessaging: an allocated message's data was cut to fit its buffer");
+        cbBlob = (CB)(allocEnd - pBlobDst);
+      }
+
       // if non-NULL pointer, then copy, otherwise, just reserve the space
       if (pBlobSrc)
         CopyMemory(pBlobDst, pBlobSrc, cbBlob);
