@@ -417,7 +417,7 @@ void D3D11Upload(D3D11Device* pdevice, D3D11Target* ptarget, const BYTE* psource
     ConvertSurfaceToBGRA(psource, pitch, ppf, size, true, g_vconvert.data(), size.X() * 4);
 
     pdevice->GetContext()->UpdateSubresource(ptarget->m_ptexture, 0, nullptr, g_vconvert.data(), size.X() * 4, 0);
-    g_d3d11Stats.m_uploads++;
+    g_d3d11Stats.uploads++;
 }
 
 bool D3D11Readback(D3D11Device* pdevice, D3D11Target* ptarget, BYTE* pdest, int pitch, PixelFormat* ppf)
