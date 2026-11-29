@@ -506,24 +506,35 @@ public:
   }
 
   // 300 draws, each with its own transform (in the constants), wrap the
-  // 64 KB constant ring twice: every one must land where its transform puts it
+  // 64 KB constant ring twice: every one must land where its transform puts
+  // it. The quads are placed on a 16 x 16 grid of cells across the layer by
+  // a translation in the 3D layer, as the game places its objects.
   TEST_METHOD(DrawsThatWrapTheConstantRing)
   {
     constexpr int DRAWS = 300;
     constexpr int CELLS_PER_ROW = 16;
-    constexpr float CELL_PIXELS = 4.0f;
+    constexpr float CELL_IMAGE = 2.0f / CELLS_PER_ROW; // a cell's width in image units
 
-    std::vector<VertexL> quad = ColoredQuad(1.5f, 0.0f, LINE_COLOR);
+    // three quarters of a cell across, at NEAR_Z
+    std::vector<VertexL> quad = ColoredQuad(0.375f * CELL_IMAGE * -NEAR_Z, NEAR_Z, LINE_COLOR);
 
-    TRef<Surface> surface = Render2D(
+    auto cellCentre = [&](int _cell, float& _x, float& _y)
+    {
+      _x = (_cell % CELLS_PER_ROW + 0.5f) * CELL_IMAGE - 1.0f;
+      _y = (_cell / CELLS_PER_ROW + 0.5f) * CELL_IMAGE - 1.0f;
+    };
+
+    TRef<Surface> surface = RenderLayer(
       [&](Context* _context)
       {
         for (int draw = 0; draw < DRAWS; draw++)
         {
-          int cell = draw % (CELLS_PER_ROW * CELLS_PER_ROW);
+          float x;
+          float y;
+          cellCentre(draw % (CELLS_PER_ROW * CELLS_PER_ROW), x, y);
 
           _context->PushState();
-          _context->Translate(Point((cell % CELLS_PER_ROW + 0.5f) * CELL_PIXELS, (cell / CELLS_PER_ROW + 0.5f) * CELL_PIXELS));
+          _context->Translate(Vector(x * -NEAR_Z, y * -NEAR_Z, 0.0f));
           DrawQuad(_context, quad);
           _context->PopState();
         }
@@ -531,10 +542,11 @@ public:
 
     for (int cell = 0; cell < CELLS_PER_ROW * CELLS_PER_ROW; cell++)
     {
-      int x = static_cast<int>((cell % CELLS_PER_ROW + 0.5f) * CELL_PIXELS);
-      int y = SURFACE_PIXELS - static_cast<int>((cell / CELLS_PER_ROW + 0.5f) * CELL_PIXELS);
+      float x;
+      float y;
+      cellCentre(cell, x, y);
 
-      if (CountDrawnRows(surface, WinPoint(x, y), 1) == 0)
+      if (CountDrawnRows(surface, ImageToPixel(x, y), 1) == 0)
       {
         Assert::Fail((L"nothing drawn in cell " + std::to_wstring(cell)).c_str());
       }
