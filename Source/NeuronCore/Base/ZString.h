@@ -26,7 +26,7 @@ class URLString;
 
 class FilenameString : public std::string {
 protected:
-    FilenameString(const std::string& str) : std::string(str)
+    FilenameString(const std::string& _name) : std::string(_name)
     {
     }
 
@@ -48,8 +48,8 @@ public:
 class PathString : public std::string {
 public:
     PathString() : std::string() {}
-    PathString(PCC pcc);    // null gives the empty path
-    PathString(const std::string& str) : std::string(str) {}
+    PathString(PCC _path);    // null gives the empty path
+    PathString(const std::string& _path) : std::string(_path) {}
 
     static PathString GetCurrentDirectory();
     static PathString GetModulePath();
@@ -73,7 +73,7 @@ public:
 class URLString : public std::string {
 public:
     URLString() : std::string() {}
-    URLString(const PathString& pathStr) : std::string("file://" + pathStr) {}
+    URLString(const PathString& _path) : std::string("file://" + _path) {}
 };
 
 //////////////////////////////////////////////////////////////////////////////
