@@ -182,6 +182,13 @@ struct D3D11Stats {
 
     UINT64 bytesStreamed3D;
     double streamSeconds3D;
+
+    //
+    // The bytes the immutable meshes keep on the GPU (stage 4, step 5): a
+    // running total, not per frame
+    //
+
+    INT64  bytesResident3D;
 };
 
 extern D3D11Stats g_d3d11Stats;

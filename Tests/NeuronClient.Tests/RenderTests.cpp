@@ -1,5 +1,7 @@
 #include "pch.h"
 #include "Engine.h"
+#include "EngineP.h"
+#include "D3D11Engine.h"
 
 #include <cmath>
 #include <cstdio>
@@ -551,6 +553,49 @@ public:
         Assert::Fail((L"nothing drawn in cell " + std::to_wstring(cell)).c_str());
       }
     }
+  }
+
+  // A mesh (TMeshGeo) is drawn from its GPU copy: made on the first draw,
+  // the size of its arrays, kept for the next frame, and freed with the mesh
+  TEST_METHOD(MeshStaysOnTheGpu)
+  {
+    std::vector<VertexL> vertices = ColoredQuad(1.0f, NEAR_Z, QUAD_COLOR);
+    std::vector<MeshIndex> indices(QUAD_INDICES, QUAD_INDICES + 6);
+    INT64 meshBytes = static_cast<INT64>(vertices.size() * sizeof(VertexL) + indices.size() * sizeof(MeshIndex));
+    INT64 before = g_d3d11Stats.bytesResident3D;
+
+    {
+      TRef<Geo> mesh = Geo::CreateMesh(vertices, indices);
+
+      TRef<Surface> first = RenderLayer([&](Context* _context) { mesh->Render(_context); });
+      AssertColor(first, ImageToPixel(0.0f, 0.0f), QUAD_COLOR, L"first frame");
+      Assert::AreEqual(before + meshBytes, g_d3d11Stats.bytesResident3D, L"resident after the first frame");
+
+      TRef<Surface> second = RenderLayer([&](Context* _context) { mesh->Render(_context); });
+      AssertColor(second, ImageToPixel(0.0f, 0.0f), QUAD_COLOR, L"second frame");
+      Assert::AreEqual(before + meshBytes, g_d3d11Stats.bytesResident3D, L"resident after the second frame");
+    }
+
+    Assert::AreEqual(before, g_d3d11Stats.bytesResident3D, L"resident after the mesh is gone");
+  }
+
+  // An additive mesh is deferred, and replayed from its GPU copy
+  TEST_METHOD(AdditiveMeshIsReplayedFromTheGpu)
+  {
+    std::vector<VertexL> vertices = ColoredQuad(1.0f, NEAR_Z, ADDED_COLOR);
+    std::vector<MeshIndex> indices(QUAD_INDICES, QUAD_INDICES + 6);
+    TRef<Geo> mesh = Geo::CreateMesh(vertices, indices);
+
+    TRef<Surface> surface = RenderLayer(
+      [&](Context* _context)
+      {
+        _context->SetBlendMode(BlendModeAdd);
+        mesh->Render(_context);
+      });
+
+    Color sum(BACKGROUND_COLOR.R() + ADDED_COLOR.R(), BACKGROUND_COLOR.G() + ADDED_COLOR.G(), BACKGROUND_COLOR.B() + ADDED_COLOR.B());
+
+    AssertColor(surface, ImageToPixel(0.0f, 0.0f), sum, L"background plus the mesh's light");
   }
 };
 

@@ -1002,6 +1002,34 @@ public:
 
     //////////////////////////////////////////////////////////////////////////////
     //
+    // Immutable meshes, drawn from their GPU copies
+    //
+    //////////////////////////////////////////////////////////////////////////////
+
+    void DrawMesh(const Vertex* _vertices, int _vertexCount, const MeshIndex* _indices, int _indexCount, TRef<IObject>& _gpuCopy) override
+    {
+        #ifdef EnablePerformanceCounters
+            m_countTriangles += _indexCount / 3;
+        #endif
+
+        TransformAndLight tl;
+        BuildTransformAndLight(tl, true);
+        m_prasterizer->DrawMesh(tl, _vertices, _vertexCount, _indices, _indexCount, _gpuCopy);
+    }
+
+    void DrawMesh(const VertexL* _vertices, int _vertexCount, const MeshIndex* _indices, int _indexCount, TRef<IObject>& _gpuCopy) override
+    {
+        #ifdef EnablePerformanceCounters
+            m_countTriangles += _indexCount / 3;
+        #endif
+
+        TransformAndLight tl;
+        BuildTransformAndLight(tl, false);
+        m_prasterizer->DrawMesh(tl, _vertices, _vertexCount, _indices, _indexCount, _gpuCopy);
+    }
+
+    //////////////////////////////////////////////////////////////////////////////
+    //
     // Draw Colored Lines
     //
     //////////////////////////////////////////////////////////////////////////////

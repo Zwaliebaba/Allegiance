@@ -1844,6 +1844,22 @@ public:
         DrawTriangles(&(vertices[0]), (int)vertices.size(), &(indices[0]), (int)indices.size());
     }
 
+    void DrawMesh(const std::vector<Vertex>& _vertices, const std::vector<MeshIndex>& _indices, TRef<IObject>& _gpuCopy) override
+    {
+        if (!_indices.empty()) {
+            Mode3D();
+            m_pdevice3D->DrawMesh(_vertices.data(), (int)_vertices.size(), _indices.data(), (int)_indices.size(), _gpuCopy);
+        }
+    }
+
+    void DrawMesh(const std::vector<VertexL>& _vertices, const std::vector<MeshIndex>& _indices, TRef<IObject>& _gpuCopy) override
+    {
+        if (!_indices.empty()) {
+            Mode3D();
+            m_pdevice3D->DrawMesh(_vertices.data(), (int)_vertices.size(), _indices.data(), (int)_indices.size(), _gpuCopy);
+        }
+    }
+
     void DrawLines(const std::vector<Vertex>& vertices, const std::vector<MeshIndex>& indices) override
     {
         DrawLines(&(vertices[0]), (int)vertices.size(), &(indices[0]), (int)indices.size());

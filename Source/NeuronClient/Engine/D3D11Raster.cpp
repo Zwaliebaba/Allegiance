@@ -158,6 +158,29 @@ constexpr UINT STREAM_ALIGNMENT_BYTES   = 16;
 constexpr UINT CONSTANT_ALIGNMENT_BYTES = 256;           // offsets are whole multiples of 16 constants
 
 //
+// A mesh's GPU copy (Context::DrawMesh): immutable vertex and index buffers,
+// made on the mesh's first draw, and made again when the Direct3D device is
+// another one (re-created after a loss, or another engine's). It holds that
+// device, so a lost one lives on until each of its meshes is drawn again;
+// and no new device can take its address and pass for it.
+//
+
+class ResidentMesh : public IObject {
+public:
+    TRef<ID3D11Buffer> vertexBuffer;
+    TRef<ID3D11Buffer> indexBuffer;
+    TRef<ID3D11Device> device;
+    UINT               strideBytes = 0;
+    UINT               indexCount  = 0;
+    UINT               sizeBytes   = 0;
+
+    ~ResidentMesh() override
+    {
+        g_d3d11Stats.bytesResident3D -= sizeBytes;
+    }
+};
+
+//
 // Pipeline objects shared by every rasterizer, re-created with the device
 //
 
@@ -687,6 +710,63 @@ bool WriteRing(
 }
 
 //
+// The mesh's GPU copy in _gpuCopy, made if there is none for this device;
+// null if the buffers cannot be made (the mesh is streamed then)
+//
+
+ResidentMesh* MakeResident(
+    D3D11Device*     _device,
+    TRef<IObject>&   _gpuCopy,
+    const void*      _vertices,
+    UINT             _strideBytes,
+    UINT             _vertexCount,
+    const MeshIndex* _indices,
+    UINT             _indexCount
+) {
+    ResidentMesh* mesh = dynamic_cast<ResidentMesh*>((IObject*)_gpuCopy);
+
+    if (mesh != nullptr && mesh->device == _device->GetDevice()) {
+        return mesh;
+    }
+
+    if (_vertexCount == 0 || _indexCount == 0) {
+        return nullptr;
+    }
+
+    TRef<ResidentMesh> made = new ResidentMesh();
+
+    D3D11_BUFFER_DESC      desc = {};
+    D3D11_SUBRESOURCE_DATA data = {};
+
+    desc.Usage     = D3D11_USAGE_IMMUTABLE;
+    desc.ByteWidth = _strideBytes * _vertexCount;
+    desc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+    data.pSysMem   = _vertices;
+
+    if (FAILED(_device->GetDevice()->CreateBuffer(&desc, &data, &made->vertexBuffer))) {
+        return nullptr;
+    }
+
+    desc.ByteWidth = _indexCount * sizeof(MeshIndex);
+    desc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+    data.pSysMem   = _indices;
+
+    if (FAILED(_device->GetDevice()->CreateBuffer(&desc, &data, &made->indexBuffer))) {
+        return nullptr;
+    }
+
+    made->device      = _device->GetDevice();
+    made->strideBytes = _strideBytes;
+    made->indexCount  = _indexCount;
+    made->sizeBytes   = _strideBytes * _vertexCount + _indexCount * sizeof(MeshIndex);
+
+    g_d3d11Stats.bytesResident3D += made->sizeBytes;
+
+    _gpuCopy = made;
+    return made;
+}
+
+//
 // Binds the transform-and-light constants (slot 1) to a stage: part of the
 // constant ring where the device can, else the whole buffer
 //
@@ -1008,6 +1088,7 @@ private:
         TransformAndLight          m_tl;
         std::vector<BYTE>          m_vvertex;
         std::vector<MeshIndex>     m_vindex;
+        TRef<ResidentMesh>         residentMesh;    // an immutable mesh's draw: its GPU copy, no copy of the arrays
     };
 
     std::vector<DeferredDraw>      m_vdeferred;
@@ -1847,7 +1928,9 @@ public:
         int              icount = (int)draw.m_vindex.size();
         const MeshIndex* pindex = icount > 0 ? draw.m_vindex.data() : nullptr;
 
-        if (draw.m_bModel) {
+        if (draw.residentMesh != nullptr) {
+            DrawModel(draw.m_topology, draw.m_tl, nullptr, draw.m_stride, draw.m_bNormal, 0, nullptr, draw.residentMesh->indexCount, draw.residentMesh);
+        } else if (draw.m_bModel) {
             DrawModel(draw.m_topology, draw.m_tl, draw.m_vvertex.data(), draw.m_stride, draw.m_bNormal, vcount, pindex, icount);
         } else {
             DrawPrimitive(draw.m_topology, (const VertexScreen*)draw.m_vvertex.data(), vcount, pindex, icount, false);
@@ -2018,14 +2101,15 @@ public:
         int                      stride,
         int                      vcount,
         const MeshIndex*         pindex,
-        int                      icount
+        int                      _indexCount,
+        ResidentMesh*            _resident = nullptr
     ) {
         StreamTimer          timer;
         Pipeline&            p        = g_pipeline;
         ID3D11DeviceContext* pcontext = pdevice->GetContext();
 
         UINT vertexBytes = vcount * stride;
-        UINT indexBytes  = icount * sizeof(MeshIndex);
+        UINT indexBytes  = _indexCount * sizeof(MeshIndex);
 
         //
         // The vertices and indices go into the rings (StreamRing); screen
@@ -2036,9 +2120,20 @@ public:
         UINT vertexOffset = 0;
         UINT indexOffset  = 0;
 
+        if (_resident != nullptr) {
+            ID3D11Buffer* residentVertices = _resident->vertexBuffer;
+            UINT          residentStride   = _resident->strideBytes;
+
+            pcontext->IASetVertexBuffers(0, 1, &residentVertices, &residentStride, &vertexOffset);
+            pcontext->IASetPrimitiveTopology(topology);
+            pcontext->IASetIndexBuffer(_resident->indexBuffer, DXGI_FORMAT_R16_UINT, 0);
+            pcontext->DrawIndexed(_resident->indexCount, 0, 0);
+            return;
+        }
+
         if (
                !WriteRing(pcontext, p.vertexRing, D3D11_BIND_VERTEX_BUFFER, VERTEX_RING_BYTES, STREAM_ALIGNMENT_BYTES, pvertex, vertexBytes, vertexOffset)
-            || (icount > 0 && !WriteRing(pcontext, p.indexRing, D3D11_BIND_INDEX_BUFFER, INDEX_RING_BYTES, STREAM_ALIGNMENT_BYTES, pindex, indexBytes, indexOffset))
+            || (_indexCount > 0 && !WriteRing(pcontext, p.indexRing, D3D11_BIND_INDEX_BUFFER, INDEX_RING_BYTES, STREAM_ALIGNMENT_BYTES, pindex, indexBytes, indexOffset))
         ) {
             return;
         }
@@ -2048,9 +2143,9 @@ public:
         pcontext->IASetVertexBuffers(0, 1, &vertexBuffer, &strideBytes, &vertexOffset);
         pcontext->IASetPrimitiveTopology(topology);
 
-        if (icount > 0) {
+        if (_indexCount > 0) {
             pcontext->IASetIndexBuffer(p.indexRing.buffer, DXGI_FORMAT_R16_UINT, 0);
-            pcontext->DrawIndexed(icount, indexOffset / sizeof(MeshIndex), 0);
+            pcontext->DrawIndexed(_indexCount, indexOffset / sizeof(MeshIndex), 0);
         } else {
             pcontext->Draw(vcount, 0);
         }
@@ -2130,9 +2225,10 @@ public:
         bool                      bNormal,
         int                       vcount,
         const MeshIndex*          pindex,
-        int                       icount
+        int                       _indexCount,
+        ResidentMesh*             _resident = nullptr
     ) {
-        if (vcount <= 0 || pindex == nullptr || icount <= 0) {
+        if (_indexCount <= 0 || (_resident == nullptr && (vcount <= 0 || pindex == nullptr))) {
             return;
         }
 
@@ -2146,10 +2242,13 @@ public:
         }
 
         if (Defer(false)) {
-            DeferredDraw& draw = Record(topology, pvertex, stride, vcount, pindex, icount);
-            draw.m_bModel  = true;
-            draw.m_bNormal = bNormal;
-            draw.m_tl      = tl;
+            DeferredDraw& draw = _resident != nullptr
+                ? Record(topology, nullptr, stride, 0, nullptr, 0)
+                : Record(topology, pvertex, stride, vcount, pindex, _indexCount);
+            draw.m_bModel     = true;
+            draw.m_bNormal    = bNormal;
+            draw.m_tl         = tl;
+            draw.residentMesh = _resident;
             return;
         }
 
@@ -2274,7 +2373,7 @@ public:
 
         pcontext->RSSetState(p.m_prasterTL[isWideLine ? 0 : cull]);
 
-        Draw(pdevice, topology, pvertex, stride, vcount, pindex, icount);
+        Draw(pdevice, topology, pvertex, stride, vcount, pindex, _indexCount, _resident);
         g_d3d11Stats.m_draws3D++;
 
         if (isWideLine) {
@@ -2297,6 +2396,41 @@ public:
     void DrawTriangles(const TransformAndLight& tl, const VertexL* pvertex, int vcount, const MeshIndex* pindex, int icount) override
     {
         DrawModel(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST, tl, pvertex, sizeof(VertexL), false, vcount, pindex, icount);
+    }
+
+    void DrawMesh(const TransformAndLight& _tl, const Vertex* _vertices, int _vertexCount, const MeshIndex* _indices, int _indexCount, TRef<IObject>& _gpuCopy) override
+    {
+        DrawResidentMesh(_tl, _vertices, sizeof(Vertex), true, _vertexCount, _indices, _indexCount, _gpuCopy);
+    }
+
+    void DrawMesh(const TransformAndLight& _tl, const VertexL* _vertices, int _vertexCount, const MeshIndex* _indices, int _indexCount, TRef<IObject>& _gpuCopy) override
+    {
+        DrawResidentMesh(_tl, _vertices, sizeof(VertexL), false, _vertexCount, _indices, _indexCount, _gpuCopy);
+    }
+
+    //
+    // From the mesh's GPU copy, made here if it has none for this device;
+    // streamed like any other draw if the copy cannot be made
+    //
+
+    void DrawResidentMesh(
+        const TransformAndLight& _tl,
+        const void*              _vertices,
+        int                      _strideBytes,
+        bool                     _hasNormals,
+        int                      _vertexCount,
+        const MeshIndex*         _indices,
+        int                      _indexCount,
+        TRef<IObject>&           _gpuCopy
+    ) {
+        if (_vertexCount <= 0 || _indexCount <= 0) {
+            return;
+        }
+
+        D3D11Device*  device   = GetDevice();
+        ResidentMesh* resident = device != nullptr ? MakeResident(device, _gpuCopy, _vertices, _strideBytes, _vertexCount, _indices, _indexCount) : nullptr;
+
+        DrawModel(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST, _tl, _vertices, _strideBytes, _hasNormals, _vertexCount, _indices, _indexCount, resident);
     }
 
     void DrawLines(const TransformAndLight& tl, const Vertex* pvertex, int vcount, const MeshIndex* pindex, int icount) override
