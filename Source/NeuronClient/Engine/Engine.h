@@ -97,11 +97,9 @@ public:
     virtual void SetGammaLevel(float value)                                = 0;
 
     virtual bool            IsFullscreen()                                 = 0;
-    virtual bool            PrimaryHas3DAcceleration()                     = 0;
     virtual bool            GetAllowSecondary()                            = 0;
     virtual bool            GetAllow3DAcceleration()                       = 0;
     virtual bool            Get3DAccelerationImportant()                   = 0;
-    virtual bool            GetUsing3DAcceleration()                       = 0;
     virtual ZString         GetDeviceName()                                = 0;
     virtual const WinPoint& GetFullscreenSize()                            = 0;
     virtual float           GetGammaLevel()                                = 0;

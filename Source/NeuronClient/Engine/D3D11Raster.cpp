@@ -1193,15 +1193,6 @@ public:
     void SetColorKey(bool bColorKey) override                          { m_bColorKey     = bColorKey;      m_bStateChanged = true; }
     void SetTexture(Surface* psurfaceTexture) override                 { m_psurfaceTexture = psurfaceTexture; m_bStateChanged = true; }
 
-    //
-    // Always on with hardware, ignored, and cylindrical wrapping (unused by
-    // the game), as in the DirectX 6 rasterizer
-    //
-
-    void SetPerspectiveCorrection(bool bPerspectiveCorrection) override {}
-    void SetDither(bool bDither) override                               {}
-    void SetWrapMode(WrapMode wrapMode) override                        {}
-
     void SetClipRect(const Rect& rectClip) override
     {
         m_rectClip      = rectClip;
@@ -1211,11 +1202,6 @@ public:
     Point GetSurfaceSize() override
     {
         return Point::Cast(m_psurface->GetSize());
-    }
-
-    bool Has3DAcceleration() override
-    {
-        return true;
     }
 
     //////////////////////////////////////////////////////////////////////////////

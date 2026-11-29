@@ -337,8 +337,6 @@ public:
     bool GetAllow3DAcceleration() override     { return m_bAllow3DAcceleration;     }
     bool Get3DAccelerationImportant() override { return m_b3DAccelerationImportant; }
     bool IsFullscreen() override               { return m_bFullscreen;              }
-    bool PrimaryHas3DAcceleration() override   { return true;                       }
-    bool GetUsing3DAcceleration() override     { return true;                       }
 
     const WinPoint& GetFullscreenSize() override
     {

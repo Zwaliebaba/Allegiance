@@ -43,9 +43,6 @@ class StateChangeBlendMode             : public StateChange { public: StateChang
 class StateChangeZTest                 : public StateChange { public: StateChangeZTest                () : StateChange(0x000040) {} };
 class StateChangeZWrite                : public StateChange { public: StateChangeZWrite               () : StateChange(0x000080) {} };
 class StateChangeLinearFilter          : public StateChange { public: StateChangeLinearFilter         () : StateChange(0x000100) {} };
-class StateChangePerspectiveCorrection : public StateChange { public: StateChangePerspectiveCorrection() : StateChange(0x000200) {} };
-class StateChangeDither                : public StateChange { public: StateChangeDither               () : StateChange(0x000400) {} };
-class StateChangeWrapMode              : public StateChange { public: StateChangeWrapMode             () : StateChange(0x000800) {} };
 class StateChangeCullMode              : public StateChange { public: StateChangeCullMode             () : StateChange(0x001000) {} };
 class StateChangeClipRect              : public StateChange { public: StateChangeClipRect             () : StateChange(0x002000) {} };
 class StateChangeClipPlanes            : public StateChange { public: StateChangeClipPlanes           () : StateChange(0x004000) {} };
@@ -76,13 +73,10 @@ public:
     int               m_countClipPlanes;
     bool              m_bZTest;
     bool              m_bZWrite;
-    bool              m_bDither;
     bool              m_bColorKey;
     bool              m_bLinearFilter;
-    bool              m_bPerspectiveCorrection;
     ShadeMode         m_shadeMode;
     BlendMode         m_blendMode;
-    WrapMode          m_wrapMode;
     CullMode          m_cullMode;
     Color             m_color;
     float             m_ambientLevel;
@@ -332,13 +326,10 @@ public:
         m_pstateDevice->m_pmaterial              = nullptr;
         m_pstateDevice->m_bZTest                 = false;
         m_pstateDevice->m_bZWrite                = false;
-        m_pstateDevice->m_bPerspectiveCorrection = false;
-        m_pstateDevice->m_bDither                = true;
         m_pstateDevice->m_bColorKey              = true;
         m_pstateDevice->m_bLinearFilter          = true;
         m_pstateDevice->m_shadeMode              = ShadeModeGouraud;
         m_pstateDevice->m_blendMode              = BlendModeSource;
-        m_pstateDevice->m_wrapMode               = WrapModeNone;
         m_pstateDevice->m_cullMode               = CullModeCCW;
         m_pstateDevice->m_maskChanges            = StateChangeAll();
         m_pstateDevice->m_maskOverride           = StateChange();
@@ -372,17 +363,6 @@ public:
         if (m_pindexBuffer) {
             free(m_pindexBuffer);
         }
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Capabilities
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    bool Has3DAcceleration() override
-    {
-        return m_pdevice3D->Has3DAcceleration();
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -978,13 +958,10 @@ public:
     const Color&         GetGlobalColor()           const override { return m_pstateDevice->m_color                 ; }
     bool                 GetZTest()                 const override { return m_pstateDevice->m_bZTest                ; }
     bool                 GetZWrite()                const override { return m_pstateDevice->m_bZWrite               ; }
-    bool                 GetPerspectiveCorrection() const override { return m_pstateDevice->m_bPerspectiveCorrection; }
-    bool                 GetDither()                const override { return m_pstateDevice->m_bDither               ; }
     bool                 GetColorKey()              const override { return m_pstateDevice->m_bColorKey             ; }
     bool                 GetLinearFilter()          const override { return m_pstateDevice->m_bLinearFilter         ; }
     ShadeMode            GetShadeMode()             const override { return m_pstateDevice->m_shadeMode             ; }
     BlendMode            GetBlendMode()             const override { return m_pstateDevice->m_blendMode             ; }
-    WrapMode             GetWrapMode()              const { return m_pstateDevice->m_wrapMode              ; }
     CullMode             GetCullMode()              const override { return m_pstateDevice->m_cullMode              ; }
     Surface*             GetTexture()               const override { return m_pstateDevice->m_psurfaceTexture       ; }
     Material*            GetMaterial()              const override { return m_pstateDevice->m_pmaterial             ; }
@@ -1050,28 +1027,6 @@ public:
         );
     }
 
-    void SetPerspectiveCorrection(bool b, bool bOverride) override
-    {
-        DoSetState(
-            b,
-            m_pstateDevice->m_bPerspectiveCorrection,
-            m_pstate->m_bPerspectiveCorrection,
-            bOverride,
-            StateChangePerspectiveCorrection()
-        );
-    }
-
-    void SetDither(bool b, bool bOverride) override
-    {
-        DoSetState(
-            b,
-            m_pstateDevice->m_bDither,
-            m_pstate->m_bDither,
-            bOverride,
-            StateChangeDither()
-        );
-    }
-
     void SetColorKey(bool b, bool bOverride) override
     {
         DoSetState(
@@ -1124,17 +1079,6 @@ public:
             m_pstate->m_blendMode,
             bOverride,
             StateChangeBlendMode()
-        );
-    }
-
-    void SetWrapMode(WrapMode wrapMode, bool bOverride) override
-    {
-        DoSetState(
-            wrapMode,
-            m_pstateDevice->m_wrapMode,
-            m_pstate->m_wrapMode,
-            bOverride,
-            StateChangeWrapMode()
         );
     }
 
@@ -1242,10 +1186,6 @@ public:
                 m_pdevice3D->SetBlendMode(m_pstateDevice->m_blendMode);
             }
 
-            if (maskChanges.Test(StateChangeWrapMode())) {
-                m_pdevice3D->SetWrapMode(m_pstateDevice->m_wrapMode);
-            }
-
             if (maskChanges.Test(StateChangeCullMode())) {
                 m_pdevice3D->SetCullMode(m_pstateDevice->m_cullMode);
             }
@@ -1260,14 +1200,6 @@ public:
 
             if (maskChanges.Test(StateChangeLinearFilter())) {
                 m_pdevice3D->SetLinearFilter(m_pstateDevice->m_bLinearFilter);
-            }
-
-            if (maskChanges.Test(StateChangePerspectiveCorrection())) {
-                m_pdevice3D->SetPerspectiveCorrection(m_pstateDevice->m_bPerspectiveCorrection);
-            }
-
-            if (maskChanges.Test(StateChangeDither())) {
-                m_pdevice3D->SetDither(m_pstateDevice->m_bDither);
             }
 
             if (maskChanges.Test(StateChangeColorKey())) {
@@ -1343,10 +1275,6 @@ public:
                 m_pstateDevice->m_blendMode = m_pstate->m_blendMode;
             }
 
-            if (maskChanges.Test(StateChangeWrapMode())) {
-                m_pstateDevice->m_wrapMode = m_pstate->m_wrapMode;
-            }
-
             if (maskChanges.Test(StateChangeCullMode())) {
                 m_pstateDevice->m_cullMode = m_pstate->m_cullMode;
             }
@@ -1361,14 +1289,6 @@ public:
 
             if (maskChanges.Test(StateChangeLinearFilter())) {
                 m_pstateDevice->m_bLinearFilter = m_pstate->m_bLinearFilter;
-            }
-
-            if (maskChanges.Test(StateChangePerspectiveCorrection())) {
-                m_pstateDevice->m_bPerspectiveCorrection = m_pstate->m_bPerspectiveCorrection;
-            }
-
-            if (maskChanges.Test(StateChangeDither())) {
-                m_pstateDevice->m_bDither = m_pstate->m_bDither;
             }
 
             if (maskChanges.Test(StateChangeColorKey())) {

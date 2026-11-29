@@ -81,7 +81,6 @@ public:
     virtual void    SetBitsGeo(BitsGeo* pbitsGeo) = 0;
     virtual void    SetTrailColor(const Color& color) = 0;
     virtual void    SetTexture(Image* pimageTexture) = 0;
-    virtual void    SetShadeAlways(bool bShadeAlways) = 0;
 
     virtual float   GetRadius() = 0;
     virtual float   SetRadius(float radius) = 0;

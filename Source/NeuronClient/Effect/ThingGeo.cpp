@@ -162,7 +162,6 @@ private:
     bool                        m_bClip;
     bool                        m_bDrawLights;
     bool                        m_bFlip;
-    bool                        m_bShadeAlways;
     float                       m_scale;
     ThingRef<Surface>           m_psurfaceTexture;
 
@@ -225,7 +224,6 @@ public:
         m_fAfterburnerFireDuration(0.333f),
         m_fAfterburnerSmokeDuration(2.0f),
         m_scale(1),
-        m_bShadeAlways(false),
         m_iLastDamageIndex(-1),
         m_bShowDamage(true),
         m_fTimeUntilRipcord(-1.0f),
@@ -949,11 +947,6 @@ public:
         }
     }
 
-    void SetShadeAlways(bool bShadeAlways) override
-    {
-        m_bShadeAlways = bShadeAlways;
-    }
-
     //////////////////////////////////////////////////////////////////////////////
     //
     // Load
@@ -1516,10 +1509,6 @@ public:
         //
         // Draw the object
         //
-
-        if ((!pcontext->Has3DAcceleration()) && (!m_bShadeAlways)) {
-            pcontext->SetShadeMode(ShadeModeCopy);
-        }
 
         if (m_psurfaceTexture) {
             pcontext->SetTexture(m_psurfaceTexture);
