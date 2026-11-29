@@ -166,12 +166,12 @@ DWORD D3D11MakeBGRA(const Color& color);
 //
 
 struct D3D11Stats {
-    int m_uploads;          // CPU pixels copied to a render target
-    int m_readbacks;        // render target copied back to CPU pixels
-    int m_textureUploads;   // texture cache refreshes
-    int m_draws2D;
-    int m_draws3D;
-    int m_scenes;           // 3D layers drawn through an HDR scene target
+    int uploads;          // CPU pixels copied to a render target
+    int readbacks;        // render target copied back to CPU pixels
+    int textureUploads;   // texture cache refreshes
+    int draws2D;
+    int draws3D;
+    int scenes;           // 3D layers drawn through an HDR scene target
 
     //
     // What the 3D draws stream to the GPU: the vertices, indices and
@@ -192,5 +192,47 @@ struct D3D11Stats {
 };
 
 extern D3D11Stats g_d3d11Stats;
+
+//
+// A dynamic buffer written as a ring (D3D11Raster.cpp, D3D11Draw2D.cpp). Each
+// draw's data goes after the previous draw's, mapped with
+// D3D11_MAP_WRITE_NO_OVERWRITE, which promises the driver that nothing the GPU
+// may still read is touched; only when the ring is full is it mapped with
+// D3D11_MAP_WRITE_DISCARD, which gives a fresh copy, and written from the start.
+//
+
+struct StreamRing {
+    TRef<ID3D11Buffer> buffer;
+    UINT               capacityBytes = 0;
+    UINT               usedBytes     = 0;
+};
+
+//
+// Writes _sizeBytes of _data into the ring, at an offset that is a multiple of
+// _alignmentBytes, and gives that offset. Data larger than the ring makes it
+// anew, as large as the data.
+//
+
+bool WriteRing(
+    ID3D11Device*        _device,
+    ID3D11DeviceContext* _context,
+    StreamRing&          _ring,
+    UINT                 _bind,
+    UINT                 _ringBytes,
+    UINT                 _alignmentBytes,
+    const void*          _data,
+    UINT                 _sizeBytes,
+    UINT&                _offsetBytes
+);
+
+//
+// For the render tests: whether the transform-and-light constants may be bound
+// at an offset in a ring (Direct3D 11.1), or must go through one buffer
+// discarded per draw; and which the pipeline uses. Changing it re-creates the
+// pipeline on the next draw.
+//
+
+void D3D11AllowConstantOffsets(bool _allowed);
+bool D3D11ConstantOffsetsInUse();
 
 #endif

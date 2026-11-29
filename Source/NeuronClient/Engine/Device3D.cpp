@@ -88,9 +88,6 @@ class Device3D : public IDevice3D {
     VertexScreen* m_pvertexScreenBuffer;
     int           m_countVertexScreenBuffer;
 
-    MeshIndex*    m_pindexBuffer;
-    int           m_countIndexBuffer;
-
     //
     // Performance counters
     //
@@ -121,8 +118,6 @@ public:
         m_pvertexScreenBuffer(nullptr),
         m_countVertexScreenBuffer(0),
 
-        m_pindexBuffer(nullptr),
-        m_countIndexBuffer(0),
 
         m_bClip(true),
         m_shadeMode(ShadeModeGouraud),
@@ -217,9 +212,6 @@ public:
             free(m_pvertexScreenBuffer);
         }
 
-        if (m_pindexBuffer) {
-            free(m_pindexBuffer);
-        }
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -545,14 +537,6 @@ public:
         }
     }
 
-    void SizeIndexBuffer(int count)
-    {
-        if (m_countIndexBuffer < count) {
-            m_countIndexBuffer = count;
-            m_pindexBuffer = (MeshIndex*)realloc(m_pindexBuffer, sizeof(MeshIndex) * count);
-        }
-    }
-
     //////////////////////////////////////////////////////////////////////////////
     //
     // Vertex Buffers
@@ -573,122 +557,6 @@ public:
 
     //////////////////////////////////////////////////////////////////////////////
     //
-    // Draw lines using triangles
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    void DrawLinesWithPolygons(const VertexScreen* pvertexInArg, int vcount, const MeshIndex* pindexInArg, int icount)
-    {
-        bool bUsingVertexBuffer = (pvertexInArg == m_pvertexScreenBuffer);
-        bool bUsingIndexBuffer  = (pindexInArg  == m_pindexBuffer       );
-
-        //
-        // Allocate space for the triangles
-        //
-
-        SizeIndexBuffer(icount + icount * 3);
-
-        VertexScreen* pvertexOut = GetVertexScreenBuffer(vcount + icount * 2) + vcount;
-        MeshIndex*    pindexOut  = m_pindexBuffer + icount;
-
-        //
-        // Figure out which source index point to use
-        //
-
-        const VertexScreen* pvertexIn = bUsingVertexBuffer ? m_pvertexScreenBuffer : pvertexInArg;
-        const MeshIndex*    pindexIn  = bUsingIndexBuffer  ? m_pindexBuffer        : pindexInArg ;
-
-        //
-        // Build all of the triangles
-        //
-
-        Vector vecUp(0, 0, 1);
-        VertexScreen* pvertex  = pvertexOut;
-        MeshIndex*    pindex   = pindexOut;
-        int           indexOut = 0;
-
-        for (int index = 0; index < icount; index += 2) {
-            const VertexScreen& vertex1 = pvertexIn[pindexIn[index    ]];
-            const VertexScreen& vertex2 = pvertexIn[pindexIn[index + 1]];
-
-            if (
-                   vertex1.x != vertex2.x 
-                || vertex1.y != vertex2.y
-            ) {
-                Vector vecForward(vertex2.x - vertex1.x, vertex2.y - vertex1.y, 0);
-                Vector vecLeft = CrossProduct(vecUp, vecForward);
-                vecLeft = vecLeft.Normalize() * m_lineWidth;
-
-                pvertex[0]          = vertex1;
-                pvertex[0].x        = vertex1.x + vecLeft.X();// * vertex1.qw;
-                pvertex[0].y        = vertex1.y + vecLeft.Y();// * vertex1.qw;
-                pvertex[0].z        = vertex1.z;
-                pvertex[0].qw       = vertex1.qw;
-                pvertex[0].u        = vertex1.u;
-                pvertex[0].v        = 0;
-                pvertex[0].color    = vertex1.color;
-                pvertex[0].specular = vertex1.specular;
-
-                pvertex[1]          = vertex1;
-                pvertex[1].x        = vertex1.x - vecLeft.X();// * vertex1.qw;
-                pvertex[1].y        = vertex1.y - vecLeft.Y();// * vertex1.qw;
-                pvertex[1].z        = vertex1.z;
-                pvertex[1].qw       = vertex1.qw;
-                pvertex[1].u        = vertex1.u;
-                pvertex[1].v        = 1;
-                pvertex[1].color    = vertex1.color;
-                pvertex[1].specular = vertex1.specular;
-
-                pvertex[2]          = vertex2;
-                pvertex[2].x        = vertex2.x + vecLeft.X();// * vertex2.qw;
-                pvertex[2].y        = vertex2.y + vecLeft.Y();// * vertex2.qw;
-                pvertex[2].z        = vertex2.z;
-                pvertex[2].qw       = vertex2.qw;
-                pvertex[2].u        = vertex2.u;
-                pvertex[2].v        = 0;
-                pvertex[2].color    = vertex2.color;
-                pvertex[2].specular = vertex2.specular;
-
-                pvertex[3]          = vertex2;
-                pvertex[3].x        = vertex2.x - vecLeft.X();// * vertex2.qw;
-                pvertex[3].y        = vertex2.y - vecLeft.Y();// * vertex2.qw;
-                pvertex[3].z        = vertex2.z;
-                pvertex[3].qw       = vertex2.qw;
-                pvertex[3].u        = vertex2.u;
-                pvertex[3].v        = 1;
-                pvertex[3].color    = vertex2.color;
-                pvertex[3].specular = vertex2.specular;
-
-                pvertex += 4;
-
-                pindex[0] = indexOut + 0;
-                pindex[1] = indexOut + 1;
-                pindex[2] = indexOut + 2;
-                pindex[3] = indexOut + 1;
-                pindex[4] = indexOut + 3;
-                pindex[5] = indexOut + 2;
-                pindex   += 6;
-                indexOut += 4;
-            }
-        }
-
-        //
-        // Update the performance counter
-        //
-
-        #ifdef EnablePerformanceCounters
-            m_countTriangles += icount;
-        #endif
-
-        //
-        // Render them
-        //
-
-        m_prasterizer->DrawTriangles(pvertexOut, pvertex - pvertexOut, pindexOut, pindex - pindexOut);
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
     // Screen Vertices
     //
     //////////////////////////////////////////////////////////////////////////////
@@ -701,8 +569,7 @@ public:
     // the matrices and lighting below, and the vertex shader transforms,
     // lights and clips them (the CPU functions that did are gone). A line
     // wider than a pixel is widened into a quad by a geometry shader
-    // (TlGs.hlsli), in pixels, as DrawLinesWithPolygons widens screen-space
-    // lines.
+    // (TlGs.hlsli), in pixels.
     //
     //////////////////////////////////////////////////////////////////////////////
 
@@ -717,7 +584,7 @@ public:
 
         for (int row = 0; row < 4; row++) {
             for (int col = 0; col < 4; col++) {
-                tl.m_full[row][col] = matFull[row][col];
+                tl.full[row][col] = matFull[row][col];
             }
         }
 
@@ -765,7 +632,7 @@ public:
                     sum += clip[row][k] * screen[k][col];
                 }
 
-                tl.m_post[row][col] = sum;
+                tl.post[row][col] = sum;
             }
         }
 
@@ -773,20 +640,20 @@ public:
         // Extra clip planes
         //
 
-        tl.m_countPlanes = m_countPlanes - 6 < c_maxTLClipPlanes ? m_countPlanes - 6 : c_maxTLClipPlanes;
+        tl.planeCount = m_countPlanes - 6 < c_maxTLClipPlanes ? m_countPlanes - 6 : c_maxTLClipPlanes;
 
         for (int index = 0; index < c_maxTLClipPlanes; index++) {
-            if (index < tl.m_countPlanes) {
+            if (index < tl.planeCount) {
                 const HVector& plane = m_pplane[6 + index].GetHVector();
-                tl.m_planes[index][0] = plane.x;
-                tl.m_planes[index][1] = plane.y;
-                tl.m_planes[index][2] = plane.z;
-                tl.m_planes[index][3] = plane.w;
+                tl.planes[index][0] = plane.x;
+                tl.planes[index][1] = plane.y;
+                tl.planes[index][2] = plane.z;
+                tl.planes[index][3] = plane.w;
             } else {
-                tl.m_planes[index][0] = 0;
-                tl.m_planes[index][1] = 0;
-                tl.m_planes[index][2] = 0;
-                tl.m_planes[index][3] = 1;
+                tl.planes[index][0] = 0;
+                tl.planes[index][1] = 0;
+                tl.planes[index][2] = 0;
+                tl.planes[index][3] = 1;
             }
         }
 
@@ -795,13 +662,13 @@ public:
         //
 
         for (int index = 0; index < 4; index++) {
-            tl.m_light[index]    = 0;
-            tl.m_color[index]    = 1;
-            tl.m_colorAlt[index] = 1;
-            tl.m_global[index]   = 1;
+            tl.light[index]    = 0;
+            tl.color[index]    = 1;
+            tl.colorAlt[index] = 1;
+            tl.global[index]   = 1;
         }
 
-        tl.m_ambient = m_brightAmbient;
+        tl.ambient = m_brightAmbient;
 
         //
         // Lines: one pixel wide (0), or widened in pixels by the geometry shader
@@ -826,10 +693,10 @@ public:
             double b = m_matPerspective[2][3];
 
             for (int col = 0; col < 4; col++) {
-                tl.m_zrev[col] = (float)((1.0 + a) * matFull[3][col]);
+                tl.reversedZ[col] = (float)((1.0 + a) * matFull[3][col]);
             }
 
-            tl.m_zrev[3] = (float)((1.0 + a) * matFull[3][3] - b);
+            tl.reversedZ[3] = (float)((1.0 + a) * matFull[3][3] - b);
 
             //
             // The other way, for soft particles: depth = (1 + a) - b / d, so
@@ -837,14 +704,14 @@ public:
             // reversed, is the same function of d.)
             //
 
-            tl.m_depth[0] = (float)(1.0 + a);
-            tl.m_depth[1] = (float)b;
+            tl.depthToDistance[0] = (float)(1.0 + a);
+            tl.depthToDistance[1] = (float)b;
         } else {
-            tl.m_depth[0] = 0;
-            tl.m_depth[1] = 0;
+            tl.depthToDistance[0] = 0;
+            tl.depthToDistance[1] = 0;
 
             for (int col = 0; col < 4; col++) {
-                tl.m_zrev[col] = (float)((double)matFull[3][col] - (double)matFull[2][col]);
+                tl.reversedZ[col] = (float)((double)matFull[3][col] - (double)matFull[2][col]);
             }
         }
 
@@ -855,56 +722,56 @@ public:
         {
             Vector eye = GetInverseModelMatrix().Transform(Vector(0, 0, 0));
 
-            tl.m_eye[0] = eye.X();
-            tl.m_eye[1] = eye.Y();
-            tl.m_eye[2] = eye.Z();
-            tl.m_eye[3] = 1;
+            tl.eye[0] = eye.X();
+            tl.eye[1] = eye.Y();
+            tl.eye[2] = eye.Z();
+            tl.eye[3] = 1;
         }
 
         if (!bNormal) {
-            tl.m_mode = TLModeVertexColor;
+            tl.mode = TLModeVertexColor;
             return;
         }
 
         switch (m_shadeMode) {
             case ShadeModeGlobalColor:
-                tl.m_mode      = TLModeGlobalColor;
-                tl.m_global[0] = m_colorGlobal.R();
-                tl.m_global[1] = m_colorGlobal.G();
-                tl.m_global[2] = m_colorGlobal.B();
-                tl.m_global[3] = m_colorGlobal.A();
+                tl.mode      = TLModeGlobalColor;
+                tl.global[0] = m_colorGlobal.R();
+                tl.global[1] = m_colorGlobal.G();
+                tl.global[2] = m_colorGlobal.B();
+                tl.global[3] = m_colorGlobal.A();
                 break;
 
             case ShadeModeFlat:
             case ShadeModeGouraud:
                 UpdateLighting();
 
-                tl.m_light[0] = m_vecLight.X();
-                tl.m_light[1] = m_vecLight.Y();
-                tl.m_light[2] = m_vecLight.Z();
+                tl.light[0] = m_vecLight.X();
+                tl.light[1] = m_vecLight.Y();
+                tl.light[2] = m_vecLight.Z();
 
                 if (m_pmaterial) {
                     Color diffuse  = m_pmaterial->GetDiffuse();
-                    tl.m_mode      = TLModeMaterial;
-                    tl.m_global[0] = diffuse.GetRed();
-                    tl.m_global[1] = diffuse.GetGreen();
-                    tl.m_global[2] = diffuse.GetBlue();
-                    tl.m_global[3] = diffuse.GetAlpha();
+                    tl.mode      = TLModeMaterial;
+                    tl.global[0] = diffuse.GetRed();
+                    tl.global[1] = diffuse.GetGreen();
+                    tl.global[2] = diffuse.GetBlue();
+                    tl.global[3] = diffuse.GetAlpha();
                 } else if (m_bBidirectional) {
-                    tl.m_mode        = TLModeBidirectional;
-                    tl.m_color[0]    = m_color.R();
-                    tl.m_color[1]    = m_color.G();
-                    tl.m_color[2]    = m_color.B();
-                    tl.m_colorAlt[0] = m_colorAlt.R();
-                    tl.m_colorAlt[1] = m_colorAlt.G();
-                    tl.m_colorAlt[2] = m_colorAlt.B();
+                    tl.mode        = TLModeBidirectional;
+                    tl.color[0]    = m_color.R();
+                    tl.color[1]    = m_color.G();
+                    tl.color[2]    = m_color.B();
+                    tl.colorAlt[0] = m_colorAlt.R();
+                    tl.colorAlt[1] = m_colorAlt.G();
+                    tl.colorAlt[2] = m_colorAlt.B();
                 } else {
-                    tl.m_mode = TLModeDirectional;
+                    tl.mode = TLModeDirectional;
                 }
                 break;
 
             default:
-                tl.m_mode = TLModeWhite;
+                tl.mode = TLModeWhite;
                 break;
         }
     }
@@ -923,15 +790,12 @@ public:
     void DrawLines(const VertexScreen* pvertex, int vcount, const MeshIndex* pindex, int icount) override
     {
         //
-        // A screen-space line wider than a pixel is built from triangles here
-        // (DrawLinesWithPolygons); model-space ones are widened on the GPU
+        // One pixel wide: no screen-space line is drawn wider (the star
+        // field's, its only user, run at the default width); model-space
+        // lines are widened on the GPU
         //
 
-        if (m_lineWidth == 0.5f) {
-            m_prasterizer->DrawLines(pvertex, vcount, pindex, icount);
-        } else {
-            DrawLinesWithPolygons(pvertex, vcount, pindex, icount);
-        }
+        m_prasterizer->DrawLines(pvertex, vcount, pindex, icount);
     }
 
     void DrawPoints(const VertexScreen* pvertex, int vcount) override

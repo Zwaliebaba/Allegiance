@@ -33,6 +33,13 @@ struct Vertex2D {
 
 const int c_maxQuads = 1024;
 
+//
+// The quads stream through a ring (StreamRing) at whole-vertex offsets,
+// drawn with the shared quad indices from a base vertex
+//
+
+constexpr UINT QUAD_RING_BYTES = 1024 * 1024;
+
 struct Pipeline2D {
     D3D11Device*                   m_pdevice;
     int                            m_generation;
@@ -41,7 +48,7 @@ struct Pipeline2D {
     TRef<ID3D11PixelShader>        m_pps;
     TRef<ID3D11InputLayout>        m_playout;
     TRef<ID3D11Buffer>             m_pcb;
-    TRef<ID3D11Buffer>             m_pvb;
+    StreamRing                     quadRing;
     TRef<ID3D11Buffer>             m_pib;
     TRef<ID3D11BlendState>         m_pblendReplace;
     TRef<ID3D11BlendState>         m_pblendOver;
@@ -93,9 +100,6 @@ bool CreatePipeline2D(D3D11Device* pdevice)
     bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
     if (FAILED(pd3d->CreateBuffer(&bd, nullptr, &p.m_pcb))) return false;
 
-    bd.ByteWidth = c_maxQuads * 4 * sizeof(Vertex2D);
-    bd.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-    if (FAILED(pd3d->CreateBuffer(&bd, nullptr, &p.m_pvb))) return false;
 
     //
     // Quads share one index buffer: 0 1 2, 2 1 3 per quad
@@ -252,10 +256,7 @@ void DrawQuads(
     pcontext->RSSetScissorRects(1, &scissor);
 
     UINT stride = sizeof(Vertex2D);
-    UINT offset = 0;
-    ID3D11Buffer* pvb = p.m_pvb;
     pcontext->IASetInputLayout(p.m_playout);
-    pcontext->IASetVertexBuffers(0, 1, &pvb, &stride, &offset);
     pcontext->IASetIndexBuffer(p.m_pib, DXGI_FORMAT_R16_UINT, 0);
     pcontext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
@@ -270,20 +271,21 @@ void DrawQuads(
     pcontext->PSSetSamplers(0, 1, &psampler);
 
     while (quads > 0) {
-        int count = MinOf(quads, c_maxQuads);
+        int  count       = MinOf(quads, c_maxQuads);
+        UINT offsetBytes = 0;
 
-        if (FAILED(pcontext->Map(p.m_pvb, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped))) {
+        if (!WriteRing(pdevice->GetDevice(), pcontext, p.quadRing, D3D11_BIND_VERTEX_BUFFER, QUAD_RING_BYTES, sizeof(Vertex2D), pvertex, count * 4 * sizeof(Vertex2D), offsetBytes)) {
             break;
         }
 
-        memcpy(mapped.pData, pvertex, count * 4 * sizeof(Vertex2D));
-        pcontext->Unmap(p.m_pvb, 0);
-
-        pcontext->DrawIndexed(count * 6, 0, 0);
+        UINT          noOffset   = 0;
+        ID3D11Buffer* quadBuffer = p.quadRing.buffer;
+        pcontext->IASetVertexBuffers(0, 1, &quadBuffer, &stride, &noOffset);
+        pcontext->DrawIndexed(count * 6, 0, offsetBytes / sizeof(Vertex2D));
 
         pvertex += count * 4;
         quads   -= count;
-        g_d3d11Stats.m_draws2D++;
+        g_d3d11Stats.draws2D++;
     }
 
     //
@@ -415,7 +417,7 @@ void D3D11Upload(D3D11Device* pdevice, D3D11Target* ptarget, const BYTE* psource
     ConvertSurfaceToBGRA(psource, pitch, ppf, size, true, g_vconvert.data(), size.X() * 4);
 
     pdevice->GetContext()->UpdateSubresource(ptarget->m_ptexture, 0, nullptr, g_vconvert.data(), size.X() * 4, 0);
-    g_d3d11Stats.m_uploads++;
+    g_d3d11Stats.uploads++;
 }
 
 bool D3D11Readback(D3D11Device* pdevice, D3D11Target* ptarget, BYTE* pdest, int pitch, PixelFormat* ppf)
@@ -454,7 +456,7 @@ bool D3D11Readback(D3D11Device* pdevice, D3D11Target* ptarget, BYTE* pdest, int 
     ConvertBGRAToSurface((const DWORD*)mapped.pData, mapped.RowPitch, ppf, ptarget->m_size, pdest, pitch);
 
     pcontext->Unmap(ptarget->m_pstaging, 0);
-    g_d3d11Stats.m_readbacks++;
+    g_d3d11Stats.readbacks++;
     return true;
 }
 

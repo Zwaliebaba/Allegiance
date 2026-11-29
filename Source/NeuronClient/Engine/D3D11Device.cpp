@@ -465,7 +465,7 @@ public:
         // art build made (model textures from DDS files)
         //
 
-        g_d3d11Stats.m_textureUploads++;
+        g_d3d11Stats.textureUploads++;
 
         m_vconvert.resize(size.X() * size.Y());
 
