@@ -167,7 +167,7 @@ DWORD D3D11MakeBGRA(const Color& color);
 
 struct D3D11Stats {
     int uploads;          // CPU pixels copied to a render target
-    int m_readbacks;        // render target copied back to CPU pixels
+    int readbacks;        // render target copied back to CPU pixels
     int m_textureUploads;   // texture cache refreshes
     int m_draws2D;
     int m_draws3D;

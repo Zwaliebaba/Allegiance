@@ -456,7 +456,7 @@ bool D3D11Readback(D3D11Device* pdevice, D3D11Target* ptarget, BYTE* pdest, int 
     ConvertBGRAToSurface((const DWORD*)mapped.pData, mapped.RowPitch, ppf, ptarget->m_size, pdest, pitch);
 
     pcontext->Unmap(ptarget->m_pstaging, 0);
-    g_d3d11Stats.m_readbacks++;
+    g_d3d11Stats.readbacks++;
     return true;
 }
 
