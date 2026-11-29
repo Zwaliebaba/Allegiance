@@ -7315,7 +7315,7 @@ public:
 
             case TK_ToggleMouse:
             {
-                m_bEnableVirtualJoystick = !m_bEnableVirtualJoystick;
+                ToggleVirtualJoystick();
             }
             break;
 

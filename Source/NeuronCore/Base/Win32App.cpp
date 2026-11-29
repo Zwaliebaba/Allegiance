@@ -276,26 +276,14 @@ int Win32App::OnException(DWORD code, ExceptionData* pdata)
 }
 
 
-#ifdef MemoryOutput
-    TList<ZString> g_listOutput;
-#endif
-
 void Win32App::DebugOutput(const char *psz)
 {
-    #ifdef MemoryOutput
-        g_listOutput.PushFront(ZString(psz));
+    ::OutputDebugStringA(psz);
 
-        if (g_listOutput.GetCount() > 100) {
-            g_listOutput.PopEnd();
-        }
-    #else
-        ::OutputDebugStringA(psz);
-
-        if (g_logfile) {
-            DWORD nBytes;
-            ::WriteFile(g_logfile, psz, strlen(psz), &nBytes, nullptr);
-        }
-    #endif
+    if (g_logfile) {
+        DWORD nBytes;
+        ::WriteFile(g_logfile, psz, strlen(psz), &nBytes, nullptr);
+    }
 }
 
 bool Win32App::OnAssert(const char* psz, const char* pszFile, int line, const char* pszModule)
@@ -317,17 +305,6 @@ bool Win32App::OnAssert(const char* psz, const char* pszFile, int line, const ch
 
 void Win32App::OnAssertBreak()
 {
-    #ifdef MemoryOutput
-        ZString str;
-
-        TList<ZString>::Iterator iter(g_listOutput);
-
-        while (!iter.End()) {
-            str = iter.Value() + str;
-            iter.Next();
-        }
-    #endif
-    
     //
     // Cause an exception
     //
