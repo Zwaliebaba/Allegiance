@@ -591,7 +591,7 @@ ZString Window::GetText() const
     } else {
         char* pch = new char[length];
         GetWindowText(m_hwnd, pch, length);
-        ZString str(pch);
+        ZString str(StrFromNullable(pch));
         delete[] pch;
         return str;
     }

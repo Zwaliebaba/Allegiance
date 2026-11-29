@@ -125,7 +125,7 @@ public:
         // LogFrameData = 1: log per-frame statistics to the file LogFrameDataPath
         if (ZSettings::GetDWORD("LogFrameData", 0) == 1)
         {
-            ZString strFile(ZSettings::GetString("LogFrameDataPath", "").c_str());
+            ZString strFile(StrFromNullable(ZSettings::GetString("LogFrameDataPath", "").c_str()));
             if (!strFile.empty())
             {
                 g_pzfFrameDump = new ZWriteFile(strFile);

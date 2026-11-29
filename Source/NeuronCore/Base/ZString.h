@@ -118,6 +118,15 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
+// The text, or the empty string for a null pointer: what ZString's const char*
+// constructor does, for the places a pointer can be null (network fields read
+// with FM_VAR_REF, optional names, Win32 results), so they stay safe as
+// std::string, whose constructor from a null pointer is undefined
+inline std::string StrFromNullable(const char* _text)
+{
+  return _text ? std::string(_text) : std::string();
+}
+
 // Numbers: decimal (itoa), "%g", "%<total>.<precision>f", "true"/"false"
 ZString StrFromInt(int value);
 ZString StrFromFloat(float value);

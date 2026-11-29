@@ -3065,7 +3065,7 @@ HRESULT BaseClient::HandleMsg(FEDMESSAGE* pfm,
 
                     pfmDocked->stationID = m_sidTeleportAfterDisembark;
 
-                    StartLockDown("Teleporting to " + ZString(pstation->GetName()) + "....", lockdownTeleporting);
+                    StartLockDown("Teleporting to " + StrFromNullable(pstation->GetName()) + "....", lockdownTeleporting);
                 }
 
                 m_sidTeleportAfterDisembark = NA;
@@ -3155,7 +3155,7 @@ HRESULT BaseClient::HandleMsg(FEDMESSAGE* pfm,
         case FM_S_SET_BRIEFING_TEXT:
         {
             CASTPFM(pfmSetBriefingText, S, SET_BRIEFING_TEXT, pfm);
-            m_strBriefingText = FM_VAR_REF(pfmSetBriefingText, text);
+            m_strBriefingText = StrFromNullable(FM_VAR_REF(pfmSetBriefingText, text));
             m_bGenerateCivBriefing = pfmSetBriefingText->fGenerateCivBriefing;
         }
         break;

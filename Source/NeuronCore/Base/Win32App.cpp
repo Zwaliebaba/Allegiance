@@ -334,7 +334,7 @@ static void Win32MainBody(LPSTR lpszCmdLine)
         #endif
 
         BreakOnError(hr = Window::StaticInitialize());
-        BreakOnError(hr = g_papp->Initialize(lpszCmdLine));
+        BreakOnError(hr = g_papp->Initialize(StrFromNullable(lpszCmdLine)));
 
         //
         // Win32App::Initialize() return S_FALSE if this is a command line app and

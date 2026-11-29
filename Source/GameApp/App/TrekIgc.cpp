@@ -234,7 +234,7 @@ class ClusterSiteImpl : public ClusterSite
 
         HRESULT AddPoster(const char* textureName, const Vector& vec, float radius) override
         {
-            TRef<Image> pimage = GetWindow()->GetModeler()->LoadImage(textureName, true);
+            TRef<Image> pimage = GetWindow()->GetModeler()->LoadImage(StrFromNullable(textureName), true);
 
             if (pimage) {
                 m_pposterImage->AddPoster(pimage, vec, radius);
@@ -246,7 +246,7 @@ class ClusterSiteImpl : public ClusterSite
 
         void SetEnvironmentGeo(const char* pszName) override
         {
-            TRef<INameSpace> pns = GetModeler()->GetNameSpace(pszName);
+            TRef<INameSpace> pns = GetModeler()->GetNameSpace(StrFromNullable(pszName));
 
             if (pns) {
                 m_pgeoEnvironment = Geo::Cast(pns->FindMember("object"));
@@ -1719,7 +1719,7 @@ class ThingSiteImpl : public ThingSitePrivate
         void SetTexture(const char* pszTextureName) override
         {
             assert (m_pthing);
-            m_pthing->SetTexture(GetWindow()->GetModeler()->LoadImage(pszTextureName, false));
+            m_pthing->SetTexture(GetWindow()->GetModeler()->LoadImage(StrFromNullable(pszTextureName), false));
         }
 
         HRESULT LoadEffect(const Color& color) override
@@ -1743,7 +1743,7 @@ class ThingSiteImpl : public ThingSitePrivate
                         Subtract(ptime, ptime->MakeConstant()),
                         new Number(2)  // number of seconds to animate through images
                     ),
-                    ZString(textureName) + "bmp"
+                    StrFromNullable(textureName) + "bmp"
                 );
 
             if (pimage) {
@@ -1793,10 +1793,10 @@ class ThingSiteImpl : public ThingSitePrivate
 
                 if (textureName)
                 {
-                    pimageTexture = GetModeler()->LoadImage(textureName, false);
+                    pimageTexture = GetModeler()->LoadImage(StrFromNullable(textureName), false);
                 }
 
-                TRef<INameSpace> pns = GetModeler()->GetNameSpace(modelName);
+                TRef<INameSpace> pns = GetModeler()->GetNameSpace(StrFromNullable(modelName));
 
                 if (pns != nullptr) {
                     rc = m_pthing->LoadMDL(options, pns, pimageTexture);
@@ -1807,7 +1807,7 @@ class ThingSiteImpl : public ThingSitePrivate
                 #ifdef _DEBUG
                     {
                         bool bAnimation;
-                        ZString str = ZString(modelName) + "_m.x";
+                        ZString str = StrFromNullable(modelName) + "_m.x";
 
                         TRef<Number> pnumber = new Number(0.0f);
                         TRef<Geo> pgeo = GetModeler()->LoadXFile(str, pnumber, bAnimation, false);
@@ -1852,7 +1852,7 @@ class ThingSiteImpl : public ThingSitePrivate
             m_pthingGeo = m_pthing->GetGeo();
 
             TRef<Image> pimageAleph = 
-                GetWindow()->GetModeler()->LoadImage(ZString(textureName) + "bmp", false);
+                GetWindow()->GetModeler()->LoadImage(StrFromNullable(textureName) + "bmp", false);
 
             if (pimageAleph) {
                 m_peventSourceAleph = new TEvent<float>::SourceImpl;
@@ -1886,7 +1886,7 @@ class ThingSiteImpl : public ThingSitePrivate
             m_pthingGeo = m_pthing->GetGeo();
 
             TRef<Surface> psurface = 
-                GetWindow()->GetModeler()->LoadSurface(ZString(textureName) + "bmp", true);
+                GetWindow()->GetModeler()->LoadSurface(StrFromNullable(textureName) + "bmp", true);
 
             if (psurface) {
                 m_pmineFieldGeo = CreateMineFieldGeo(psurface, strength, radius);
@@ -2282,7 +2282,7 @@ WinTrekClient::WinTrekClient(void)
 
     if (!strCDKey.empty() && strCDKey.size() < c_cbCDKey)
     {
-        BaseClient::SetCDKey(strCDKey.c_str());
+        BaseClient::SetCDKey(StrFromNullable(strCDKey.c_str()));
     }
 }
 
@@ -2523,7 +2523,7 @@ IObject*    WinTrekClient::LoadRadarIcon(const char* szName)
 
     if (szName && (szName[0] != '\0'))
     {
-        psurface = GetModeler()->LoadSurface(ZString(szName) + "bmp", true);
+        psurface = GetModeler()->LoadSurface(StrFromNullable(szName) + "bmp", true);
         assert (psurface);
 
         //psurface->SetColorKey(Color(0, 0, 0));
@@ -2856,7 +2856,7 @@ ZString WinTrekClient::GetSavedCharacterName()
     if (strName.size() >= c_cbName)
         strName.resize(c_cbName - 1);
 
-    return strName.c_str();
+    return StrFromNullable(strName.c_str());
 }
 
 void WinTrekClient::SaveCharacterName(ZString strName)
@@ -2946,7 +2946,7 @@ HRESULT WinTrekClient::OnSessionLost(const char* szReason, FedMessaging * pthis)
     if (pthis == &m_fm)
     {
         ZString strMsg = "Your connection to the game server was lost.\n"
-            "Reason: " + ZString(szReason) + ".\n";
+            "Reason: " + StrFromNullable(szReason) + ".\n";
 
         if (trekClient.GetIsLobbied())
         {
@@ -2967,7 +2967,7 @@ HRESULT WinTrekClient::OnSessionLost(const char* szReason, FedMessaging * pthis)
                 TRef<IMessageBox> pmsgBox = 
                     CreateMessageBox(
                         "Your connection to the game server was lost.\n"
-                        "Reason: " + ZString(szReason) + ".\n"
+                        "Reason: " + StrFromNullable(szReason) + ".\n"
                     );
 
                 GetWindow()->GetPopupContainer()->OpenPopup(pmsgBox, false);
@@ -3001,7 +3001,7 @@ HRESULT WinTrekClient::OnSessionLost(const char* szReason, FedMessaging * pthis)
         TRef<IMessageBox> pmsgBox = 
             CreateMessageBox(
                 "Your connection to the lobby server was lost.\n"
-                "Reason: " + ZString(szReason) + ".\n"
+                "Reason: " + StrFromNullable(szReason) + ".\n"
             );
 
         GetWindow()->GetPopupContainer()->OpenPopup(pmsgBox, false);
@@ -3709,12 +3709,12 @@ void      WinTrekClient::ReceiveChat(IshipIGC*   pshipSender,
                 IsideIGC*   pside = trekClient.GetShip()->GetSide();
                 if ((oidRecipient == NA) || (oidRecipient == pside->GetObjectID()))
                 {
-                    strRecipient = pside->GetName();
+                    strRecipient = StrFromNullable(pside->GetName());
                     bForMe = true;
                 }
                 else
                 {
-                    strRecipient = trekClient.m_pCoreIGC->GetSide(oidRecipient)->GetName();
+                    strRecipient = StrFromNullable(trekClient.m_pCoreIGC->GetSide(oidRecipient)->GetName());
                     bForMe = false;
                 }
             }
@@ -3735,12 +3735,12 @@ void      WinTrekClient::ReceiveChat(IshipIGC*   pshipSender,
                 else if ((oidRecipient == NA) || (oidRecipient == pcluster->GetObjectID()))
                 {
                     assert (pcluster);
-                    strRecipient = pcluster->GetName();
+                    strRecipient = StrFromNullable(pcluster->GetName());
                     bForMe = true;
                 }
                 else
                 {
-                    strRecipient = trekClient.m_pCoreIGC->GetCluster(oidRecipient)->GetName();
+                    strRecipient = StrFromNullable(trekClient.m_pCoreIGC->GetCluster(oidRecipient)->GetName());
                     bForMe = false;
                 }
             }
@@ -3777,7 +3777,7 @@ void      WinTrekClient::ReceiveChat(IshipIGC*   pshipSender,
                 IshipIGC*   pshipRecipient;
                 if ((oidRecipient == NA) || (oidRecipient == sid))
                 {
-                    strRecipient = trekClient.GetShip()->GetName();
+                    strRecipient = StrFromNullable(trekClient.GetShip()->GetName());
                     bForMe = true;
 
                     if ((cid == c_cidDefault) && pmodelTarget)
@@ -3786,7 +3786,7 @@ void      WinTrekClient::ReceiveChat(IshipIGC*   pshipSender,
                 else
                 {
                     pshipRecipient = trekClient.m_pCoreIGC->GetShip(oidRecipient);
-                    strRecipient = pshipRecipient->GetName();
+                    strRecipient = StrFromNullable(pshipRecipient->GetName());
                     bForMe = false;
 
                     if ((cid == c_cidDefault) && pmodelTarget)
@@ -3798,7 +3798,7 @@ void      WinTrekClient::ReceiveChat(IshipIGC*   pshipSender,
 
         if (pshipSender)
         {
-            strSender = pshipSender->GetName();
+            strSender = StrFromNullable(pshipSender->GetName());
             color = pshipSender->GetSide()->GetColor();
 
             if ((pshipSender == trekClient.GetShip()) && !bForMe)
@@ -3817,7 +3817,7 @@ void      WinTrekClient::ReceiveChat(IshipIGC*   pshipSender,
 
         if (pszText)
         {
-            strOrder = pszText;
+            strOrder = StrFromNullable(pszText);
         }
         else
         {
@@ -3969,7 +3969,7 @@ void            WinTrekClient::Preload(const char*  pszModelName,
                                        const char*  pszTextureName)
 {
     if (pszModelName)
-        GetModeler()->GetNameSpace(pszModelName);
+        GetModeler()->GetNameSpace(StrFromNullable(pszModelName));
 
     if (pszTextureName)
     {
@@ -4314,7 +4314,7 @@ void WinTrekClient::OnQuitMission(QuitSideReason reason, const char* szMessagePa
 
         case QSR_DuplicateCDKey:
             assert(szMessageParam);
-            strMessage = ZString(szMessageParam ? szMessageParam : "someone") 
+            strMessage = StrFromNullable(szMessageParam ? szMessageParam : "someone") 
                 + " used your CD Key to log into a game!";
             break;
 
@@ -4347,7 +4347,7 @@ void WinTrekClient::SetGameoverInfo(FMD_S_GAME_OVER* pfmGameOver)
     m_sideidLastWinner = pfmGameOver->iSideWinner;
     m_bWonLastGame = pfmGameOver->iSideWinner == GetSideID();
     m_bLostLastGame = !m_bWonLastGame && (GetSideID() != SIDE_TEAMLOBBY) && pfmGameOver->iSideWinner != NA;
-    m_strGameOverMessage = FM_VAR_REF(pfmGameOver, szGameoverMessage);
+    m_strGameOverMessage = StrFromNullable(FM_VAR_REF(pfmGameOver, szGameoverMessage));
     m_nNumEndgamePlayers = 0;
     m_nNumEndgameSides = pfmGameOver->nNumSides;
 

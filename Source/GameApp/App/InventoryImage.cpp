@@ -70,8 +70,8 @@ namespace {
                 GetModeler()->GetNameSpace("console"));
             pnsInventoryPart->AddMember("part", ppartWrapper);
             pnsInventoryPart->AddMember("gunner", pmodelDataGunner);
-            pnsInventoryPart->AddMember("partkey", new StringValue(szKey));
-            pnsInventoryPart->AddMember("partlocation", new StringValue(szLocation));
+            pnsInventoryPart->AddMember("partkey", new StringValue(StrFromNullable(szKey)));
+            pnsInventoryPart->AddMember("partlocation", new StringValue(StrFromNullable(szLocation)));
             TRef<INameSpace> pns = GetModeler()->GetNameSpace(strNamespace);
 
             CastTo(ppane, pns->FindMember("InventoryLine"));
@@ -122,7 +122,7 @@ namespace {
                     }
                     else if (ppart)
                     {
-                        strNamespace = ppart->GetPartType()->GetInventoryLineMDLName();
+                        strNamespace = StrFromNullable(ppart->GetPartType()->GetInventoryLineMDLName());
                         ppane = CreatePartPane(strNamespace, ppart, szKey, gunner, szLocation);
                     }
                     else
@@ -217,7 +217,7 @@ namespace {
                 else if (ppart)
                 {
                     ppane = CreatePartPane(
-                        ppart->GetPartType()->GetInventoryLineMDLName(), 
+                        StrFromNullable(ppart->GetPartType()->GetInventoryLineMDLName()), 
                         ppart, szKey, nullptr, "Cargo"
                         );
                 }

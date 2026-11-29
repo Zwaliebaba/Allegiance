@@ -1185,7 +1185,7 @@ HRESULT BaseClient::ConnectToServer(ConnectInfo & ci, DWORD dwCookie, Time now, 
         SetMessageType(c_mtGuaranteed);
         BEGIN_PFM_CREATE(m_fm, pfmLogon, C, LOGONREQ)
             FM_VAR_PARM(ci.szName, CB_ZTS)
-            FM_VAR_PARM(StrScramble(m_strCDKey, bStandalonePrivate ? "corrupt wave file" : ci.szName).c_str(), CB_ZTS)
+            FM_VAR_PARM(StrScramble(m_strCDKey, StrFromNullable(bStandalonePrivate ? "corrupt wave file" : ci.szName)).c_str(), CB_ZTS)
             FM_VAR_PARM(szPassword, CB_ZTS)
         END_PFM_CREATE
         pfmLogon->fedsrvVer = MSGVER;
@@ -1243,7 +1243,7 @@ HRESULT BaseClient::ConnectToLobby(ConnectInfo * pci) // pci is NULL if reloggin
 
         // Let's formally announce ourselves to the server
         BEGIN_PFM_CREATE(m_fmLobby, pfmLogon, C, LOGON_LOBBY)
-            FM_VAR_PARM(StrScramble(m_strCDKey, szEncryptionKey).c_str(), CB_ZTS)
+            FM_VAR_PARM(StrScramble(m_strCDKey, StrFromNullable(szEncryptionKey)).c_str(), CB_ZTS)
         END_PFM_CREATE
         pfmLogon->verLobby = LOBBYVER;
         pfmLogon->dwTime = dwTime;
@@ -1771,7 +1771,7 @@ HRESULT BaseClient::OnSessionLost(FedMessaging * pthis)
 void BaseClient::OnSessionFound(FedMessaging * pthis, FMSessionDesc * pSessionDesc)
 {
     m_plistFindServerResults->push_back(
-        new LANServerInfo(pSessionDesc->GetInstance(), pSessionDesc->GetGameName(), 
+        new LANServerInfo(pSessionDesc->GetInstance(), StrFromNullable(pSessionDesc->GetGameName()), 
             pSessionDesc->GetNumPlayers(), pSessionDesc->GetMaxPlayers())
         );
 }
@@ -3795,13 +3795,13 @@ void BaseClient::BoardShip(IshipIGC*  pship)
     if (pship)
     {
         assert(GetShip()->GetParentShip() == NULL);
-        StartLockDown("Boarding " + ZString(pship->GetName()) + "'s ship....", lockdownTeleporting);
+        StartLockDown("Boarding " + StrFromNullable(pship->GetName()) + "'s ship....", lockdownTeleporting);
     }
     else
     {
         IshipIGC* pshipParent = GetShip()->GetParentShip();
         assert(pshipParent);
-        StartLockDown("Disembarking from " + ZString(pshipParent->GetName()) + "'s ship....", lockdownTeleporting);
+        StartLockDown("Disembarking from " + StrFromNullable(pshipParent->GetName()) + "'s ship....", lockdownTeleporting);
     }
 }
 

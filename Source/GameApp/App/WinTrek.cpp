@@ -1852,12 +1852,12 @@ public:
             {
                 //Player side is the top rank
                 pgrid->SetString(0, 0, c_rank[0]);
-                pgrid->SetString(0, 1, CensorBadWords(psideMe->GetName()));
+                pgrid->SetString(0, 1, CensorBadWords(StrFromNullable(psideMe->GetName())));
                 pgrid->SetColor(0, psideMe->GetColor());
                 info.FillLine(pgrid, 0, psideMe);
 
                 pgrid->SetString(1, 0, c_rank[1]);
-                pgrid->SetString(1, 1, CensorBadWords(psideTop->GetName()));
+                pgrid->SetString(1, 1, CensorBadWords(StrFromNullable(psideTop->GetName())));
                 pgrid->SetColor(1, psideTop->GetColor());
                 info.FillLine(pgrid, 1, psideTop);
             }
@@ -1865,12 +1865,12 @@ public:
             {
                 //Another side is the top rank
                 pgrid->SetString(0, 0, c_rank[0]);
-                pgrid->SetString(0, 1, CensorBadWords(psideTop->GetName()));
+                pgrid->SetString(0, 1, CensorBadWords(StrFromNullable(psideTop->GetName())));
                 pgrid->SetColor(0, psideTop->GetColor());
                 info.FillLine(pgrid, 0, psideTop);
 
                 pgrid->SetString(1, 0, c_rank[myRank - 1]);
-                pgrid->SetString(1, 1, CensorBadWords(psideMe->GetName()));
+                pgrid->SetString(1, 1, CensorBadWords(StrFromNullable(psideMe->GetName())));
                 pgrid->SetColor(1, psideMe->GetColor());
                 info.FillLine(pgrid, 1, psideMe);
             }
@@ -1905,14 +1905,14 @@ public:
             {
                 //Player side is the top rank
                 pgrid->SetString(2, 0, c_rank[0]);
-                pgrid->SetString(2, 1, pshipMe->GetName());
+                pgrid->SetString(2, 1, StrFromNullable(pshipMe->GetName()));
                 pgrid->SetColor(2, psideMe->GetColor());
                 shipInfo.FillLine(pgrid, 2, pshipMe);
 
                 if (pshipTop)
                 {
                     pgrid->SetString(3, 0, c_rank[1]);
-                    pgrid->SetString(3, 1, pshipTop->GetName());
+                    pgrid->SetString(3, 1, StrFromNullable(pshipTop->GetName()));
                     pgrid->SetColor(3, pshipTop->GetSide()->GetColor());
                     shipInfo.FillLine(pgrid, 3, pshipTop);
                 }
@@ -1929,12 +1929,12 @@ public:
 
                 //Another side is the top rank
                 pgrid->SetString(2, 0, c_rank[0]);
-                pgrid->SetString(2, 1, pshipTop->GetName());
+                pgrid->SetString(2, 1, StrFromNullable(pshipTop->GetName()));
                 pgrid->SetColor(2, pshipTop->GetSide()->GetColor());
                 shipInfo.FillLine(pgrid, 2, pshipTop);
 
                 pgrid->SetString(3, 0, c_pound + StrFromInt(myRank));
-                pgrid->SetString(3, 1, pshipMe->GetName());
+                pgrid->SetString(3, 1, StrFromNullable(pshipMe->GetName()));
                 pgrid->SetColor(3, psideMe->GetColor());
                 shipInfo.FillLine(pgrid, 3, pshipMe);
             }
@@ -2929,7 +2929,7 @@ public:
     void RestoreCursor() override
     {
         TRef<Image> pimageCursor;
-        CastTo(pimageCursor, (Value*)GetModeler()->GetNameSpace("cursor")->FindMember(m_pszCursor));
+        CastTo(pimageCursor, (Value*)GetModeler()->GetNameSpace("cursor")->FindMember(StrFromNullable(m_pszCursor)));
         assert(pimageCursor);
         SetCursorImage(pimageCursor);
     }
@@ -2963,7 +2963,7 @@ public:
 
     ZString LoadPreference(const ZString& szName, const ZString& strDefault)
     {
-        return ZString(ZSettings::GetString(szName.c_str(), strDefault.c_str()).c_str());
+        return StrFromNullable(ZSettings::GetString(szName.c_str(), strDefault.c_str()).c_str());
     }
 
     void Terminate() override
@@ -7129,7 +7129,7 @@ public:
             // Help pages can include a file named by a setting
             //
 
-            ZString strFile(ZSettings::GetString(str.c_str(), "").c_str());
+            ZString strFile(StrFromNullable(ZSettings::GetString(str.c_str(), "").c_str()));
 
             if (strFile.empty()) {
                 return NULL;
@@ -7147,7 +7147,7 @@ public:
 
     ZString GetProductID()
     {
-        return ZString(ZSettings::GetString("PID", "<unknown pid>").c_str());
+        return StrFromNullable(ZSettings::GetString("PID", "<unknown pid>").c_str());
     }
 
     ZString GetVersionString()

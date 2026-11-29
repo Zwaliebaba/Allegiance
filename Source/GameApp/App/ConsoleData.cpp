@@ -38,13 +38,13 @@ ZString ModelData::GetModelTypeDesc()
     {
         IclusterIGC*    pcluster = pmodel->GetCluster();
         if (pcluster && trekClient.GetShip()->CanSee(pmodel))
-            return ::GetModelType(pmodel);
+            return StrFromNullable(::GetModelType(pmodel));
         else if (pmodel->GetObjectType() == OT_ship)
         {
             PlayerInfo* ppi = (PlayerInfo*)(((IshipIGC*)pmodel)->GetPrivateData());
             HullID      hid = ppi->LastSeenShipType();
             if (hid != NA)
-                return trekClient.m_pCoreIGC->GetHullType(hid)->GetName();
+                return StrFromNullable(trekClient.m_pCoreIGC->GetHullType(hid)->GetName());
         }
     }
 
@@ -58,7 +58,7 @@ TRef<Image> ModelData::GetModelTypeIcon()
 
 ZString ModelData::GetName()
 {
-    return m_pmodel ? ZString(::GetModelName(m_pmodel)) : s_empty;
+    return m_pmodel ? StrFromNullable(::GetModelName(m_pmodel)) : s_empty;
 }
 
 ZString ModelData::GetSectorName()
@@ -68,13 +68,13 @@ ZString ModelData::GetSectorName()
     {
         IclusterIGC*    pcluster = pmodel->GetCluster();
         if (pcluster && trekClient.GetShip()->CanSee(pmodel))
-            return pcluster->GetName();
+            return StrFromNullable(pcluster->GetName());
         else if (pmodel->GetObjectType() == OT_ship)
         {
             PlayerInfo* ppi = (PlayerInfo*)(((IshipIGC*)pmodel)->GetPrivateData());
             SectorID    sid = ppi->LastSeenSector();
             if (sid != NA)
-                return trekClient.m_pCoreIGC->GetCluster(sid)->GetName();
+                return StrFromNullable(trekClient.m_pCoreIGC->GetCluster(sid)->GetName());
         }
     }
 
@@ -86,7 +86,7 @@ ZString ModelData::GetSideName()
     if (m_pmodel)
     {
         IsideIGC*   pside = m_pmodel->GetSide();
-        return pside ? ZString(pside->GetName()) : s_empty;
+        return pside ? StrFromNullable(pside->GetName()) : s_empty;
     }
     return s_empty;
 }
@@ -419,7 +419,7 @@ bool ModelData::IsVisible()
 
 ZString PartWrapper::GetPartName()
 {
-    return m_ppart ? m_ppart->GetPartType()->GetName() : "";
+    return StrFromNullable(m_ppart ? m_ppart->GetPartType()->GetName() : "");
 }
 
 float PartWrapper::GetRange()

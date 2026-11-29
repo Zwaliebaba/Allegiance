@@ -732,7 +732,7 @@ public:
     else
     {
       // tell the user why the logon failed
-      TRef<IMessageBox> pmsgBox = CreateMessageBox(szReason);
+      TRef<IMessageBox> pmsgBox = CreateMessageBox(StrFromNullable(szReason));
       GetWindow()->GetPopupContainer()->OpenPopup(pmsgBox, false);
     }
   }

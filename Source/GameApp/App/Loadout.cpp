@@ -46,7 +46,7 @@ public:
         m_pImageBkgnd = GetModeler()->LoadImage(AWF_LOADOUT_ITEM, true);
         m_pImageSelect = GetModeler()->LoadImage("investhighlightbmp", true);
         m_pImagePart = GetModeler()->LoadImage(
-            StrToLower((ZString("i") + ZString(m_szModel) + "bmp")), 
+            StrToLower((ZString("i") + StrFromNullable(m_szModel) + "bmp")), 
             false
             );
         
@@ -175,7 +175,7 @@ public:
             szPrice
         );
         
-        ZString strName = m_pBuyable->GetName();
+        ZString strName = StrFromNullable(m_pBuyable->GetName());
         
         if (m_pBucket)
         {
@@ -1079,7 +1079,7 @@ private:
             TrekResources::SmallBoldFont(),
             Color(64.0f / 255.0f, 70.0f / 255.0f, 1.0f),
             WinPoint(15,10), 
-            pBuyable->GetName()
+            StrFromNullable(pBuyable->GetName())
         );
     }
     

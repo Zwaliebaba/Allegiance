@@ -236,7 +236,7 @@ ZString ZVersionInfo::GetStringValue(LPCTSTR pszKey, bool* pbExists) const
 
       // Indicate success
       SetLastError(0);
-      return ZString(pszValue);
+      return StrFromNullable(pszValue);
     }
   }
 
