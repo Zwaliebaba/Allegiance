@@ -1344,7 +1344,7 @@ bool DoCheatCode(CFSShip * pfsShip, const char * szMessage)
 {
   CFSMission * pfsMission = pfsShip->GetMission();
   bool fIsCheat = true;
-  ZString strCheat(szMessage);
+  ZString strCheat(StrFromNullable(szMessage));
   ZString strToken = StrGetToken(strCheat);
   // debugf("!!! Cheat from %s: %s\n", pfsShip->GetName(), (PCC) strToken);
   
@@ -5575,7 +5575,7 @@ HRESULT ConnectToLobby(const char * pszLobby_OverrideCFG /* NULL == do not overr
     return HRESULT_FROM_WIN32(ERROR_CRC);
 
   if(pszLobby_OverrideCFG)
-    g.strLobbyServer = pszLobby_OverrideCFG;
+    g.strLobbyServer = StrFromNullable(pszLobby_OverrideCFG);
 
   printf("Connecting to lobby: %s ... ", g.strLobbyServer.c_str());
   g_events.TriggerEvent(nullptr, AllsrvEventID_Connecting, "", -1, -1, -1, 1,
@@ -5592,7 +5592,7 @@ HRESULT ConnectToLobby(const char * pszLobby_OverrideCFG /* NULL == do not overr
   printf("succeeded.\n", g.strLobbyServer.c_str());
 
   // Save the new LobbyServer value
-  g.strLobbyServer = g.strLobbyServer.c_str();
+  g.strLobbyServer = StrFromNullable(g.strLobbyServer.c_str());
 
   g_events.TriggerEvent(nullptr, AllsrvEventID_ConnectedLobby,
     "", -1, -1, -1, 1,
@@ -6073,7 +6073,7 @@ void LoadSettings()
     std::string strLocalAddress = ZSettings::GetString("LocalAddress", "");
     if (!strLocalAddress.empty())
     {
-      g.strLocalAddress = strLocalAddress.c_str();
+      g.strLocalAddress = StrFromNullable(strLocalAddress.c_str());
     }
     else
     {
@@ -6085,7 +6085,7 @@ void LoadSettings()
       g.strLocalAddress = szHostName;
     }
 
-    ZString strArtPath(ZSettings::GetString("ArtPath", "").c_str());
+    ZString strArtPath(StrFromNullable(ZSettings::GetString("ArtPath", "").c_str()));
     if (!strArtPath.empty())
     {
       if (StrRight(strArtPath, 1) != "\\")

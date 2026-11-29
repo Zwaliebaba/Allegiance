@@ -176,7 +176,7 @@ public:
     {
         IObjectList* plist; 
     
-        CastTo(plist, m_pns->FindMember(szContentName));
+        CastTo(plist, m_pns->FindMember(StrFromNullable(szContentName)));
 
         plist->GetFirst();
 
@@ -449,7 +449,7 @@ public:
     {
         IObjectList* plist; 
         
-        CastTo(plist, m_pns->FindMember(szContentName));
+        CastTo(plist, m_pns->FindMember(StrFromNullable(szContentName)));
 
         plist->GetFirst();
 
@@ -466,8 +466,8 @@ public:
         IObjectList* plist; 
         IObjectList* plistValue; 
         
-        CastTo(plist, m_pns->FindMember(szContentName));
-        CastTo(plistValue, m_pns->FindMember(szTableName));
+        CastTo(plist, m_pns->FindMember(StrFromNullable(szContentName)));
+        CastTo(plistValue, m_pns->FindMember(StrFromNullable(szTableName)));
 
         plist->GetFirst();
         plistValue->GetFirst();
@@ -497,7 +497,7 @@ public:
     {
         IObjectList* plist; 
         
-        CastTo(plist, m_pns->FindMember(szTableName));
+        CastTo(plist, m_pns->FindMember(StrFromNullable(szTableName)));
 
         plist->GetFirst();
 
@@ -514,7 +514,7 @@ public:
     {
         IObjectList* plist; 
         
-        CastTo(plist, m_pns->FindMember(szTableName));
+        CastTo(plist, m_pns->FindMember(StrFromNullable(szTableName)));
 
         plist->GetFirst();
 
@@ -851,7 +851,7 @@ public:
 
         if (pszReason)
         {
-            GetWindow()->GetPopupContainer()->OpenPopup(CreateMessageBox(pszReason, nullptr),
+            GetWindow()->GetPopupContainer()->OpenPopup(CreateMessageBox(StrFromNullable(pszReason), nullptr),
                                                         false);
         }
         else

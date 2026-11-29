@@ -151,7 +151,7 @@ private:
             psurface->SetClipRect(WinRect(WinPoint(m_viColumns[0] + 4, 0), WinPoint(m_viColumns[1], GetYSize()))); // clip name to fit in column
             
             if (game->Name()[0] != '\0')
-                psurface->DrawString(pfont, color, WinPoint(m_viColumns[0] + 4, 6), CensorBadWords (game->Name()));
+                psurface->DrawString(pfont, color, WinPoint(m_viColumns[0] + 4, 6), CensorBadWords (StrFromNullable(game->Name())));
             else
                 psurface->DrawString(pfont, color, WinPoint(m_viColumns[0] + 4, 6), "<unnamed>");
             
@@ -244,7 +244,7 @@ private:
                 
         int DrawIcon(Surface* psurface, int nXLeft, int nYCenter, const char* iconName)
         {
-            TRef<Image> pimage = GetModeler()->LoadImage(iconName, true);
+            TRef<Image> pimage = GetModeler()->LoadImage(StrFromNullable(iconName), true);
 
             WinPoint pntIcon(
                 nXLeft, 
@@ -859,7 +859,7 @@ public:
                 return false;
 
             if (!m_pparent->m_strGameNameSubstring.empty()
-                && (StrFind(StrToLower(ZString(pgame->Name())), StrToLower(m_pparent->m_strGameNameSubstring)) == -1)) 
+                && (StrFind(StrToLower(StrFromNullable(pgame->Name())), StrToLower(m_pparent->m_strGameNameSubstring)) == -1)) 
                 return false;
             
             return true;
@@ -1113,7 +1113,7 @@ public:
 
     void JoinMission(MissionInfo * pMissionInfo, const char * szMissionPassword = "")
     {
-        m_strLastPassword = szMissionPassword;
+        m_strLastPassword = StrFromNullable(szMissionPassword);
 
         if (pMissionInfo)
         {
@@ -1313,7 +1313,7 @@ public:
     {
         IObjectList* plist; 
         
-        CastTo(plist, m_pns->FindMember(szTableName));
+        CastTo(plist, m_pns->FindMember(StrFromNullable(szTableName)));
 
         plist->GetFirst();
 
@@ -1379,7 +1379,7 @@ public:
     void OnLogonGameServerFailed(bool bRetry, const char* szReason) override
     {
         // tell the user why the logon failed
-        TRef<IMessageBox> pmsgBox = CreateMessageBox(szReason);
+        TRef<IMessageBox> pmsgBox = CreateMessageBox(StrFromNullable(szReason));
         GetWindow()->GetPopupContainer()->OpenPopup(pmsgBox, false);
     }
 
@@ -1393,7 +1393,7 @@ public:
     {
         // send the user back to the intro screen and tell them why it failed.
         GetWindow()->screen(ScreenIDIntroScreen);
-        TRef<IMessageBox> pmsgBox = CreateMessageBox(szReason);
+        TRef<IMessageBox> pmsgBox = CreateMessageBox(StrFromNullable(szReason));
         GetWindow()->GetPopupContainer()->OpenPopup(pmsgBox, false);
     }
 };

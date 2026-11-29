@@ -441,11 +441,11 @@ public:
     {
         if (bRetry)
         {
-            ConnectToLobby(m_screenPostConnect, szReason);
+            ConnectToLobby(m_screenPostConnect, StrFromNullable(szReason));
         }
         else
         {
-            TRef<IMessageBox> pmsgBox = CreateMessageBox(szReason);
+            TRef<IMessageBox> pmsgBox = CreateMessageBox(StrFromNullable(szReason));
             GetWindow()->GetPopupContainer()->OpenPopup(pmsgBox, false);
         }
     }

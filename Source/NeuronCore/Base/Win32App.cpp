@@ -132,7 +132,7 @@ extern bool g_bOutput = true;
 
     #ifdef _TRACE
         bool    g_bEnableTrace = false;
-        ZString g_strSpaces;
+        std::string g_strSpaces;
         int g_indent = 0;
         int g_line   = 0;
 
@@ -147,14 +147,14 @@ extern bool g_bOutput = true;
         void ZTraceImpl(const char* pcc)
         {
             if (g_bEnableTrace) {
-                ZDebugOutput((StrFromFloat((float)g_line, 4, 0) + g_strSpaces + ZString(pcc) + "\n").c_str());
+                ZDebugOutput((StrFromFloat((float)g_line, 4, 0) + g_strSpaces + std::string(pcc) + "\n").c_str());
             }
             g_line++;
         }
 
         void ZEnterImpl(const char* pcc) 
         {
-            ZTraceImpl(("enter " + ZString(pcc)).c_str());
+            ZTraceImpl(("enter " + std::string(pcc)).c_str());
             g_indent += 1;
             SetStrSpaces();
         }
@@ -163,7 +163,7 @@ extern bool g_bOutput = true;
         {
             g_indent -= 1;
             SetStrSpaces();
-            ZTraceImpl(("exit   " + ZString(pcc)).c_str());
+            ZTraceImpl(("exit   " + std::string(pcc)).c_str());
         }
 
         void ZStartTraceImpl(const char* pcc)
@@ -255,7 +255,7 @@ Win32App::~Win32App()
 {
 }
 
-HRESULT Win32App::Initialize(const ZString& strCommandLine)
+HRESULT Win32App::Initialize(const std::string& strCommandLine)
 {
     return S_OK;
 }
@@ -289,7 +289,7 @@ void Win32App::DebugOutput(const char *psz)
 bool Win32App::OnAssert(const char* psz, const char* pszFile, int line, const char* pszModule)
 {
     ZDebugOutput(
-          (ZString("assertion failed: '")
+          (std::string("assertion failed: '")
         + psz
         + "' ("
         + pszFile
@@ -334,7 +334,7 @@ static void Win32MainBody(LPSTR lpszCmdLine)
         #endif
 
         BreakOnError(hr = Window::StaticInitialize());
-        BreakOnError(hr = g_papp->Initialize(lpszCmdLine));
+        BreakOnError(hr = g_papp->Initialize(StrFromNullable(lpszCmdLine)));
 
         //
         // Win32App::Initialize() return S_FALSE if this is a command line app and

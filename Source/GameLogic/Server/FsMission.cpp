@@ -93,7 +93,7 @@ CFSMission::CFSMission(
     m_flGameDuration(0.0f),
     m_pttbmNewSetting(nullptr),
     m_pttbmAltered(nullptr),
-    m_strStoryText(pszStoryText)
+    m_strStoryText(StrFromNullable(pszStoryText))
 {
   // Init mission def
   ZeroMemory(&m_misdef, sizeof(m_misdef));
@@ -4698,7 +4698,7 @@ ZString Ballot::GetTallyString()
 
       // only display the team name if more than one team is voting on the issue
       if (m_chattarget != CHAT_TEAM)
-        strMessage += ZString(m_pmission->GetIGCMission()->GetSide(sideID)->GetName()) + ":" ;
+        strMessage += StrFromNullable(m_pmission->GetIGCMission()->GetSide(sideID)->GetName()) + ":" ;
           
       if (m_cInFavor[sideID])
         strMessage += " " + StrFromInt(m_cInFavor[sideID]) + " for";

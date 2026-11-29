@@ -118,52 +118,61 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
+// The text, or the empty string for a null pointer: what ZString's const char*
+// constructor does, for the places a pointer can be null (network fields read
+// with FM_VAR_REF, optional names, Win32 results), so they stay safe as
+// std::string, whose constructor from a null pointer is undefined
+inline std::string StrFromNullable(const char* _text)
+{
+  return _text ? std::string(_text) : std::string();
+}
+
 // Numbers: decimal (itoa), "%g", "%<total>.<precision>f", "true"/"false"
-ZString StrFromInt(int value);
-ZString StrFromFloat(float value);
-ZString StrFromFloat(float value, int total, int precision);
-ZString StrFromBool(bool value);
+std::string StrFromInt(int value);
+std::string StrFromFloat(float value);
+std::string StrFromFloat(float value, int total, int precision);
+std::string StrFromBool(bool value);
 
 // length copies of ch (ZString(ch, length); std::string's order is the reverse)
-ZString StrRepeat(char ch, int length);
+std::string StrRepeat(char ch, int length);
 
 // Searches: the index, or -1
-int StrFind(const ZString& str, char ch, int index = 0);
-int StrFind(const ZString& str, const ZString& strFind);
-int StrFindAny(const ZString& str, const ZString& strChars, int index = 0);
+int StrFind(const std::string& str, char ch, int index = 0);
+int StrFind(const std::string& str, const std::string& strFind);
+int StrFindAny(const std::string& str, const std::string& strChars, int index = 0);
 // Backwards, starting `index` characters before the end (at the terminator
 // for 0)
-int StrReverseFind(const ZString& str, char ch, int index = 0);
-int StrReverseFindAny(const ZString& str, const ZString& strChars, int index = 0);
+int StrReverseFind(const std::string& str, char ch, int index = 0);
+int StrReverseFindAny(const std::string& str, const std::string& strChars, int index = 0);
 // Searches forwards: ZString::ReverseFind(const ZString&) always did
-int StrReverseFind(const ZString& str, const ZString& strFind);
+int StrReverseFind(const std::string& str, const std::string& strFind);
 
 // Pieces, by count (unchecked, as before: callers keep them in range)
-ZString StrLeft(const ZString& str, int count);
-ZString StrRight(const ZString& str, int count);
-ZString StrMiddle(const ZString& str, int index, int count);
+std::string StrLeft(const std::string& str, int count);
+std::string StrRight(const std::string& str, int count);
+std::string StrMiddle(const std::string& str, int index, int count);
 // All but the last / first `count` characters
-ZString StrLeftOf(const ZString& str, int count);
-ZString StrRightOf(const ZString& str, int count);
+std::string StrLeftOf(const std::string& str, int count);
+std::string StrRightOf(const std::string& str, int count);
 // Before / after the first of strChars; with none, LeftOf gives strChars
 // itself (sic) and RightOf the empty string
-ZString StrLeftOf(const ZString& str, const ZString& strChars);
-ZString StrRightOf(const ZString& str, const ZString& strChars);
+std::string StrLeftOf(const std::string& str, const std::string& strChars);
+std::string StrRightOf(const std::string& str, const std::string& strChars);
 
 // ASCII case
-ZString StrToLower(const ZString& str);
-ZString StrToUpper(const ZString& str);
+std::string StrToLower(const std::string& str);
+std::string StrToUpper(const std::string& str);
 
-ZString StrScramble(const ZString& str, const ZString& strKey);
-ZString StrUnscramble(const ZString& str, const ZString& strKey);
+std::string StrScramble(const std::string& str, const std::string& strKey);
+std::string StrUnscramble(const std::string& str, const std::string& strKey);
 
 // In place: each of strChars becomes ch; every ch is removed; one character
 // (ignored past the end); the first token (quoted, or up to a space) is
 // removed and returned
-void    StrReplaceAll(ZString& str, const ZString& strChars, char ch);
-void    StrRemoveAll(ZString& str, char ch);
-void    StrSetChar(ZString& str, int index, char ch);
-ZString StrGetToken(ZString& str);
+void    StrReplaceAll(std::string& str, const std::string& strChars, char ch);
+void    StrRemoveAll(std::string& str, char ch);
+void    StrSetChar(std::string& str, int index, char ch);
+std::string StrGetToken(std::string& str);
 
 void ZScramble(char* szDest, PCC szSource, PCC szKey);
 void ZUnscramble(char* szDest, PCC szSource, PCC szKey);

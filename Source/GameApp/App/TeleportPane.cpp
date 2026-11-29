@@ -110,7 +110,7 @@ public:
                 pfont, 
                 color,
                 WinPoint(0, 0),
-                pship ? pship->GetName() : pstation->GetName()
+                StrFromNullable(pship ? pship->GetName() : pstation->GetName())
             );
 
 
@@ -346,7 +346,7 @@ public:
                     pfmDocked->stationID = pstation->GetObjectID();
 
                     trekClient.StartLockDown(
-                        "Teleporting to " + ZString(pstation->GetName()) + "....", 
+                        "Teleporting to " + StrFromNullable(pstation->GetName()) + "....", 
                         BaseClient::lockdownTeleporting);
                 }
             }
@@ -443,7 +443,7 @@ public:
             if (phull == nullptr)
                 return "<bug>";
             else
-                return phull->GetName();
+                return StrFromNullable(phull->GetName());
         }
         else
         {
@@ -491,7 +491,7 @@ public:
         if (psector == nullptr)
             return "unknown";
         else
-            return psector->GetName();
+            return StrFromNullable(psector->GetName());
     }
 
     static int MannedTurrets(IshipIGC* pshipParent)

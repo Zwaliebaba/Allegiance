@@ -338,7 +338,7 @@ public:
       Point ptStations(xBorder, yTop - 26);
 
       // draw sectorname
-      pcontext->DrawString(pfont, Color::White(), ptSectorName, ZString(m_pClusterSel->GetName()) + " Sector");
+      pcontext->DrawString(pfont, Color::White(), ptSectorName, StrFromNullable(m_pClusterSel->GetName()) + " Sector");
 
       // draw station icons c_cSidesMax
       {
@@ -423,7 +423,7 @@ public:
 
         if (cw > c_cwNoThreat)
         {
-          pcontext->DrawString(pfont, Color::White(), Point(0, 0), GetClusterWarningText(cw));
+          pcontext->DrawString(pfont, Color::White(), Point(0, 0), StrFromNullable(GetClusterWarningText(cw)));
         }
       }
     }
@@ -1188,7 +1188,7 @@ private:
 
       pfmDocked->stationID = pstation->GetObjectID();
 
-      trekClient.StartLockDown("Teleporting to " + ZString(pstation->GetName()) + "....", BaseClient::lockdownTeleporting);
+      trekClient.StartLockDown("Teleporting to " + StrFromNullable(pstation->GetName()) + "....", BaseClient::lockdownTeleporting);
 
       GetWindow()->TurnOffOverlayFlags(ofTeleportPane);
     }

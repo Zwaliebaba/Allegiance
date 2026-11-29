@@ -867,7 +867,7 @@ CFSPlayer::CFSPlayer(CFMConnection * pcnxn, int characterID, const char * szCDKe
   m_pclusterLifepod(nullptr),
   m_bannedSideMask(0),
   m_chatBudget(c_chatBudgetMax),
-  m_strCDKey(szCDKey)
+  m_strCDKey(StrFromNullable(szCDKey))
 {
   m_pcnxn->SetPrivateData((DWORD_PTR) this); // set up two-way link between connection and this
   m_dwStartTime = m_timeUpdate = g.timeNow;

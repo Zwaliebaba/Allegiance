@@ -1190,7 +1190,7 @@ public:
 
                 if (data.m_pszName[0] != '\0')
                 {
-                    pcontext->DrawString(pfont, data.m_color, offset, ZString(data.m_pszName));
+                    pcontext->DrawString(pfont, data.m_color, offset, StrFromNullable(data.m_pszName));
                     offset.SetY(offset.Y() - heightFont);
                 }
 

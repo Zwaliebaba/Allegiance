@@ -2184,7 +2184,7 @@ public:
         int index = GetIndex(itemID);
         bool bNoMapping = false;
 
-        strCommand = g_pCommandInfo[index].m_pcc;
+        strCommand = StrFromNullable(g_pCommandInfo[index].m_pcc);
         TrekKey tk = g_pCommandInfo[index].m_tk;
 
         if (tk != TK_NoKeyMapping) {

@@ -24,7 +24,7 @@ public:
         m_psite(psite)
     {
         TRef<INameSpace> pnsLogonData = pmodeler->CreateNameSpace("logondata", pmodeler->GetNameSpace("gamepanes"));
-        pnsLogonData->AddMember("promptText", new ModifiableString(szPrompt));
+        pnsLogonData->AddMember("promptText", new ModifiableString(StrFromNullable(szPrompt)));
 
         TRef<INameSpace> pns = pmodeler->GetNameSpace("logon");
         CastTo(m_ppane, pns->FindMember("popup"));
@@ -36,7 +36,7 @@ public:
         CastTo(m_peditName,     (Pane*)pns->FindMember("nameEditPane"    ));
         AddEventTarget(&LogonPopup::OnNameClick,     m_peditName->GetClickEvent());
 
-        m_peditName->SetString(szName);
+        m_peditName->SetString(StrFromNullable(szName));
         m_peditName->SetMaxLength(c_cbName - 1);
 
         SetFocus(m_peditName);
