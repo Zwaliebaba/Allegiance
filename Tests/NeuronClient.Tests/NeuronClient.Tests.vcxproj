@@ -52,6 +52,7 @@
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="RenderTests.cpp" />
     <ClCompile Include="SoundTests.cpp" />
     <ClCompile Include="SpatialStreamTests.cpp" />
   </ItemGroup>

@@ -392,7 +392,7 @@ Known gaps:
 
 #### Rendering, stage 4: retained geometry and one renderer (planned)
 
-Status: a design; step 2 is done, the rest is not started. Stages 1 to 3 replaced what sat under the DirectX 6 engine and kept its
+Status: a design; step 2 is done, step 1 is in (its numbers are still to be taken on a GPU), the rest is not started. Stages 1 to 3 replaced what sat under the DirectX 6 engine and kept its
 shape: `Context` keeps a state stack, `Device3D` mirrors it and hands each draw to the `Rasterizer`, and the
 rasterizer streams every vertex to the GPU again on every frame. Stage 4 changes that shape.
 
@@ -427,7 +427,7 @@ Order of work, each step shippable on its own:
 
 | Step | What | Why |
 |---|---|---|
-| 1. Measure | The frame-rate overlay gains the bytes streamed per frame (vertices, indices, constants) and the CPU time from `Context` to the D3D11 calls. Record them on the heaviest scenes (a full sector battle, an asteroid field, the command view). Add a CI render test: `mdlc`-loaded geometry drawn through WARP into an off-screen target, compared with a stored image at a tolerance | The go/no-go for steps 4 and 5, and the first CI check that anything draws at all |
+| 1. Measure | The frame-rate overlay gains the bytes streamed per frame (vertices, indices, constants) and the CPU time from `Context` to the D3D11 calls. Record them on the heaviest scenes (a full sector battle, an asteroid field, the command view). Add a CI render test: `mdlc`-loaded geometry drawn through WARP into an off-screen target, compared with a stored image at a tolerance | The go/no-go for steps 4 and 5, and the first CI check that anything draws at all. Done, differently in two ways. The overlay's GPU line (Alt+F) ends with `3D stream KB` (vertex, index and constant bytes the 3D draws write into the dynamic buffers, per frame) and `ms` (CPU time in the rasterizer's vertex and index buffer maps and draw calls, per frame; the `Context` and `Device3D` work in front of it is not timed). The render test (`NeuronClient.Tests/RenderTests.cpp`, below under "Unit tests") builds its geometry in code and checks pixels against colours worked out from the shaders, with no stored image, so it needs no art and holds on WARP and GPUs alike. The numbers on the heaviest scenes are still to be taken |
 | 2. Deformation out (done) | Delete `Deformation`, `SetDeformation`/`GetDeformation` at every level, `TransformDeformClip` and the triangle half of `Device3D`'s CPU transform, lighting and clipping | Was unreachable (above). Done: with it went the triangle clipper (`ClipTriangles`, both `ClipPolygonToPlane`, `ClipPolygonToPlanes`, `TranslateIntersection`, `CalculateIntersection`, `StoreTriangle`), `UseShaderTL` and the never-called `StoreVertex`; 519 lines removed, 12 added (`git diff --stat`). Model triangles now always go to the shader |
 | 3. Points and wide lines on the GPU | Both expanded into quads in the vertex shader from `SV_VertexID`, in clip space, after the same transform as triangles. Then the rest of the CPU transform, lighting and clipping goes, and `Device3D` is left building `TransformAndLight` from its matrix and light state | The last callers of the CPU path. Screen-space callers (decals, particles, engine trails) keep `VertexScreen` |
 | 4. Streaming without renaming | A ring buffer for dynamic vertices and indices: `D3D11_MAP_WRITE_NO_OVERWRITE` while there is room, `WRITE_DISCARD` only on wrap. Constants likewise, through one larger buffer and `VSSetConstantBuffers1` offsets (D3D11.1) | One discard per draw makes the driver rename the buffer each time. This only pays if step 1 shows streaming matters |
@@ -440,8 +440,7 @@ meshes (asteroids, identical hulls; a candidate once meshes are resident), and t
 To decide during the stage:
 
 - The step 1 numbers and what they mean for steps 4 and 5.
-- How the CI render test compares images, given that WARP and GPUs rasterize differently. It compares WARP
-  with WARP only, so a stored image works if the tolerance absorbs WARP version changes.
+- How the CI render test compares images (decided: it doesn't; see step 1).
 
 #### Sound: 3D audio for headphones
 
@@ -1333,6 +1332,19 @@ The restructure added tests for the other four libraries:
 - GameApp: the chat and name censor, including text with characters above 0x7F, which used to index
   its lower-case table with a negative `char`. (`LoadBadWords`, which loads the word list from
   `allbad.dll`, is never called, so the game doesn't censor anything today.)
+
+Stage 4 (step 1) added the first test that draws, `NeuronClient.Tests/RenderTests.cpp`. It creates an
+engine without a window, draws into a 64x64 off-screen surface through a z-buffered 3D layer (framed as
+`GeoImage::Render` frames one, so through `Context`, `Device3D`, the D3D11 rasterizer, the HDR scene
+target and its composite) and reads the pixels back: a vertex-coloured quad in its colour with the
+background around it, image y up, the depth test keeping the nearer of two quads, per-pixel lighting
+showing the ambient level with the light at right angles to the surface, the global colour mode, an
+additive quad deferred and added to the background in gamma space, a one-pixel line, a four-pixel line
+(built on the CPU), and a point. The colours stay under the tonemap's knee and the bloom's soft knee,
+where the scene gives the authored colour back, so the expected values come from the shaders'
+formulas, within 3 of 255; lines and points are checked for where they land, since 4x MSAA on a GPU
+blends their edges. CI has no GPU, so there it runs on WARP or the Basic Render Driver; the log names
+the device.
 
 The test projects define `ZLIB_SKIP_NEW_REDEF`, so the debug `#define new` stays out of the framework's
 headers. `msquic.dll`, which the NeuronCore build copies to the output directory, is loaded at run
