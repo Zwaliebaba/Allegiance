@@ -172,6 +172,16 @@ struct D3D11Stats {
     int m_draws2D;
     int m_draws3D;
     int m_scenes;           // 3D layers drawn through an HDR scene target
+
+    //
+    // What the 3D draws stream to the GPU: the vertices, indices and
+    // constants written into the dynamic buffers, and the CPU time spent
+    // mapping the vertex and index buffers and issuing the draws (stage 4
+    // in MODERNIZATION.md decides on these)
+    //
+
+    UINT64 bytesStreamed3D;
+    double streamSeconds3D;
 };
 
 extern D3D11Stats g_d3d11Stats;
