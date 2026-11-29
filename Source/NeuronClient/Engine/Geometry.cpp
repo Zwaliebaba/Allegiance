@@ -170,10 +170,41 @@ public:
     virtual TRef<MeshGeo> Combine(MeshGeo* pmesh) = 0;
 };
 
+//
+// A mesh's draw: from its GPU copy (Context::DrawMesh), which D3DVertex
+// meshes don't have
+//
+
+namespace {
+
+void DrawMeshGeo(Context* _context, const std::vector<Vertex>& _vertices, const std::vector<MeshIndex>& _indices, TRef<IObject>& _gpuCopy)
+{
+    _context->DrawMesh(_vertices, _indices, _gpuCopy);
+}
+
+void DrawMeshGeo(Context* _context, const std::vector<VertexL>& _vertices, const std::vector<MeshIndex>& _indices, TRef<IObject>& _gpuCopy)
+{
+    _context->DrawMesh(_vertices, _indices, _gpuCopy);
+}
+
+void DrawMeshGeo(Context* _context, const std::vector<D3DVertex>& _vertices, const std::vector<MeshIndex>& _indices, TRef<IObject>& _gpuCopy)
+{
+    _context->DrawTriangles(_vertices, _indices);
+}
+
+} // namespace
+
 template<class VertexType>
 class TMeshGeo : public MeshGeo {
     std::vector<VertexType> m_vertices;
     std::vector<MeshIndex>  m_indices;
+
+    //
+    // The rasterizer's copy of the arrays on the GPU (stage 4, step 5):
+    // they never change, so it is made once, on the first draw
+    //
+
+    TRef<IObject>           m_gpuCopy;
 
 public:
     //
@@ -196,7 +227,7 @@ public:
 
     void Render(Context* pcontext) override
     {
-        pcontext->DrawTriangles(m_vertices, m_indices);
+        DrawMeshGeo(pcontext, m_vertices, m_indices, m_gpuCopy);
     }
 
     void CallGroupGeoCallback(const Matrix& mat, GroupGeoCallback* pcallback) override

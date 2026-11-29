@@ -183,6 +183,15 @@ public:
 
     virtual void DrawTriangles(const TransformAndLight& tl, const Vertex*  pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;
     virtual void DrawTriangles(const TransformAndLight& tl, const VertexL* pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;
+
+    //
+    // An immutable mesh (Context::DrawMesh): drawn from its GPU copy, which
+    // the rasterizer makes in _gpuCopy on the first draw and remakes when
+    // the device changes
+    //
+
+    virtual void DrawMesh(const TransformAndLight& _tl, const Vertex*  _vertices, int _vertexCount, const MeshIndex* _indices, int _indexCount, TRef<IObject>& _gpuCopy) = 0;
+    virtual void DrawMesh(const TransformAndLight& _tl, const VertexL* _vertices, int _vertexCount, const MeshIndex* _indices, int _indexCount, TRef<IObject>& _gpuCopy) = 0;
     virtual void     DrawLines(const TransformAndLight& tl, const Vertex*  pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;
     virtual void     DrawLines(const TransformAndLight& tl, const VertexL* pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;
 };
@@ -256,6 +265,9 @@ public:
     virtual void     DrawLines(const Vertex* psource, int count, const MeshIndex* pindex, int icount) = 0;
 
     virtual void DrawTriangles(const VertexL* psource, int count, const MeshIndex* pindex, int icount) = 0;
+
+    virtual void DrawMesh(const Vertex*  _vertices, int _vertexCount, const MeshIndex* _indices, int _indexCount, TRef<IObject>& _gpuCopy) = 0;
+    virtual void DrawMesh(const VertexL* _vertices, int _vertexCount, const MeshIndex* _indices, int _indexCount, TRef<IObject>& _gpuCopy) = 0;
     virtual void     DrawLines(const VertexL* psource, int count, const MeshIndex* pindex, int icount) = 0;
 
     virtual void DrawTriangles(const VertexScreen* pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;

@@ -817,6 +817,14 @@ public:
     virtual void DrawTriangles(const std::vector<VertexL>&   vertices, const std::vector<MeshIndex>& indices) = 0;
 
     //
+    // A mesh that never changes (TMeshGeo): kept on the GPU, in _gpuCopy,
+    // which the caller holds for as long as the mesh lives and never reads
+    //
+
+    virtual void DrawMesh(const std::vector<Vertex>&  _vertices, const std::vector<MeshIndex>& _indices, TRef<IObject>& _gpuCopy) = 0;
+    virtual void DrawMesh(const std::vector<VertexL>& _vertices, const std::vector<MeshIndex>& _indices, TRef<IObject>& _gpuCopy) = 0;
+
+    //
     // Decals
     //
 
