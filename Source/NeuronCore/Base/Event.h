@@ -131,7 +131,7 @@ public:
 //
 /////////////////////////////////////////////////////////////////////////////
 
-typedef TEvent<ZString>         StringEvent;
+typedef TEvent<std::string>         StringEvent;
 typedef StringEvent::Source     IStringEventSource;
 typedef StringEvent::Sink       IStringEventSink;
 typedef StringEvent::SourceImpl StringEventSourceImpl;

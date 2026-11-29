@@ -20,7 +20,7 @@ private:
     void DoCreateButton(
               Modeler*          pmodeler,
               TRef<ButtonPane>& pbuttonPane,
-        const ZString&          str,
+        const std::string&          str,
         const WinPoint&         offset,
               Pane*             ppane
     ) {

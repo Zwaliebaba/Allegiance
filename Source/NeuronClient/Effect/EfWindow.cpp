@@ -14,8 +14,8 @@
 
 EffectWindow::EffectWindow(
           EffectApp*   papp,
-    const ZString&     strCommandLine,
-    const ZString&     strTitle,
+    const std::string&     strCommandLine,
+    const std::string&     strTitle,
           bool         bStartFullscreen,
     const WinRect&     rect,
     const WinPoint&    sizeMin,

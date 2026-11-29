@@ -22,7 +22,7 @@ public:
 
         m_pstringPane =
             new StringPane(
-                ZString(),
+                std::string(),
                 pfont,
                 size
             );
@@ -42,7 +42,7 @@ public:
         }
     }
 
-    void SetString(const ZString& str) override
+    void SetString(const std::string& str) override
     {
         m_pstringPane->SetString(str);
     }
@@ -90,7 +90,7 @@ public:
         InsertAtBottom(m_pfacePane);
     }
 
-    void SetString(const ZString& str) override
+    void SetString(const std::string& str) override
     {
     }
 
@@ -134,7 +134,7 @@ private:
     TRef<ComboFacePane>          m_pface;
     TRef<IPopupContainer>        m_ppopupContainer;
     bool                         m_bFirstItem;
-    std::vector<ZString>             m_vstrItems;
+    std::vector<std::string>             m_vstrItems;
     int                          m_idSelection;
     bool                         m_bEnabled;
     bool                         m_bInside;
@@ -226,7 +226,7 @@ public:
             );
     }
     
-    TRef<IMenuItem> AddItem(const ZString& str, int id) override
+    TRef<IMenuItem> AddItem(const std::string& str, int id) override
     {
         TRef<IMenuItem> pitem = m_pmenu->AddMenuItem(id, str);
         if (m_bFirstItem) {
@@ -240,7 +240,7 @@ public:
         return pitem;
     }
 
-    TRef<IMenuItem> AddItem(const ZString& str, int id, const Color& color) override
+    TRef<IMenuItem> AddItem(const std::string& str, int id, const Color& color) override
     {
         bool bFirstItem = m_bFirstItem;
 
@@ -268,7 +268,7 @@ public:
         }
     }
 
-    const ZString * GetSelectionString() override
+    const std::string * GetSelectionString() override
     {
         return &m_vstrItems[m_idSelection];
     }

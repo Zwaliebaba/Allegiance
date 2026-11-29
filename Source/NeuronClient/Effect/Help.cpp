@@ -26,7 +26,7 @@ public:
         {
         }
 
-        bool OnEvent(IStringEventSource* pevent, ZString str) override
+        bool OnEvent(IStringEventSource* pevent, std::string str) override
         {
             m_ppane->OnMainTopic(str);
             return true;
@@ -42,7 +42,7 @@ public:
         {
         }
 
-        bool OnEvent(IStringEventSource* pevent, ZString str) override
+        bool OnEvent(IStringEventSource* pevent, std::string str) override
         {
             m_ppane->OnSecondaryTopic(str);
             return true;
@@ -64,7 +64,7 @@ private:
     TRef<PagePane>   m_ppageMain;
     TRef<PagePane>   m_ppageSecondary;
     TRef<NavPane>    m_pnavPane;
-    std::vector<ZString> m_listHistory;
+    std::vector<std::string> m_listHistory;
     TRef<ScrollPane> m_pscrollMain;
     TRef<ScrollPane> m_pscrollSecondary;
 
@@ -75,7 +75,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    HelpPaneImpl(Modeler* pmodeler, const ZString& strTopic, PagePaneIncluder* ppagePageIncluder) :
+    HelpPaneImpl(Modeler* pmodeler, const std::string& strTopic, PagePaneIncluder* ppagePageIncluder) :
         m_pmodeler(pmodeler)
     {
         //
@@ -196,7 +196,7 @@ public:
 
     void DoSetTopic()
     {
-        const ZString& str = m_listHistory.back();
+        const std::string& str = m_listHistory.back();
 
         m_pnavPane->SetTopic(str);
         m_ppageMain->SetTopic(m_pns, str);
@@ -220,7 +220,7 @@ public:
         return true;
     }
 
-    bool OnMainTopic(const ZString& str)
+    bool OnMainTopic(const std::string& str)
     {
         if (m_listHistory.back()   != str) {
             m_listHistory.push_back(str);
@@ -229,7 +229,7 @@ public:
         return true;
     }
 
-    bool OnSecondaryTopic(const ZString& str)
+    bool OnSecondaryTopic(const std::string& str)
     {
         m_ppageSecondary->SetTopic(m_pns, str);
         m_pscrollSecondary->SetPos(0);
@@ -247,14 +247,14 @@ public:
         return m_pbuttonClose->GetEventSource();
     }
 
-    void SetTopic(const ZString& str) override
+    void SetTopic(const std::string& str) override
     {
         m_listHistory.clear();
         m_listHistory.push_back(str);
         DoSetTopic();
     }
 
-    void SetString(const ZString& strIdentifier, const ZString& strValue) override
+    void SetString(const std::string& strIdentifier, const std::string& strValue) override
     {
         m_pnsData->AddMember(strIdentifier, new StringValue(strValue));
     }
@@ -282,7 +282,7 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
-TRef<HelpPane> CreateHelpPane(Modeler* pmodeler, const ZString& strTopic, PagePaneIncluder* ppagePageIncluder)
+TRef<HelpPane> CreateHelpPane(Modeler* pmodeler, const std::string& strTopic, PagePaneIncluder* ppagePageIncluder)
 {
     return new HelpPaneImpl(pmodeler, strTopic, ppagePageIncluder);
 }     

@@ -3217,7 +3217,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    void Error(const ZString& str) override
+    void Error(const std::string& str) override
     {
         SetFullscreen(false);
         MessageBox(str, "Error", MB_OK);
@@ -5346,7 +5346,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    ZString GetFPSString(float fps, float mspf, Context* pcontext) override
+    std::string GetFPSString(float fps, float mspf, Context* pcontext) override
     {
         ZString strPosition;
 
@@ -7091,7 +7091,7 @@ public:
 
     class PagePaneIncluderImpl : public PagePaneIncluder {
     public:
-        TRef<ZFile> Include(const ZString& str) override
+        TRef<ZFile> Include(const std::string& str) override
         {
             //
             // Help pages can include a file named by a setting

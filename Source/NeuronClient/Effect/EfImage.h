@@ -35,7 +35,7 @@ TRef<JoystickImage> CreateJoystickImage(float sensitivity);
 
 class StringGridImage : public Image {
 public:
-    virtual void SetString(int row, int column, const ZString& str) = 0;
+    virtual void SetString(int row, int column, const std::string& str) = 0;
     virtual void SetColor(int row, const Color& color)              = 0;
     virtual void SetSize(int rows, int columns)                     = 0;
 };
@@ -61,7 +61,7 @@ public:
     // Value methods
     //
 
-    ZString GetFunctionName() override { return "PosterImage"; }
+    std::string GetFunctionName() override { return "PosterImage"; }
 };
 
 TRef<PosterImage> CreatePosterImage(Viewport* pviewport);
@@ -85,7 +85,7 @@ public:
     // Value methods
     //
 
-    ZString GetFunctionName() override { return "LensFlareImage"; }
+    std::string GetFunctionName() override { return "LensFlareImage"; }
 };
 
 TRef<LensFlareImage> CreateLensFlareImage(Modeler* pmodeler, Viewport* pviewport);

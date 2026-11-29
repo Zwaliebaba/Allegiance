@@ -16,8 +16,8 @@ public:
     // Value members
     //
 
-	ZString GetString(int indent) override { return "emptyGeo"; }
-    ZString GetFunctionName() override 
+	std::string GetString(int indent) override { return "emptyGeo"; }
+    std::string GetFunctionName() override 
     { 
         return "emptyGeo"; 
     }
@@ -136,7 +136,7 @@ int Geo::GetTriangleCount()
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString GetString(const Vertex& v)
+std::string GetString(const Vertex& v)
 {
     return
           StrFromFloat(v.x)  + ", "
@@ -149,7 +149,7 @@ ZString GetString(const Vertex& v)
         + StrFromFloat(v.v);
 }
 
-ZString GetString(const VertexL& v)
+std::string GetString(const VertexL& v)
 {
     return
           StrFromFloat(v.x) + ", "
@@ -302,11 +302,11 @@ public:
         return radius;
     }
 
-    ZString GetString(int indent) override
+    std::string GetString(int indent) override
     {
         // Mesh( [(vertices, normals, texture coordinates)], [indices])
 
-        ZString str = "MeshGeo([\n";
+        std::string str = "MeshGeo([\n";
 
         int count = (int)m_vertices.size();
         int index;
@@ -349,7 +349,7 @@ public:
         return true;
     }
 
-    ZString GetFunctionName() override { return "MeshGeo"; }
+    std::string GetFunctionName() override { return "MeshGeo"; }
 
     void Write(IMDLBinaryFile* pmdlFile) override
     {
@@ -1002,7 +1002,7 @@ class GroupGeoImpl : public GroupGeo, private ValueList::Site {
 private:
     TRef<Geo> m_pgeoHit;
     TRef<Geo> m_pgeoCapture;
-    ZString   m_strName;
+    std::string   m_strName;
 
     ValueList* GetValueList() { return ValueList::Cast(GetChild(0)); }
 
@@ -1285,12 +1285,12 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    void SetName(const ZString& strName) override
+    void SetName(const std::string& strName) override
     {
         m_strName = strName;
     }
 
-    const ZString& GetName() override
+    const std::string& GetName() override
     {
         return m_strName;
     }
@@ -1593,10 +1593,10 @@ public:
         }
     }
 
-    ZString GetInfo() override
+    std::string GetInfo() override
     {
         int count = GetChildCount();
-        ZString str = "LODGeo with " + StrFromInt(count) + " levels\n";
+        std::string str = "LODGeo with " + StrFromInt(count) + " levels\n";
         for (int index = 0; index < count; index++) {
             TRef<Geo> pgeo = Geo::Cast(GetChild(index));
 
@@ -1781,16 +1781,16 @@ public:
         return nullptr;
     }
 
-    ZString GetFunctionName() override
+    std::string GetFunctionName() override
     {
         return "LODGeo";
     }
 
-    ZString GetString(int indent) override
+    std::string GetString(int indent) override
     {
         // LODGeo (baseGeo, [(pixels, geo)])
 
-        ZString str = "LODGeo(\n";
+        std::string str = "LODGeo(\n";
         str += Indent(indent + 1) + GetGeo()->GetString(indent + 1) + ",\n";
         str += Indent(indent + 1) + "[\n";
 

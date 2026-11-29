@@ -137,7 +137,7 @@ public:
     // Value methods
     //
 
-    ZString GetFunctionName() override { return "BitsGeo"; }
+    std::string GetFunctionName() override { return "BitsGeo"; }
 };
 
 TRef<BitsGeo> CreateBitsGeo(Modeler* pmodeler, Number* ptime);

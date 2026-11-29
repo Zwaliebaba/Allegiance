@@ -58,7 +58,7 @@ class D3D11Device : public IObject {
 public:
     virtual ID3D11Device*        GetDevice()        = 0;
     virtual ID3D11DeviceContext* GetContext()       = 0;
-    virtual ZString              GetName()          = 0;
+    virtual std::string              GetName()          = 0;
     virtual bool                 IsHardware()       = 0;
 
     //
@@ -436,14 +436,14 @@ TRef<IEngineFont> CreateEngineFont(IBinaryReaderSite* psite);
 //
 //////////////////////////////////////////////////////////////////////////////
 
-TRef<INameSpaceInfo> CreateNameSpaceInfo(INameSpace* pns, const ZString& str);
+TRef<INameSpaceInfo> CreateNameSpaceInfo(INameSpace* pns, const std::string& str);
 
-TRef<INameSpace> CreateNameSpace(const ZString& strName);
-TRef<INameSpace> CreateNameSpace(const ZString& strName, INameSpace* pnsParent);
-TRef<INameSpace> CreateNameSpace(const ZString& strName, INameSpaceList& parents);
-TRef<INameSpace> CreateNameSpace(const ZString& strName, Modeler* pmodeler, ZFile* pfile);
+TRef<INameSpace> CreateNameSpace(const std::string& strName);
+TRef<INameSpace> CreateNameSpace(const std::string& strName, INameSpace* pnsParent);
+TRef<INameSpace> CreateNameSpace(const std::string& strName, INameSpaceList& parents);
+TRef<INameSpace> CreateNameSpace(const std::string& strName, Modeler* pmodeler, ZFile* pfile);
 
-TRef<INameSpace> CreateBinaryNameSpace(const ZString& strName, Modeler* pmodeler, ZFile* pfile);
+TRef<INameSpace> CreateBinaryNameSpace(const std::string& strName, Modeler* pmodeler, ZFile* pfile);
 
 //////////////////////////////////////////////////////////////////////////////
 //

@@ -25,12 +25,12 @@ private:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    ZString                    m_strName;
+    std::string                    m_strName;
     TRef<Modeler>              m_pmodeler;
     TRef<ZFile>                m_pfile;
     BYTE*                      m_pdata;
     std::vector<TRef<INameSpace>>  m_pnsImports;
-    std::vector<ZString>           m_strExportNames;
+    std::vector<std::string>           m_strExportNames;
     std::vector<TRef<IObject>>     m_pobjectImports;
     std::vector<TRef<IObject>>     m_pobjects;
 
@@ -40,7 +40,7 @@ private:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    bool Error(const ZString& str)
+    bool Error(const std::string& str)
     {
         ZError(str.c_str());
         return false;
@@ -62,7 +62,7 @@ private:
         return *(_UNALIGNED float*)(m_pdata - sizeof(float));
     }
 
-    ZString ReadString()
+    std::string ReadString()
     {
         ZAssert(m_pdata);
 
@@ -71,7 +71,7 @@ private:
         //
         // ZString str((PCC)m_pdata, true);
 
-        ZString str(StrFromNullable((PCC)m_pdata));
+        std::string str(StrFromNullable((PCC)m_pdata));
 
         int length       = (int)str.size() + 1;
         int paddedlength = (length + 3) & (~0x3);
@@ -235,7 +235,7 @@ private:
         m_pnsImports.resize(countNameSpaces);
 
         for(index = 0; index < countNameSpaces; index++) {
-            ZString str = ReadString();
+            std::string str = ReadString();
             TRef<INameSpace> pns = m_pmodeler->GetNameSpace(str);
             ZAssert(pns != NULL);
 
@@ -249,7 +249,7 @@ private:
         m_pobjectImports.resize(countImports);
         for(index = 0; index < countImports; index++) {
             DWORD indexLibrary = ReadDWORD();
-            ZString str = ReadString();
+            std::string str = ReadString();
 
             ZAssert(indexLibrary < countNameSpaces);
             
@@ -302,7 +302,7 @@ private:
     }
 
 public:
-    MDLBinaryNameSpace(const ZString& strName, Modeler* pmodeler, ZFile* pfile) :
+    MDLBinaryNameSpace(const std::string& strName, Modeler* pmodeler, ZFile* pfile) :
         m_pmodeler(pmodeler),
         m_strName(strName)
     {
@@ -319,17 +319,17 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    const ZString& GetName() override
+    const std::string& GetName() override
     {
         return m_strName;
     }
 
-    void AddMember(const ZString& strName, IObject* pobject) override
+    void AddMember(const std::string& strName, IObject* pobject) override
     {
         ZUnimplemented();
     }
 
-    IObject* FindMemberAndNameSpace(const ZString& strName, INameSpace*& pns) override
+    IObject* FindMemberAndNameSpace(const std::string& strName, INameSpace*& pns) override
     {
         IObject* pobject = FindMemberLocal(strName);
 
@@ -351,14 +351,14 @@ public:
         return nullptr;
     }
 
-    IObject* FindMember(const ZString& strName) override
+    IObject* FindMember(const std::string& strName) override
     {
         INameSpace* pns;
 
         return FindMemberAndNameSpace(strName, pns);
     }
 
-    IObject* FindMemberLocal(const ZString& strName) override
+    IObject* FindMemberLocal(const std::string& strName) override
     {
         int count = (int)m_strExportNames.size();
 
@@ -371,18 +371,18 @@ public:
         return nullptr;
     }
 
-    void AddType(const ZString& strName, MDLType* ptype) override
+    void AddType(const std::string& strName, MDLType* ptype) override
     {
         ZUnimplemented();
     }
 
-    MDLType* FindType(const ZString& strName) override               
+    MDLType* FindType(const std::string& strName) override               
     {
         ZUnimplemented();
         return nullptr;
     }
 
-    MDLType* FindTypeLocal(const ZString& strName) override          
+    MDLType* FindTypeLocal(const std::string& strName) override          
     {
         ZUnimplemented();
         return nullptr;
@@ -409,7 +409,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    ZString GetString() override
+    std::string GetString() override
     {
         return ReadString();
     }
@@ -443,7 +443,7 @@ public:
     }
 };
 
-TRef<INameSpace> CreateBinaryNameSpace(const ZString& strName, Modeler* pmodeler, ZFile* pfile)
+TRef<INameSpace> CreateBinaryNameSpace(const std::string& strName, Modeler* pmodeler, ZFile* pfile)
 {
     return new MDLBinaryNameSpace(strName, pmodeler, pfile);
 }

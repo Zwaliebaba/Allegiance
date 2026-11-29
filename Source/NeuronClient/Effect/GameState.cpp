@@ -90,7 +90,7 @@ public:
 
         TRef<Pane> ppaneFooter = new ImagePane(pmodeler->LoadImage("gamestatefooterbmp", false));
 
-        m_pstringPaneTime = new StringPane(ZString("2:00"), pfontTime);
+        m_pstringPaneTime = new StringPane(std::string("2:00"), pfontTime);
         m_pstringPaneTime->SetOffset(WinPoint(50, 3));
         m_pstringPaneTime->SetTextColor(Color::White());
         ppaneFooter->InsertAtBottom(m_pstringPaneTime);
@@ -126,10 +126,10 @@ public:
     //////////////////////////////////////////////////////////////////////////////
 
     TRef<StringPane> AddGameStateTile(
-        const ZString& strTitle, 
+        const std::string& strTitle, 
         Pane*          ppane
     ) override {
-        TRef<StringPane> pstringPane = new StringPane(ZString(), m_pfontTitles);
+        TRef<StringPane> pstringPane = new StringPane(std::string(), m_pfontTitles);
 
 		
 

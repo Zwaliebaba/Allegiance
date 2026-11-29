@@ -61,7 +61,7 @@ class StringList :
     public ItemPainter
 {
 public:
-    virtual void AddItem(const ZString& str) = 0;
+    virtual void AddItem(const std::string& str) = 0;
     virtual void SetEmpty()                  = 0;
 };
 
@@ -81,10 +81,10 @@ TRef<StringList> CreateStringList(
 class StringListItem : public IObject {
 private:
     TRef<StringListItem> m_pnext;
-    ZString          m_str;
+    std::string          m_str;
 
 public:
-    StringListItem(const ZString& str, StringListItem* pnext) :
+    StringListItem(const std::string& str, StringListItem* pnext) :
         m_str(str),
         m_pnext(pnext)
     {
@@ -95,7 +95,7 @@ public:
         return m_pnext;
     }
 
-    const ZString& GetString()
+    const std::string& GetString()
     {
         return m_str;
     }

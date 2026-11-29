@@ -115,7 +115,7 @@ private:
             return MouseResult();
         }
 
-        ZString GetFunctionName() override { return "ImagePopupContainer"; }
+        std::string GetFunctionName() override { return "ImagePopupContainer"; }
     };
 
     class PopupData : public IObject {

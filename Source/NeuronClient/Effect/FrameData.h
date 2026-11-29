@@ -6,7 +6,7 @@
 
 class FrameData {
 public:
-    ZString m_strName;
+    std::string m_strName;
     Vector  m_vecPosition;
     Vector  m_vecForward;
     Vector  m_vecUp;
@@ -14,7 +14,7 @@ public:
     FrameData(){}
 
     FrameData(
-        const ZString& strName,
+        const std::string& strName,
         const Vector& vecPosition,
         const Vector& vecForward,
         const Vector& vecUp
@@ -51,11 +51,11 @@ private:
 public:
     FrameList& GetList() { return m_list; }
 
-    ZString GetFunctionName() override
+    std::string GetFunctionName() override
     {
         return "FrameData";
     }
 
-    ZString GetString(int indent) override;
+    std::string GetString(int indent) override;
     void Write(IMDLBinaryFile* pmdlFile) override;
 };

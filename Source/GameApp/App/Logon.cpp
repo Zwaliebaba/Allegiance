@@ -9,7 +9,7 @@
 class LogonPopup :
     public IPopup,
     public EventTargetContainer<LogonPopup>,
-    public TEvent<ZString>::Sink
+    public TEvent<std::string>::Sink
 {
 private:
     TRef<Pane>           m_ppane;
@@ -96,7 +96,7 @@ public:
         m_pfocus->SetFocusState(true);
     }
 
-    bool OnEvent(TEvent<ZString>::Source* psource, ZString str) override
+    bool OnEvent(TEvent<std::string>::Source* psource, std::string str) override
     {
         m_pbuttonLogon->SetEnabled(!str.empty());
         return true;

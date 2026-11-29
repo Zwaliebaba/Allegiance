@@ -47,7 +47,7 @@ public:
     //
 
     TRef<Value> Fold() override;
-    ZString GetFunctionName() override { return "WrapGeo"; }
+    std::string GetFunctionName() override { return "WrapGeo"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -150,7 +150,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "DecalGeo"; }
+    std::string GetFunctionName() override { return "DecalGeo"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -189,7 +189,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "VisibleGeo"; }
+    std::string GetFunctionName() override { return "VisibleGeo"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -233,7 +233,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "ClipGeo"; }
+    std::string GetFunctionName() override { return "ClipGeo"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -268,7 +268,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "ClipPlaneGeo"; }
+    std::string GetFunctionName() override { return "ClipPlaneGeo"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -303,7 +303,7 @@ public:
     //
 
     TRef<Value> Fold() override;
-    ZString GetFunctionName() override { return "TransformGeo"; }
+    std::string GetFunctionName() override { return "TransformGeo"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -340,7 +340,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "MaterialGeo"; }
+    std::string GetFunctionName() override { return "MaterialGeo"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -388,7 +388,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "CullModeGeo"; }
+    std::string GetFunctionName() override { return "CullModeGeo"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -426,7 +426,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "TextureGeo"; }
+    std::string GetFunctionName() override { return "TextureGeo"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -471,8 +471,8 @@ public:
     static TRef<GroupGeo> Create(Geo* pgeo, Geo* pgeo2);
     static TRef<GroupGeo> Create(Geo* pgeo, Geo* pgeo2, Geo* pgeo3);
 
-    virtual void           SetName(const ZString& strName) = 0;
-    virtual const ZString& GetName()                       = 0;
+    virtual void           SetName(const std::string& strName) = 0;
+    virtual const std::string& GetName()                       = 0;
     virtual void           AddGeo(Geo* pgeo)               = 0;
     virtual void           RemoveGeo(Geo* pgeo)            = 0;
     virtual ValueList*     GetList()                       = 0;
@@ -481,7 +481,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "GroupGeo"; }
+    std::string GetFunctionName() override { return "GroupGeo"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -502,13 +502,13 @@ public:
     //
 
     virtual void AddGeo(Geo* pgeo, float radius) = 0;
-    virtual ZString GetInfo() = 0;
+    virtual std::string GetInfo() = 0;
 
     //
     // Value members
     //
 
-    ZString GetFunctionName() override { return "LODGeo"; }
+    std::string GetFunctionName() override { return "LODGeo"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////

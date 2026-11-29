@@ -24,40 +24,40 @@ private:
 public:
     int GetSize() override
     {
-        return sizeof(ZString);
+        return sizeof(std::string);
     }
 
     int GetAlignment() override
     {
-        return alignof(ZString);
+        return alignof(std::string);
     }
 
     void Destruct(BYTE*& pbyte) override
     {
-        std::destroy_at((ZString*)pbyte);
-        pbyte += sizeof(ZString);
+        std::destroy_at((std::string*)pbyte);
+        pbyte += sizeof(std::string);
     }
 
     void StackRead(BYTE*& pbyte, ObjectStack& stack) override
     {
         TRef<StringValue> pstring; CastTo(pstring, (IObject*)stack.Pop());
 
-        std::construct_at((ZString*)pbyte, pstring->GetValue());
-        pbyte += sizeof(ZString);
+        std::construct_at((std::string*)pbyte, pstring->GetValue());
+        pbyte += sizeof(std::string);
     }
 
     void Read(BYTE*& pbyte, IBinaryReaderSite* psite, ObjectStack& stack) override
     {
-        std::construct_at((ZString*)pbyte, psite->GetString());
-        pbyte += sizeof(ZString);
+        std::construct_at((std::string*)pbyte, psite->GetString());
+        pbyte += sizeof(std::string);
     }
 
-    ZString GetCPPType() override
+    std::string GetCPPType() override
     {
         return "ZString";
     }
 
-    ZString GetHungarianPrefix() override
+    std::string GetHungarianPrefix() override
     {
         return "str";
     }
@@ -116,12 +116,12 @@ public:
         pbyte += sizeof(TRef<IObject>);
     }
 
-    ZString GetCPPType() override
+    std::string GetCPPType() override
     {
         return "TRef< " + m_ptype->GetCPPType() + " >";
     }
 
-    ZString GetHungarianPrefix() override
+    std::string GetHungarianPrefix() override
     {
         return "p";
     }
@@ -175,12 +175,12 @@ public:
         pbyte += sizeof(TRef<IObjectList>);
     }
 
-    ZString GetCPPType() override
+    std::string GetCPPType() override
     {
         return "TRef<IObjectList>";
     }
 
-    ZString GetHungarianPrefix() override
+    std::string GetHungarianPrefix() override
     {
         return "list";
     }
@@ -194,11 +194,11 @@ public:
 
 class IObjectMDLType : public MDLType {
 private:
-    ZString m_strType;
-    ZString m_strPrefix;
+    std::string m_strType;
+    std::string m_strPrefix;
 
 public:
-    IObjectMDLType(const ZString& strType, const ZString& strPrefix) :
+    IObjectMDLType(const std::string& strType, const std::string& strPrefix) :
         m_strType(strType),
         m_strPrefix(strPrefix)
     {
@@ -242,18 +242,18 @@ public:
         ZUnimplemented();
     }
 
-    ZString GetCPPType() override
+    std::string GetCPPType() override
     {
         return m_strType;
     }
 
-    ZString GetHungarianPrefix() override
+    std::string GetHungarianPrefix() override
     {
         return m_strPrefix;
     }
 };
 
-TRef<MDLType> CreateIObjectMDLType(const ZString& strType, const ZString& strPrefix)
+TRef<MDLType> CreateIObjectMDLType(const std::string& strType, const std::string& strPrefix)
 {
     return new IObjectMDLType(strType, strPrefix);
 }
@@ -268,14 +268,14 @@ class StructMDLType : public MDLType {
 private:
     class MemberData {
     public:
-        ZString       m_str;
+        std::string       m_str;
         TRef<MDLType> m_ptype;
     };
     typedef std::vector<MemberData> MemberDataList;
 
     MemberDataList m_list;
-    ZString        m_strName;
-    ZString        m_strParent;
+    std::string        m_strName;
+    std::string        m_strParent;
 
     // offset rounded up to a multiple of align (a power of two)
     static int AlignOffset(int offset, int align)
@@ -291,7 +291,7 @@ private:
     }
 
 public:
-    StructMDLType(const ZString& strName, const ZString& strParent) :
+    StructMDLType(const std::string& strName, const std::string& strParent) :
         m_strName(strName),
         m_strParent(strParent)
     {
@@ -303,14 +303,14 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    void AddMember(const ZString& str, MDLType* ptype)
+    void AddMember(const std::string& str, MDLType* ptype)
     {
         m_list.emplace_back();
         m_list.back().m_str   = str;
         m_list.back().m_ptype = ptype;
     }
 
-    ZString GetCPPString(const ZString& strIdentifier)
+    std::string GetCPPString(const std::string& strIdentifier)
     {
         //
         // The members are declared as a C++ struct, Data, so the compiler works out
@@ -326,22 +326,22 @@ public:
         //    float& GetChar() { return GetData().m_char; }
         //
 
-        ZString str =
+        std::string str =
             "class " + strIdentifier + " : public " + m_strParent + " {\n"
             "public:\n";
 
         if (!m_list.empty()) {
-            ZString strData = "    struct Data {\n";
-            ZString strGets;
+            std::string strData = "    struct Data {\n";
+            std::string strGets;
 
             auto iter = m_list.begin();
 
             while (iter != m_list.end()) {
                 MemberData& data = *iter;
 
-                ZString strType   = data.m_ptype->GetCPPType();
-                ZString strMember = "m_" + data.m_str;
-                ZString strName   = StrToUpper(StrLeft(data.m_str, 1)) + StrRightOf(data.m_str, 1);
+                std::string strType   = data.m_ptype->GetCPPType();
+                std::string strMember = "m_" + data.m_str;
+                std::string strName   = StrToUpper(StrLeft(data.m_str, 1)) + StrRightOf(data.m_str, 1);
 
                 strData += "        " + strType + " " + strMember + ";\n";
 
@@ -469,15 +469,15 @@ public:
         pbyte = pbase + GetSize();
     }
 
-    ZString GetCPPType() override
+    std::string GetCPPType() override
     {
         return m_strName;
     }
 
-    ZString GetHungarianPrefix() override
+    std::string GetHungarianPrefix() override
     {
         ZUnimplemented();
-        return ZString();
+        return std::string();
     }
 
     /*
@@ -493,7 +493,7 @@ public:
     */
 };
 
-ZString GetStructHeader(MDLType* ptype, const ZString& strIdentifier)
+std::string GetStructHeader(MDLType* ptype, const std::string& strIdentifier)
 {
     StructMDLType* pstructType; CastTo(pstructType, ptype);
 
@@ -753,7 +753,7 @@ public:
 
     bool ReadType(INameSpace* pns, TRef<MDLType>& ptype, bool bError)
     {
-        ZString strType;
+        std::string strType;
 
         if (m_ptoken->Is(m_ptoken->LeftBracket, false)) {
             TRef<MDLType> m_ptypeItem;
@@ -783,7 +783,7 @@ public:
 
     bool ReadMember(INameSpace* pns, StructMDLType* pstructType, bool bError)
     {
-        ZString strMember;
+        std::string strMember;
 
         if (m_ptoken->IsSymbol(strMember, bError)) {
             if (m_ptoken->Is(m_ptoken->Colon, true)) {
@@ -818,7 +818,7 @@ public:
 
     bool ReadMemberList(INameSpace* pns, StructMDLType* pstructType, bool bError)
     {
-        ZString strMember;
+        std::string strMember;
 
         if (ReadMember(pns, pstructType, bError)) {
             return ReadMemberList(pns, pstructType, false);
@@ -835,7 +835,7 @@ public:
 
     bool ReadStruct(INameSpace* pns, bool bError)
     {
-        ZString strType;
+        std::string strType;
 
         if (m_ptoken->IsSymbol(strType, bError)) {
             if (g_bMDLLog) {
@@ -844,7 +844,7 @@ public:
             TRef<StructMDLType> pstructType;
 
             if (m_ptoken->Is(m_ptoken->Extends, false)) {
-                ZString strParent;
+                std::string strParent;
                 if (m_ptoken->IsSymbol(strParent, true)) {
                     pstructType = new StructMDLType(strType, strParent);
                 } else {
@@ -904,7 +904,7 @@ public:
 
     bool ReadTerminal(INameSpace* pns, TRef<IObject>& pobject, bool bError)
     {
-        ZString str;
+        std::string str;
         float   value;
 
         if (m_ptoken->IsString(str, false)) {
@@ -954,7 +954,7 @@ public:
             // let defs in expr
             //
 
-            TRef<INameSpace> pnsLet = CreateNameSpace(ZString(), pns);
+            TRef<INameSpace> pnsLet = CreateNameSpace(std::string(), pns);
 
             if (ReadDefinitionList(pnsLet, true)) {
                 if (m_ptoken->Is(m_ptoken->In, true)) {
@@ -1108,7 +1108,7 @@ public:
 
     bool ReadDefinition(INameSpace* pns, bool bError)
     {
-        ZString strIdentifier;
+        std::string strIdentifier;
 
         if (m_ptoken->Is(m_ptoken->Struct, false)) {
             return ReadStruct(pns, true);
@@ -1154,7 +1154,7 @@ public:
     bool ReadImports(Modeler* pmodeler, INameSpaceList& list)
     {
         while (m_ptoken->Is(m_ptoken->Use, false)) {
-            ZString str;
+            std::string str;
 
             if (m_ptoken->IsString(str, true)) {
                 if (m_ptoken->Is(m_ptoken->SemiColon, true)) {
@@ -1180,7 +1180,7 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
-TRef<INameSpace> CreateNameSpace(const ZString& str, Modeler* pmodeler, ZFile* pfile)
+TRef<INameSpace> CreateNameSpace(const std::string& str, Modeler* pmodeler, ZFile* pfile)
 {
     TRef<MDLParser> pparser = new MDLParser((PCC)pfile->GetPointer(), pfile->GetLength());
 

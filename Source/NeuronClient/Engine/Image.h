@@ -37,7 +37,7 @@ public:
     virtual IEventSource* GetEventSource() = 0;
 };
 
-TRef<VideoImage> CreateVideoImage(Engine* pengine, RectValue* prect, const ZString& str);
+TRef<VideoImage> CreateVideoImage(Engine* pengine, RectValue* prect, const std::string& str);
 
 //////////////////////////////////////////////////////////////////////////////
 //
@@ -48,10 +48,10 @@ TRef<VideoImage> CreateVideoImage(Engine* pengine, RectValue* prect, const ZStri
 class ConstantImage : public Image {
 private:
     TRef<Surface> m_psurface;
-    ZString       m_str;
+    std::string       m_str;
 
 public:
-    ConstantImage(Surface* psurface, const ZString& str);
+    ConstantImage(Surface* psurface, const std::string& str);
 
     //
     // Image methods
@@ -66,8 +66,8 @@ public:
     // Value methods
     //
 
-    ZString GetFunctionName() override;
-    ZString GetString(int indent) override;
+    std::string GetFunctionName() override;
+    std::string GetString(int indent) override;
     void    Write(IMDLBinaryFile* pfile) override;
 
     //
@@ -116,7 +116,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "AnimatedImage"; }
+    std::string GetFunctionName() override { return "AnimatedImage"; }
 
     //
     // IMouseInput methods
@@ -166,7 +166,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "WrapImage"; }
+    std::string GetFunctionName() override { return "WrapImage"; }
 
     //
     // IMouseInput methods
@@ -241,7 +241,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "TransformImage"; }
+    std::string GetFunctionName() override { return "TransformImage"; }
 
     //
     // IMouseInput methods
@@ -281,7 +281,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "TranslateImage"; }
+    std::string GetFunctionName() override { return "TranslateImage"; }
 
     //
     // IMouseInput methods
@@ -330,7 +330,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "GroupImage"; }
+    std::string GetFunctionName() override { return "GroupImage"; }
 
     //
     // IMouseInput methods
@@ -416,7 +416,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "GeoImage"; }
+    std::string GetFunctionName() override { return "GeoImage"; }
 
     //
     // IMouseInput methods
@@ -441,11 +441,11 @@ protected:
     }
 
 public:
-    virtual void Load(const ZString& str) = 0;
+    virtual void Load(const std::string& str) = 0;
     virtual void Reload()                 = 0;
 };
 
-TRef<MDLFileImage> CreateMDLFileImage(Modeler* pmodeler, const ZString& str);
+TRef<MDLFileImage> CreateMDLFileImage(Modeler* pmodeler, const std::string& str);
 
 //////////////////////////////////////////////////////////////////////////////
 //

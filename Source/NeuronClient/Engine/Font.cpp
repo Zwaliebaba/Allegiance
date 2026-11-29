@@ -309,7 +309,7 @@ public:
         return m_height;
     }
 
-    WinPoint GetTextExtent(const ZString& str) override
+    WinPoint GetTextExtent(const std::string& str) override
     {
         int count = (int)str.size();
         int width = 0;
@@ -343,7 +343,7 @@ public:
         return WinPoint(width, m_height);
     }
 
-    int GetMaxTextLength(const ZString& str, int maxWidth, bool bLeft) override
+    int GetMaxTextLength(const std::string& str, int maxWidth, bool bLeft) override
     {
         int count = (int)str.size();
         int width = 0;
@@ -534,7 +534,7 @@ public:
               Surface*  psurface,
         const WinPoint& point,
         const WinRect&  rectClip,
-        const ZString&  str,
+        const std::string&  str,
         const Color&    color
     ) {
         PrivateSurface* pprivate; CastTo(pprivate, psurface);
@@ -616,7 +616,7 @@ public:
               Surface*  psurface, 
         const WinPoint& point, 
         const WinRect&  rectClip,
-        const ZString&  str, 
+        const std::string&  str, 
         const Color&    color
     ) override {
         if ((int)str.size() == 0) {
@@ -711,7 +711,7 @@ public:
             return -1;
     }
 
-    int ReadHexPair (const ZString& str, int& ichar)
+    int ReadHexPair (const std::string& str, int& ichar)
     {
         int highNibble = HexDigitToInt (str[ichar++]);
         int lowNibble = HexDigitToInt (str[ichar++]);
@@ -719,7 +719,7 @@ public:
         return ((highNibble << 4) | lowNibble);
     }
 
-    Color   ReadColor (const ZString& str, int& ichar)
+    Color   ReadColor (const std::string& str, int& ichar)
     {
         float   red = ReadHexPair (str, ichar) / 255.0f;
         float   green = ReadHexPair (str, ichar) / 255.0f;
@@ -732,7 +732,7 @@ public:
               Surface*  psurface, 
               int&      x, 
         const WinRect&  rectClip,
-        const ZString&  str, 
+        const std::string&  str, 
               BYTE*     pdestTop,
               int       ytop,
               int       ybottom,
@@ -756,7 +756,7 @@ public:
               Surface*  psurface, 
               int&      x, 
         const WinRect&  rectClip,
-        const ZString&  str, 
+        const std::string&  str, 
         const Color&    color,
               BYTE*     pdestTop,
               int       ytop,
@@ -917,7 +917,7 @@ TRef<IEngineFont> CreateEngineFont(IBinaryReaderSite* psite)
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString ConvertColorToString (const Color& color)
+std::string ConvertColorToString (const Color& color)
 {
     char    buffer[9] = {0};
     Bounded::Format(buffer, "%02x%02x%02x%02x",
@@ -926,7 +926,7 @@ ZString ConvertColorToString (const Color& color)
         int (color.B () * 255.0f),
         int (color.A () * 255.0f)
     );
-    return ZString (buffer);
+    return std::string (buffer);
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -935,7 +935,7 @@ ZString ConvertColorToString (const Color& color)
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString GetString(int indent, TRef<IEngineFont> pfont)
+std::string GetString(int indent, TRef<IEngineFont> pfont)
 {
     ZUnimplemented();
 
@@ -949,7 +949,7 @@ void Write(IMDLBinaryFile* pmdlFile, TRef<IEngineFont> pfont)
     pimpl->Write(pmdlFile);
 }
 
-ZString GetFunctionName(const TRef<IEngineFont>& value)
+std::string GetFunctionName(const TRef<IEngineFont>& value)
 {
     return "ImportFont";
 }

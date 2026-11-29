@@ -208,7 +208,7 @@ private:
     //////////////////////////////////////////////////////////////////////////////
 
     TRef<IEngineFont>          m_pfont;
-    std::vector<std::vector<ZString>> m_vvstr;
+    std::vector<std::vector<std::string>> m_vvstr;
     std::vector<Color>             m_vcolor;
     std::vector<float>             m_vColumn;
     float                      m_ysizeRow; 
@@ -239,7 +239,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    void SetString(int row, int column, const ZString& str) override
+    void SetString(int row, int column, const std::string& str) override
     {
         if (m_vvstr[row][column] != str) {
             m_vvstr[row][column] = str;

@@ -320,14 +320,14 @@ TRef<ISoundTweakable3D> VirtualSoundBuffer::GetISoundTweakable3D()
 #ifdef _DEBUG
 // return a human-readable description of the object, prepending
 // strIndent to the beginning of each line.  
-ZString VirtualSoundBuffer::DebugDump(const ZString& strIndent)
+std::string VirtualSoundBuffer::DebugDump(const std::string& strIndent)
 {
     return strIndent + "VirtualSoundBuffer: Priority " + StrFromFloat(m_fDynamicPriority)
         + ", Age " + StrFromFloat(m_fAge) 
         + ", gain " + StrFromFloat(m_fGain) 
         + ", pitch " + StrFromFloat(m_fPitch) + "\n"
         + SoundDebugDump(m_pdata, strIndent + "  ")
-        + ((m_pvoice) ? SoundDebugDump(m_pvoice, strIndent + "  ") : ZString());
+        + ((m_pvoice) ? SoundDebugDump(m_pvoice, strIndent + "  ") : std::string());
 }
 #endif
 

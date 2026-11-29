@@ -8,14 +8,14 @@
 
 class XToken : public IObjectSingle {
 public:
-    virtual bool EnterSection(ZString& strType, ZString& strName) = 0;
+    virtual bool EnterSection(std::string& strType, std::string& strName) = 0;
     virtual bool LeaveSection() = 0;
     virtual bool ReadFloat(float& value) = 0;
     virtual bool ReadInt(int& value) = 0;
-    virtual bool ReadString(ZString& str) = 0;
-    virtual bool ReadReference(ZString& str) = 0;
+    virtual bool ReadString(std::string& str) = 0;
+    virtual bool ReadReference(std::string& str) = 0;
     virtual bool Error() = 0;
-    virtual void SetError(const ZString& str) = 0;
+    virtual void SetError(const std::string& str) = 0;
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -37,7 +37,7 @@ private:
     PCC m_pend;
     int m_intCount;
     int m_floatCount;
-    ZString m_strError;
+    std::string m_strError;
 
     bool MoreTokens()
     {
@@ -61,11 +61,11 @@ private:
         return value;
     }
 
-    bool ReadString(ZString& str) override
+    bool ReadString(std::string& str) override
     {
         if (Is(TOKEN_NAME)) {
             int length = GetInt();
-            str = ZString(m_p, length);
+            str = std::string(m_p, length);
             m_p += length;
             return true;
         }
@@ -82,7 +82,7 @@ public:
     {
     }
 
-    bool EnterSection(ZString& strType, ZString& strName) override
+    bool EnterSection(std::string& strType, std::string& strName) override
     {
         // skip any templates
 
@@ -102,7 +102,7 @@ public:
     {
         int level = 1;
 
-        ZString str;
+        std::string str;
 
         while (MoreTokens() && level > 0) {
             while (ReadString(str));
@@ -156,7 +156,7 @@ public:
         return true;
     }
 
-    bool ReadReference(ZString& str) override
+    bool ReadReference(std::string& str) override
     {
         ZUnimplemented();
         return false;
@@ -167,7 +167,7 @@ public:
         return !m_strError.empty();
     }
 
-    void SetError(const ZString& str) override
+    void SetError(const std::string& str) override
     {
         m_strError = str;
     }
@@ -239,12 +239,12 @@ public:
         return TextTokenImpl::Error();
     }
 
-    void SetError(const ZString& str) override
+    void SetError(const std::string& str) override
     {
         TextTokenImpl::SetError(str);
     }
 
-    bool EnterSection(ZString& strType, ZString& strName) override
+    bool EnterSection(std::string& strType, std::string& strName) override
     {
         if (IsSymbol(strType, false)) {
             IsSymbol(strName, false);
@@ -299,12 +299,12 @@ public:
         return false;
     }
 
-    bool ReadString(ZString& str) override
+    bool ReadString(std::string& str) override
     {
         return IsString(str, true);
     }
 
-    bool ReadReference(ZString& str) override
+    bool ReadReference(std::string& str) override
     {
         if (Is(TOKEN_OBRACE, true)) {
             if (IsSymbol(str, true)) {
@@ -327,7 +327,7 @@ public:
 class XParser {
     TRef<Modeler> m_pmodeler;
     TRef<XToken>  m_ptoken;
-    std::map<ZString, TRef<TransformGeo> > m_namedFrames;
+    std::map<std::string, TRef<TransformGeo> > m_namedFrames;
 
     int m_countMesh;
     int m_countFrame;
@@ -355,8 +355,8 @@ public:
 
     bool ReadTransform(TRef<Transform>& ptrans)
     {
-        ZString strType;
-        ZString strName;
+        std::string strType;
+        std::string strName;
 
         if (m_ptoken->EnterSection(strType, strName)) {
             float m00, m01, m02, m03;
@@ -409,7 +409,7 @@ public:
         return false;
     }
 
-    bool ReadMesh(const ZString strMeshName, TRef<Geo>& pgeo)
+    bool ReadMesh(const std::string strMeshName, TRef<Geo>& pgeo)
     {
         m_countMesh++;
 
@@ -493,8 +493,8 @@ public:
         std::vector<Vector> pnormals;
         std::vector<WORD>   pni;
 
-        ZString strType;
-        ZString strName;
+        std::string strType;
+        std::string strName;
 
         while (m_ptoken->EnterSection(strType, strName)) {
             if (strType == "MeshMaterialList") {
@@ -839,7 +839,7 @@ public:
         return true;
     }
 
-    bool ReadFrame(const ZString& strFrameName, TRef<Geo>& pgeo)
+    bool ReadFrame(const std::string& strFrameName, TRef<Geo>& pgeo)
     {
         m_countFrame++;
 
@@ -882,8 +882,8 @@ public:
         // read the children of this frame
         //
 
-        ZString strType;
-        ZString strName;
+        std::string strType;
+        std::string strName;
 
         while (m_ptoken->EnterSection(strType, strName)) {
             TRef<Geo> pgeoChild;
@@ -1029,7 +1029,7 @@ public:
 
     bool ReadAnimation(Number* pnumberFrame)
     {
-        ZString strFrameName;
+        std::string strFrameName;
         if (m_ptoken->ReadReference(strFrameName)) {
             //
             // Read in any Animation Keys
@@ -1038,8 +1038,8 @@ public:
             TRef<Transform> ptransformTranslate;
             TRef<Transform> ptransformRotate;
             TRef<Transform> ptransformScale;
-            ZString strType;
-            ZString strName;
+            std::string strType;
+            std::string strName;
 
             while (m_ptoken->EnterSection(strType, strName)) {
                 if (strType == "AnimationKey") {
@@ -1095,8 +1095,8 @@ public:
 
     bool ReadAnimationSet(Number* pnumberFrame)
     {
-        ZString strType;
-        ZString strName;
+        std::string strType;
+        std::string strName;
 
         while (m_ptoken->EnterSection(strType, strName)) {
             if (strType == "Animation") {
@@ -1114,8 +1114,8 @@ public:
     {
         TRef<GroupGeo> pgroup = GroupGeo::Create();
 
-        ZString strType;
-        ZString strName;
+        std::string strType;
+        std::string strName;
 
         while (m_ptoken->EnterSection(strType, strName)) {
             TRef<Geo> pgeoChild;

@@ -197,7 +197,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    ZString GetFunctionName() override
+    std::string GetFunctionName() override
     {
         return "FrameImage";
     }
@@ -477,7 +477,7 @@ TRef<Image> CreateFrameImage(
 
     return 
         new FrameImage(
-            new ConstantImage(psurfaceBackground, ZString()), 
+            new ConstantImage(psurfaceBackground, std::string()), 
             pframe, 
             xframes * yframes, 
             pdwOffsets, 

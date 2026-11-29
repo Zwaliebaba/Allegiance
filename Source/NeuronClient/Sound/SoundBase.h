@@ -256,11 +256,11 @@ class ISoundDebugDump
 public:
     // return a human-readable description of the object, prepending
     // strIndent to the beginning of each line.  
-    virtual ZString DebugDump(const ZString& strIndent = "") = 0;
+    virtual std::string DebugDump(const std::string& strIndent = "") = 0;
 };
 
 // a helper function for trying to dump an arbitrary object
-ZString SoundDebugDump(ISoundObject* pobject, const ZString& strIndent = "");
+std::string SoundDebugDump(ISoundObject* pobject, const std::string& strIndent = "");
 
 #define SoundDebugImpl , public ISoundDebugDump
 

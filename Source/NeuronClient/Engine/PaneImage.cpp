@@ -122,7 +122,7 @@ public:
         Image::Evaluate();
     }
 
-    ZString GetFunctionName() override 
+    std::string GetFunctionName() override 
     { 
         return "PaneImage"; 
     }

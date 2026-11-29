@@ -563,7 +563,7 @@ public:
 };
 
 
-inline ZString GetString(const D3DLVertex& v)
+inline std::string GetString(const D3DLVertex& v)
 {
     return
           StrFromFloat(v.x) + ", "
@@ -573,7 +573,7 @@ inline ZString GetString(const D3DLVertex& v)
         + StrFromFloat(v.tv);
 }
 
-inline ZString GetString(const D3DVertex& v)
+inline std::string GetString(const D3DVertex& v)
 {
     return
           StrFromFloat(v.x) + ", "
@@ -774,7 +774,7 @@ public:
         IEngineFont*   pfont,
         const Color&   color,
         const Point&   point,
-        const ZString& str
+        const std::string& str
     ) = 0;
     virtual void DrawRectangle(const Rect& rect, const Color& color) = 0;
     virtual void FillRect(const Rect& rect, const Color& color) = 0;

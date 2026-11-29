@@ -9,8 +9,8 @@
 
 class IEngineFont : public IObject {
 public:
-    virtual int      GetMaxTextLength(const ZString& str, int maxWidth, bool bLeft) = 0;
-    virtual WinPoint GetTextExtent(const ZString& str)                              = 0;
+    virtual int      GetMaxTextLength(const std::string& str, int maxWidth, bool bLeft) = 0;
+    virtual WinPoint GetTextExtent(const std::string& str)                              = 0;
     virtual WinPoint GetTextExtent(const char* sz)                                  = 0;
     virtual int      GetHeight()                                                    = 0;
 
@@ -18,7 +18,7 @@ public:
               Surface*  psurface, 
         const WinPoint& point, 
         const WinRect&  rectClip,
-        const ZString&  str, 
+        const std::string&  str, 
         const Color&    color
     ) = 0;
 };
@@ -33,7 +33,7 @@ public:
 #define START_COLOR_STRING  "\x81 %s"
 #define END_COLOR_STRING    "\x82 "
 
-ZString ConvertColorToString (const Color& color);
+std::string ConvertColorToString (const Color& color);
 
 //////////////////////////////////////////////////////////////////////////////
 //
@@ -41,9 +41,9 @@ ZString ConvertColorToString (const Color& color);
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString GetString(int indent, TRef<IEngineFont> pfont);
+std::string GetString(int indent, TRef<IEngineFont> pfont);
 void Write(IMDLBinaryFile* pmdlFile, TRef<IEngineFont> pfont);
-ZString GetFunctionName(const TRef<IEngineFont>& value);
+std::string GetFunctionName(const TRef<IEngineFont>& value);
 
 typedef TStaticValue<TRef<IEngineFont> > FontValue;
 

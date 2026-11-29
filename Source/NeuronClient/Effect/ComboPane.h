@@ -9,7 +9,7 @@
 
 class ComboFacePane : public Pane {
 public:
-    virtual void SetString(const ZString& str) = 0;
+    virtual void SetString(const std::string& str) = 0;
     virtual void SetInside(bool bInside)       = 0;
     virtual void SetColor(const Color& color)  = 0;
 };
@@ -22,11 +22,11 @@ public:
 
 class ComboPane : public Pane {
 public:
-    virtual TRef<IMenuItem>      AddItem(const ZString& str, int id) = 0;
-    virtual TRef<IMenuItem>      AddItem(const ZString& str, int id, const Color& color) = 0;
+    virtual TRef<IMenuItem>      AddItem(const std::string& str, int id) = 0;
+    virtual TRef<IMenuItem>      AddItem(const std::string& str, int id, const Color& color) = 0;
     virtual void                 ClearContents()      = 0;
     virtual int                  GetSelection()       = 0;
-    virtual const ZString *      GetSelectionString() = 0;
+    virtual const std::string *      GetSelectionString() = 0;
     virtual void                 SetSelection(int id) = 0;
     virtual IIntegerEventSource* GetEventSource()     = 0;
     virtual void                 SetEnabled(bool bEnabled) = 0;

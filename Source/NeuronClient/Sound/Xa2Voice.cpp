@@ -700,7 +700,7 @@ HRESULT XA2Voice::UpdateState3D(
 }
 
 #ifdef _DEBUG
-ZString XA2Voice::DebugDump(const ZString& strIndent)
+std::string XA2Voice::DebugDump(const std::string& strIndent)
 {
     return strIndent + "XA2Voice: "
         + (m_b3D ? " 3D" : " 2D")
@@ -711,7 +711,7 @@ ZString XA2Voice::DebugDump(const ZString& strIndent)
                 + StrFromFloat(m_vectPosition.X()) + ", " + StrFromFloat(m_vectPosition.Y()) + ", "
                 + StrFromFloat(m_vectPosition.Z()) + ")")
                 + (m_bListenerRelative ? " listener rel" : "")
-            : ZString(""))
+            : std::string(""))
         + "\n";
 }
 #endif

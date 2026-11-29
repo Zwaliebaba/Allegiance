@@ -6,7 +6,7 @@
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString GetString(int indent, const FrameData& data)
+std::string GetString(int indent, const FrameData& data)
 {
     return
           "("
@@ -17,9 +17,9 @@ ZString GetString(int indent, const FrameData& data)
         + ")";
 }
 
-ZString FrameDataListValue::GetString(int indent)
+std::string FrameDataListValue::GetString(int indent)
 {
-    ZString str = "FrameData([\n";
+    std::string str = "FrameData([\n";
 
     FrameList::Iterator iter(m_list);
 

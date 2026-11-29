@@ -190,7 +190,7 @@ public:
 
 class ModelerSite : public IObject {
 public:
-    virtual void Error(const ZString& str) = 0;
+    virtual void Error(const std::string& str) = 0;
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -221,22 +221,22 @@ public:
     virtual void            SetArtPath(const PathString& pathStr) = 0;
 
     virtual Engine*         GetEngine() = 0;
-    virtual ZString         GetArtPath() = 0;
+    virtual std::string         GetArtPath() = 0;
 
     // The path of an art file, by bare name: in the art folder for its type
     // (ArtFolders.h), or the art root
-    virtual ZString         GetArtFile(const ZString& strName, const ZString& strExtension) = 0;
+    virtual std::string         GetArtFile(const std::string& strName, const std::string& strExtension) = 0;
 
-    virtual INameSpace*     CreateNameSpace(const ZString& str)                        = 0;
-    virtual INameSpace*     CreateNameSpace(const ZString& str, INameSpace* pnsParent) = 0;
-    virtual INameSpace*     GetNameSpace(const ZString& str, bool bError = true)       = 0;
-    virtual void            UnloadNameSpace(const ZString& str)                        = 0;
+    virtual INameSpace*     CreateNameSpace(const std::string& str)                        = 0;
+    virtual INameSpace*     CreateNameSpace(const std::string& str, INameSpace* pnsParent) = 0;
+    virtual INameSpace*     GetNameSpace(const std::string& str, bool bError = true)       = 0;
+    virtual void            UnloadNameSpace(const std::string& str)                        = 0;
     virtual void            UnloadNameSpace(INameSpace* pns)                           = 0;
 
-    virtual TRef<ZFile>     LoadFile(const PathString& pathStr, const ZString& strExtensionArg, bool bError = true)                 = 0;
-    virtual TRef<Image>     LoadImage(const ZString& pathStr, bool bColorKey, bool bError = true)   = 0;
-    virtual TRef<Surface>   LoadSurface(const ZString& pathStr, bool bColorKey, bool bError = true) = 0;
-    virtual TRef<Geo>       LoadGeo(const ZString& pathStr, bool bError = true)                     = 0;
+    virtual TRef<ZFile>     LoadFile(const PathString& pathStr, const std::string& strExtensionArg, bool bError = true)                 = 0;
+    virtual TRef<Image>     LoadImage(const std::string& pathStr, bool bColorKey, bool bError = true)   = 0;
+    virtual TRef<Surface>   LoadSurface(const std::string& pathStr, bool bColorKey, bool bError = true) = 0;
+    virtual TRef<Geo>       LoadGeo(const std::string& pathStr, bool bError = true)                     = 0;
 
     virtual TRef<Geo>       LoadXFile(const PathString& pathStr, Number* pnumberFrame, bool& bAnimation, bool bError = true) = 0;
 };

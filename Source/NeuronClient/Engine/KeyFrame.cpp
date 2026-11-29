@@ -92,11 +92,11 @@ public:
         }
     }
 
-    ZString GetString(int indent) override
+    std::string GetString(int indent) override
     {
         // KeyFramedTranslate([ time, x, y, z ], frame)
 
-        ZString str = "KeyFramedTranslate(\n" + Indent(indent + 1) + "[\n";
+        std::string str = "KeyFramedTranslate(\n" + Indent(indent + 1) + "[\n";
 
         int count = (int)m_keys.size();
         for (int index = 0; index < count; index++) {
@@ -209,11 +209,11 @@ public:
         }
     }
 
-    ZString GetString(int indent) override
+    std::string GetString(int indent) override
     {
         // KeyFramedScale([ time, x, y, z ], frame)
 
-        ZString str = "KeyFramedScale(\n" + Indent(indent + 1) + "[\n";
+        std::string str = "KeyFramedScale(\n" + Indent(indent + 1) + "[\n";
 
         int count = (int)m_keys.size();
         for (int index = 0; index < count; index++) {
@@ -334,11 +334,11 @@ public:
         }
     }
 
-    ZString GetString(int indent) override
+    std::string GetString(int indent) override
     {
         // KeyFramedRotate([ time, x, y, z ], frame)
 
-        ZString str = "KeyFramedRotate(\n" + Indent(indent + 1) + "[\n";
+        std::string str = "KeyFramedRotate(\n" + Indent(indent + 1) + "[\n";
 
         int count = (int)m_keys.size();
         for (int index = 0; index < count; index++) {
