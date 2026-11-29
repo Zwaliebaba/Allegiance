@@ -260,11 +260,9 @@ CFSMission::~CFSMission()
   //
   // free all container elements
   //
-  for (std::vector<CFSCluster*>::iterator i(m_pFSClusters.begin()); i != m_pFSClusters.end(); ++i)
-    delete static_cast<CFSCluster*>(*i);
-
-  for (std::vector<CFSSide*>::iterator _i(m_pFSSides.begin()); _i != m_pFSSides.end(); ++_i)
-    delete static_cast<CFSSide*>(*_i);
+  // Here, not with the members: each unlinks itself from an IGC object the mission still holds
+  m_pFSClusters.clear();
+  m_pFSSides.clear();
 
   if(m_pttbmNewSetting)
     delete[] m_pttbmNewSetting;
@@ -1058,9 +1056,9 @@ bool CFSMission::IsInvited(CFSPlayer * pPlayer)
 {
     assert(RequiresInvitation());
 
-    for (std::vector<CFSSide*>::iterator _i(m_pFSSides.begin()); _i != m_pFSSides.end(); ++_i)
+    for (const std::unique_ptr<CFSSide>& side : m_pFSSides)
     {
-      if(static_cast<CFSSide*>(*_i)->IsInvited(pPlayer))
+      if(side->IsInvited(pPlayer))
         return true;
     }
     return false;
@@ -4398,9 +4396,7 @@ void CFSMission::CheckForSideAllReady(IsideIGC * pside)
  */
 void CFSMission::CreateCluster(IclusterIGC * pIclusterIGC)
 {
-  CFSCluster * pCFSCluster = new CFSCluster(pIclusterIGC);
-
-  m_pFSClusters.push_back(pCFSCluster);
+  m_pFSClusters.push_back(std::make_unique<CFSCluster>(pIclusterIGC));
 }
 
 
@@ -4416,11 +4412,10 @@ void CFSMission::DeleteCluster(IclusterIGC * pIclusterIGC)
 
   if (pFSCluster)
   {
-    std::vector<CFSCluster*>::iterator i = std::find(m_pFSClusters.begin(), m_pFSClusters.end(), pFSCluster);
+    auto i = std::find_if(m_pFSClusters.begin(), m_pFSClusters.end(),
+                          [pFSCluster](const std::unique_ptr<CFSCluster>& _cluster) { return _cluster.get() == pFSCluster; });
 
     assert(i != m_pFSClusters.end()); // assert that we found the pointer to delete
-    
-    delete static_cast<CFSCluster*>(*i);
 
     m_pFSClusters.erase(i);
   }
@@ -4436,9 +4431,7 @@ void CFSMission::DeleteCluster(IclusterIGC * pIclusterIGC)
  */
 void CFSMission::CreateSide(IsideIGC * pIsideIGC)
 {
-  CFSSide * pCFSSide = new CFSSide(pIsideIGC, this);
-  
-  m_pFSSides.push_back(pCFSSide);
+  m_pFSSides.push_back(std::make_unique<CFSSide>(pIsideIGC, this));
 }
 
 
@@ -4454,11 +4447,10 @@ void CFSMission::DeleteSide(IsideIGC * pIsideIGC)
 
   if (pFSSide)
   {
-    std::vector<CFSSide*>::iterator i = std::find(m_pFSSides.begin(), m_pFSSides.end(), pFSSide);
+    auto i = std::find_if(m_pFSSides.begin(), m_pFSSides.end(),
+                          [pFSSide](const std::unique_ptr<CFSSide>& _side) { return _side.get() == pFSSide; });
 
     assert(i != m_pFSSides.end()); // assert that we found the pointer to delete
-
-    delete (CFSSide*)(*i);
 
     m_pFSSides.erase(i);
   }

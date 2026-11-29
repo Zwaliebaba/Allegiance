@@ -309,16 +309,8 @@ public:
   void                  DoTick(Time timeNow);
   void                  CreateCluster(IclusterIGC * pIclusterIGC);
   void                  DeleteCluster(IclusterIGC * pIclusterIGC);
-  const std::vector<CFSCluster*> * GetFSClusters() 
-  { 
-    return &m_pFSClusters;
-  }
   void                  CreateSide(IsideIGC * pIsideIGC);
   void                  DeleteSide(IsideIGC * pIsideIGC);
-  const std::vector<CFSSide*> * GetFSSides() 
-  { 
-    return &m_pFSSides;
-  }
   CFMGroup *            GetGroupRealSides() 
   {
     return m_pgrpSidesReal;
@@ -431,8 +423,8 @@ private:
 
   IIgcSite*             m_psiteIGC;
 
-  std::vector<CFSSide*> m_pFSSides;  // choosing vector for O(1) access by index
-  std::vector<CFSCluster*> m_pFSClusters;  // choosing vector for O(1) access by index
+  std::vector<std::unique_ptr<CFSSide>> m_pFSSides;  // choosing vector for O(1) access by index
+  std::vector<std::unique_ptr<CFSCluster>> m_pFSClusters;  // choosing vector for O(1) access by index
   CFMGroup *            m_pgrpSidesReal; // includes all sides EXCEPT the lobby side
   CFMGroup *            m_pgrpMission;   // includes everyone in this mission, including lobby side
   Time                  m_timeLastLobbyMissionInfo;
