@@ -3901,10 +3901,7 @@ void CFSMission::VacateStation(IstationIGC * pstation)
  */
 void CFSMission::AddJoinRequest(CFSPlayer * pfsPlayer, IsideIGC * pside)
 {
-  JoinRequest * pjr = new JoinRequest;
-  pjr->pfsPlayer    = pfsPlayer;
-  pjr->pSide        = pside;
-  m_listJoinReq.last(pjr);
+  m_listJoinReq.last(JoinRequest{ pfsPlayer, pside });
 
   // must go through the lobby to change missions
   assert(pfsPlayer->GetMission() == this); 
@@ -3951,12 +3948,11 @@ bool CFSMission::RejectSideJoinRequests(IsideIGC * pSide)
   {
     plinkNext = plinkJR->next();
 
-    JoinRequest * pjr = plinkJR->data();
-    if (pjr->pSide == pSide)
+    JoinRequest request = plinkJR->data();
+    if (request.pSide == pSide)
     {
-      NotifyPlayerBoot(pjr->pfsPlayer, pjr->pSide);
+      NotifyPlayerBoot(request.pfsPlayer, request.pSide);
       delete plinkJR;
-      delete pjr;
       fAny = true;
     }
   }
@@ -3986,15 +3982,14 @@ bool CFSMission::RemoveJoinRequest(CFSPlayer * pfsPlayer, IsideIGC * psideDest)
   {
     plinkNext = plinkJR->next();
 
-    JoinRequest * pjr = plinkJR->data();
-    if (pjr->pfsPlayer == pfsPlayer || !pfsPlayer)
+    JoinRequest request = plinkJR->data();
+    if (request.pfsPlayer == pfsPlayer || !pfsPlayer)
     {
       // Let's tell everyone that the request is gone if the player isn't going to a team
       if (!psideDest)
-        NotifyPlayerBoot(pjr->pfsPlayer, pjr->pSide);
+        NotifyPlayerBoot(request.pfsPlayer, request.pSide);
 
       delete plinkJR;
-      delete pjr;
       fAny = true;
     }
   }
@@ -4028,14 +4023,13 @@ void CFSMission::SetAutoAccept(IsideIGC * pside, bool fAccept)
     {
       plinkNext = plinkJR->next();
 
-      JoinRequest * pjr = plinkJR->data();
-      if (pjr->pSide == pside || !pside)
+      JoinRequest request = plinkJR->data();
+      if (request.pSide == pside || !pside)
       {
         delete plinkJR;
         // If anyone has more than one request in, then they'll get more than one side change.
         // That shouldn't happen.
-        CFSPlayer* pfsPlayer = pjr->pfsPlayer;
-        delete pjr;
+        CFSPlayer* pfsPlayer = request.pfsPlayer;
         
         if (pside)
         {

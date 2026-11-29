@@ -37,8 +37,8 @@ struct JoinRequest
   IsideIGC *  pSide;
 };
 
-typedef Slist_utl<JoinRequest*> ListJoinReq;
-typedef Slink_utl<JoinRequest*> LinkJoinReq;
+typedef Slist_utl<JoinRequest> ListJoinReq;  // the requests themselves, so unlinking one frees it
+typedef Slink_utl<JoinRequest> LinkJoinReq;
 
 class IMissionSite : IObject
 {
