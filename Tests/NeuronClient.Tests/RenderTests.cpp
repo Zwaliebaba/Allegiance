@@ -244,6 +244,57 @@ template <typename Fn> TRef<Surface> Render2D(Fn _draw)
   return surface;
 }
 
+//
+// 300 draws, each with its own transform (in the constants), wrap the 64 KB
+// constant ring twice: every one must land where its transform puts it. The
+// quads are placed on a 16 x 16 grid of cells across the layer by a
+// translation in the 3D layer, as the game places its objects.
+//
+
+void CheckDrawsWithTheirOwnTransforms()
+{
+  constexpr int DRAWS = 300;
+  constexpr int CELLS_PER_ROW = 16;
+  constexpr float CELL_IMAGE = 2.0f / CELLS_PER_ROW; // a cell's width in image units
+
+  // three quarters of a cell across, at NEAR_Z
+  std::vector<VertexL> quad = ColoredQuad(0.375f * CELL_IMAGE * -NEAR_Z, NEAR_Z, LINE_COLOR);
+
+  auto cellCentre = [&](int _cell, float& _x, float& _y)
+  {
+    _x = (_cell % CELLS_PER_ROW + 0.5f) * CELL_IMAGE - 1.0f;
+    _y = (_cell / CELLS_PER_ROW + 0.5f) * CELL_IMAGE - 1.0f;
+  };
+
+  TRef<Surface> surface = RenderLayer(
+    [&](Context* _context)
+    {
+      for (int draw = 0; draw < DRAWS; draw++)
+      {
+        float x;
+        float y;
+        cellCentre(draw % (CELLS_PER_ROW * CELLS_PER_ROW), x, y);
+
+        _context->PushState();
+        _context->Translate(Vector(x * -NEAR_Z, y * -NEAR_Z, 0.0f));
+        DrawQuad(_context, quad);
+        _context->PopState();
+      }
+    });
+
+  for (int cell = 0; cell < CELLS_PER_ROW * CELLS_PER_ROW; cell++)
+  {
+    float x;
+    float y;
+    cellCentre(cell, x, y);
+
+    if (CountDrawnRows(surface, ImageToPixel(x, y), 1) == 0)
+    {
+      Assert::Fail((L"nothing drawn in cell " + std::to_wstring(cell)).c_str());
+    }
+  }
+}
+
 TEST_CLASS(SceneLayer)
 {
 public:
@@ -507,52 +558,75 @@ public:
     AssertColor(surface, ImageToPixel(0.375f, 0.0f), FAR_COLOR, L"the second draw");
   }
 
-  // 300 draws, each with its own transform (in the constants), wrap the
-  // 64 KB constant ring twice: every one must land where its transform puts
-  // it. The quads are placed on a 16 x 16 grid of cells across the layer by
-  // a translation in the 3D layer, as the game places its objects.
+  // 300 draws with their own transforms wrap the constant ring twice
+  // (CheckDrawsWithTheirOwnTransforms); on WARP, as in CI, the constants are
+  // bound at offsets in the ring
   TEST_METHOD(DrawsThatWrapTheConstantRing)
   {
-    constexpr int DRAWS = 300;
-    constexpr int CELLS_PER_ROW = 16;
-    constexpr float CELL_IMAGE = 2.0f / CELLS_PER_ROW; // a cell's width in image units
+    CheckDrawsWithTheirOwnTransforms();
+    Logger::WriteMessage(D3D11ConstantOffsetsInUse() ? "constants: ring, bound at offsets" : "constants: one buffer, discarded per draw");
+  }
 
-    // three quarters of a cell across, at NEAR_Z
-    std::vector<VertexL> quad = ColoredQuad(0.375f * CELL_IMAGE * -NEAR_Z, NEAR_Z, LINE_COLOR);
-
-    auto cellCentre = [&](int _cell, float& _x, float& _y)
+  // The same draws where the device cannot bind constants at an offset: one
+  // buffer, discarded for every draw (CI's WARP never takes this path unless
+  // told to)
+  TEST_METHOD(ConstantFallbackDrawsTheSame)
+  {
+    struct Restore
     {
-      _x = (_cell % CELLS_PER_ROW + 0.5f) * CELL_IMAGE - 1.0f;
-      _y = (_cell / CELLS_PER_ROW + 0.5f) * CELL_IMAGE - 1.0f;
-    };
+      ~Restore()
+      {
+        D3D11AllowConstantOffsets(true);
+      }
+    } restore;
 
-    TRef<Surface> surface = RenderLayer(
+    D3D11AllowConstantOffsets(false);
+    CheckDrawsWithTheirOwnTransforms();
+    Assert::IsFalse(D3D11ConstantOffsetsInUse(), L"the fallback is in use");
+  }
+
+  // A 2D translation (outside any 3D layer) moves model-space geometry too:
+  // it goes into the perspective matrix Device3D composes. (Culling is off:
+  // the default, counter-clockwise, culls these quads once y is flipped.)
+  TEST_METHOD(TranslateIn2DMovesTheGeometry)
+  {
+    std::vector<VertexL> quad = ColoredQuad(3.0f, 0.0f, QUAD_COLOR);
+
+    TRef<Surface> surface = Render2D(
       [&](Context* _context)
       {
-        for (int draw = 0; draw < DRAWS; draw++)
-        {
-          float x;
-          float y;
-          cellCentre(draw % (CELLS_PER_ROW * CELLS_PER_ROW), x, y);
-
-          _context->PushState();
-          _context->Translate(Vector(x * -NEAR_Z, y * -NEAR_Z, 0.0f));
-          DrawQuad(_context, quad);
-          _context->PopState();
-        }
+        _context->SetCullMode(CullModeNone);
+        _context->Translate(Point(40.0f, 20.0f));
+        DrawQuad(_context, quad);
       });
 
-    for (int cell = 0; cell < CELLS_PER_ROW * CELLS_PER_ROW; cell++)
-    {
-      float x;
-      float y;
-      cellCentre(cell, x, y);
+    AssertColor(surface, WinPoint(40, SURFACE_PIXELS - 20), QUAD_COLOR, L"where the translation puts the quad");
+    AssertColor(surface, WinPoint(1, SURFACE_PIXELS - 2), BACKGROUND_COLOR, L"by the origin, inside the quad untranslated");
+  }
 
-      if (CountDrawnRows(surface, ImageToPixel(x, y), 1) == 0)
+  // 2D fills on a surface the GPU drew into are quads too, streamed through
+  // their own 1 MB ring: four passes over every pixel (16384 quads of 80
+  // bytes) wrap it, and the last pass is what shows
+  TEST_METHOD(FillsThatWrapTheQuadRing)
+  {
+    const Color passColors[] = {NEAR_COLOR, FAR_COLOR, LINE_COLOR, QUAD_COLOR};
+
+    TRef<Surface> surface = RenderLayer([&](Context* _context) {});
+
+    for (const Color& color : passColors)
+    {
+      for (int y = 0; y < SURFACE_PIXELS; y++)
       {
-        Assert::Fail((L"nothing drawn in cell " + std::to_wstring(cell)).c_str());
+        for (int x = 0; x < SURFACE_PIXELS; x++)
+        {
+          surface->FillRect(WinRect(x, y, x + 1, y + 1), color);
+        }
       }
     }
+
+    AssertColor(surface, WinPoint(0, 0), QUAD_COLOR, L"the first pixel");
+    AssertColor(surface, WinPoint(SURFACE_PIXELS / 2, SURFACE_PIXELS / 2), QUAD_COLOR, L"the centre");
+    AssertColor(surface, WinPoint(SURFACE_PIXELS - 1, SURFACE_PIXELS - 1), QUAD_COLOR, L"the last pixel");
   }
 
   // A mesh (TMeshGeo) is drawn from its GPU copy: made on the first draw,

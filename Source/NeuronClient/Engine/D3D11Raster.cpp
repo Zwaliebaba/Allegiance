@@ -137,19 +137,10 @@ const float c_bloomStrength  = 0.35f;
 const float c_softDistance = 3.0f;
 
 //
-// A dynamic buffer written as a ring. Each draw's data goes after the
-// previous draw's, mapped with D3D11_MAP_WRITE_NO_OVERWRITE, which promises
-// the driver that nothing the GPU may still read is touched; only when the
-// ring is full is it mapped with D3D11_MAP_WRITE_DISCARD, which gives a fresh
-// copy, and written from the start. Discarding for every draw, as the
-// rasterizer did, had the driver rename the buffer each time.
+// The rings the draws stream through (StreamRing, D3D11Engine.h); discarding
+// for every draw, as the rasterizer did, had the driver rename the buffer
+// each time
 //
-
-struct StreamRing {
-    TRef<ID3D11Buffer> buffer;
-    UINT               capacityBytes = 0;
-    UINT               usedBytes     = 0;
-};
 
 constexpr UINT VERTEX_RING_BYTES   = 4 * 1024 * 1024;
 constexpr UINT INDEX_RING_BYTES    = 1024 * 1024;
@@ -277,6 +268,13 @@ struct Pipeline {
 };
 
 Pipeline   g_pipeline;
+
+//
+// Whether CreatePipeline may bind the constants at offsets (the render
+// tests turn it off to run the fallback, which WARP would never use)
+//
+
+bool       g_allowConstantOffsets = true;
 Rasterizer* g_pboundRasterizer = nullptr;
 
 bool CreatePipeline(D3D11Device* pdevice)
@@ -363,7 +361,8 @@ bool CreatePipeline(D3D11Device* pdevice)
         D3D11_FEATURE_DATA_D3D11_OPTIONS options = {};
 
         if (
-               SUCCEEDED(pdevice->GetContext()->QueryInterface(__uuidof(ID3D11DeviceContext1), (void**)&context1))
+               g_allowConstantOffsets
+            && SUCCEEDED(pdevice->GetContext()->QueryInterface(__uuidof(ID3D11DeviceContext1), (void**)&context1))
             && SUCCEEDED(pd3d->CheckFeatureSupport(D3D11_FEATURE_D3D11_OPTIONS, &options, sizeof(options)))
             && options.ConstantBufferOffsetting
             && options.MapNoOverwriteOnDynamicConstantBuffer
@@ -652,62 +651,6 @@ bool CreatePipeline(D3D11Device* pdevice)
     return true;
 }
 
-//
-// Writes _sizeBytes of _data into the ring, at an offset that is a multiple
-// of _alignmentBytes, and gives that offset. Data larger than the ring makes
-// it anew, as large as the data.
-//
-
-bool WriteRing(
-    ID3D11DeviceContext* _context,
-    StreamRing&          _ring,
-    UINT                 _bind,
-    UINT                 _ringBytes,
-    UINT                 _alignmentBytes,
-    const void*          _data,
-    UINT                 _sizeBytes,
-    UINT&                _offsetBytes
-) {
-    D3D11_MAP mode   = D3D11_MAP_WRITE_NO_OVERWRITE;
-    UINT      offset = (_ring.usedBytes + _alignmentBytes - 1) / _alignmentBytes * _alignmentBytes;
-
-    if (_ring.buffer == nullptr || _ring.capacityBytes < _sizeBytes) {
-        D3D11_BUFFER_DESC desc = {};
-        desc.ByteWidth      = MaxOf(_ringBytes, (_sizeBytes + _alignmentBytes - 1) / _alignmentBytes * _alignmentBytes);
-        desc.Usage          = D3D11_USAGE_DYNAMIC;
-        desc.BindFlags      = _bind;
-        desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-
-        _ring.buffer        = nullptr;
-        _ring.capacityBytes = 0;
-        _ring.usedBytes     = 0;
-
-        if (FAILED(g_pipeline.m_pdevice->GetDevice()->CreateBuffer(&desc, nullptr, &_ring.buffer))) {
-            return false;
-        }
-
-        _ring.capacityBytes = desc.ByteWidth;
-        mode                = D3D11_MAP_WRITE_DISCARD;
-        offset              = 0;
-    } else if (offset + _sizeBytes > _ring.capacityBytes) {
-        mode   = D3D11_MAP_WRITE_DISCARD;
-        offset = 0;
-    }
-
-    D3D11_MAPPED_SUBRESOURCE mapped;
-
-    if (FAILED(_context->Map(_ring.buffer, 0, mode, 0, &mapped))) {
-        return false;
-    }
-
-    memcpy((BYTE*)mapped.pData + offset, _data, _sizeBytes);
-    _context->Unmap(_ring.buffer, 0);
-
-    _ring.usedBytes = offset + _sizeBytes;
-    _offsetBytes    = offset;
-    g_d3d11Stats.bytesStreamed3D += _sizeBytes;
-    return true;
-}
 
 //
 // The mesh's GPU copy in _gpuCopy, made if there is none for this device;
@@ -1008,6 +951,69 @@ private:
 };
 
 } // namespace
+
+void D3D11AllowConstantOffsets(bool _allowed)
+{
+    g_allowConstantOffsets = _allowed;
+    g_pipeline.m_pdevice   = nullptr;   // CreatePipeline makes it again
+}
+
+bool D3D11ConstantOffsetsInUse()
+{
+    return g_pipeline.contextWithOffsets != nullptr;
+}
+
+bool WriteRing(
+    ID3D11Device*        _device,
+    ID3D11DeviceContext* _context,
+    StreamRing&          _ring,
+    UINT                 _bind,
+    UINT                 _ringBytes,
+    UINT                 _alignmentBytes,
+    const void*          _data,
+    UINT                 _sizeBytes,
+    UINT&                _offsetBytes
+) {
+    D3D11_MAP mode   = D3D11_MAP_WRITE_NO_OVERWRITE;
+    UINT      offset = (_ring.usedBytes + _alignmentBytes - 1) / _alignmentBytes * _alignmentBytes;
+
+    if (_ring.buffer == nullptr || _ring.capacityBytes < _sizeBytes) {
+        D3D11_BUFFER_DESC desc = {};
+        desc.ByteWidth      = MaxOf(_ringBytes, (_sizeBytes + _alignmentBytes - 1) / _alignmentBytes * _alignmentBytes);
+        desc.Usage          = D3D11_USAGE_DYNAMIC;
+        desc.BindFlags      = _bind;
+        desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
+
+        _ring.buffer        = nullptr;
+        _ring.capacityBytes = 0;
+        _ring.usedBytes     = 0;
+
+        if (FAILED(_device->CreateBuffer(&desc, nullptr, &_ring.buffer))) {
+            return false;
+        }
+
+        _ring.capacityBytes = desc.ByteWidth;
+        mode                = D3D11_MAP_WRITE_DISCARD;
+        offset              = 0;
+    } else if (offset + _sizeBytes > _ring.capacityBytes) {
+        mode   = D3D11_MAP_WRITE_DISCARD;
+        offset = 0;
+    }
+
+    D3D11_MAPPED_SUBRESOURCE mapped;
+
+    if (FAILED(_context->Map(_ring.buffer, 0, mode, 0, &mapped))) {
+        return false;
+    }
+
+    memcpy((BYTE*)mapped.pData + offset, _data, _sizeBytes);
+    _context->Unmap(_ring.buffer, 0);
+
+    _ring.usedBytes = offset + _sizeBytes;
+    _offsetBytes    = offset;
+    return true;
+}
+
 
 void D3D11BoundRasterizerChanged()
 {
@@ -2132,11 +2138,13 @@ public:
         }
 
         if (
-               !WriteRing(pcontext, p.vertexRing, D3D11_BIND_VERTEX_BUFFER, VERTEX_RING_BYTES, STREAM_ALIGNMENT_BYTES, pvertex, vertexBytes, vertexOffset)
-            || (_indexCount > 0 && !WriteRing(pcontext, p.indexRing, D3D11_BIND_INDEX_BUFFER, INDEX_RING_BYTES, STREAM_ALIGNMENT_BYTES, pindex, indexBytes, indexOffset))
+               !WriteRing(pdevice->GetDevice(), pcontext, p.vertexRing, D3D11_BIND_VERTEX_BUFFER, VERTEX_RING_BYTES, STREAM_ALIGNMENT_BYTES, pvertex, vertexBytes, vertexOffset)
+            || (_indexCount > 0 && !WriteRing(pdevice->GetDevice(), pcontext, p.indexRing, D3D11_BIND_INDEX_BUFFER, INDEX_RING_BYTES, STREAM_ALIGNMENT_BYTES, pindex, indexBytes, indexOffset))
         ) {
             return;
         }
+
+        g_d3d11Stats.bytesStreamed3D += vertexBytes + (_indexCount > 0 ? indexBytes : 0);
 
         UINT          strideBytes  = stride;
         ID3D11Buffer* vertexBuffer = p.vertexRing.buffer;
@@ -2306,7 +2314,7 @@ public:
             UINT offsetBytes;
 
             if (!WriteRing(
-                    pcontext, p.constantRing, D3D11_BIND_CONSTANT_BUFFER, CONSTANT_RING_BYTES, CONSTANT_ALIGNMENT_BYTES,
+                    pdevice->GetDevice(), pcontext, p.constantRing, D3D11_BIND_CONSTANT_BUFFER, CONSTANT_RING_BYTES, CONSTANT_ALIGNMENT_BYTES,
                     constants, TL_CONSTANT_BYTES, offsetBytes
                 )) {
                 return;
@@ -2314,6 +2322,7 @@ public:
 
             constantBuffer = p.constantRing.buffer;
             firstConstant  = offsetBytes / 16;
+            g_d3d11Stats.bytesStreamed3D += TL_CONSTANT_BYTES;
         } else {
             D3D11_MAPPED_SUBRESOURCE mapped;
 
