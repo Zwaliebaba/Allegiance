@@ -131,6 +131,15 @@ namespace LifetimeTests
       mission->Initialize(now, site);
       Assert::IsTrue(LoadIGCStaticCore(IGC_STATIC_CORE_FILENAME, mission, false) > 0, L"the static core loads");
 
+      // Each side's civilization, which the server picks before it makes the sides (CFSMission::SetCiv)
+      Assert::IsTrue(mission->GetCivilizations()->n() > 0, L"the core has civilizations");
+      CivID civilization = mission->GetCivilizations()->first()->data()->GetObjectID();
+      for (SideID sideID = 0; sideID < params.nTeams; sideID++)
+      {
+        params.rgCivID[sideID] = civilization;
+      }
+      mission->SetMissionParams(&params);
+
       char sideNames[c_cSidesMax][c_cbSideName] = {"Yellow", "Blue"};
       mission->UpdateSides(now, &params, sideNames);
       mission->GenerateMission(now, &params, nullptr, nullptr);
