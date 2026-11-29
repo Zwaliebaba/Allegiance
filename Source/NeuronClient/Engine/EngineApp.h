@@ -29,7 +29,7 @@ public:
     // Win32App methods
     //
 
-    HRESULT Initialize(const ZString& strCommandLine) override;
+    HRESULT Initialize(const std::string& strCommandLine) override;
     void Terminate() override;
 
     int OnException(DWORD code, ExceptionData* pdata) override;

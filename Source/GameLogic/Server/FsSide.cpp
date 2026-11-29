@@ -11,7 +11,7 @@ CFSSide::CFSSide(TRef<IsideIGC> pSide, CFSMission * pfsmission) :
   m_pIsideIGC(pSide),
   m_pfsmission(pfsmission)
 {
-  m_pgrpSide = g.fm.CreateGroup(ZString(pSide->GetName()).c_str());
+  m_pgrpSide = g.fm.CreateGroup(StrFromNullable(pSide->GetName()).c_str());
   m_pIsideIGC->SetPrivateData((DWORD_PTR) this); // link to IGC side
 }
 
@@ -75,7 +75,7 @@ void CFSSide::AddInvitation(const char * szSubjectName)
 
     m_pfsmission->SetSideName(m_pIsideIGC->GetObjectID(), szSubjectName);
   }
-  m_Invitations.push_back(ZString(szSubjectName));
+  m_Invitations.push_back(StrFromNullable(szSubjectName));
 }
 
 /*-------------------------------------------------------------------------

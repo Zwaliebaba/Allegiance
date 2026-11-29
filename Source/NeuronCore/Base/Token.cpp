@@ -6,7 +6,7 @@
 //
 //////////////////////////////////////////////////////////////////////////////
 
-void TextTokenImpl::SetError(const ZString& strError)
+void TextTokenImpl::SetError(const std::string& strError)
 {
     ZError(("Parsing error - " + strError).c_str());
     m_strError = strError;
@@ -23,8 +23,8 @@ void TextTokenImpl::SetErrorUnexpected()
     } else if (m_type == NULL) {
         SetError("Unexpected end of file");
     } else {
-        ZString str;
-        m_tokenMap.Find(m_type, str);
+        std::string str;
+        MapLookup::Find(m_tokenMap, m_type, str);
 
         SetError("Unexpected symbol " + str);
     }
@@ -249,10 +249,10 @@ bool TextTokenImpl::ReadString(char chEnd)
         //
 
         if ((pccDest - buf) == 256) {
-            m_string += ZString(buf, 256);
+            m_string += std::string(buf, 256);
             pccDest = buf;
         } else if (m_pcc[0] == '"') {
-            m_string += ZString(buf, (int)(pccDest - buf));
+            m_string += std::string(buf, (int)(pccDest - buf));
             
             //
             // See if there is another string
@@ -305,11 +305,11 @@ bool TextTokenImpl::ReadSymbol()
     }
 
     *pccDest = 0;
-    m_string = ZString(buf);
+    m_string = std::string(buf);
 
     int type;
 
-    if (m_symbolMap.Find(m_string, type)) {
+    if (MapLookup::Find(m_symbolMap, m_string, type)) {
         m_type = type;
     } else {
         m_type = Symbol;
@@ -366,15 +366,15 @@ void TextTokenImpl::Next()
     }
 }
 
-int TextTokenImpl::AddSymbol(const ZString& str)
+int TextTokenImpl::AddSymbol(const std::string& str)
 {
-    m_symbolMap.Set(str, m_idFree);
+    m_symbolMap[str] = m_idFree;
     return m_idFree++;
 }
 
-int TextTokenImpl::AddToken(const ZString& str)
+int TextTokenImpl::AddToken(const std::string& str)
 {
-    m_tokenMap.Set(m_idFree, str);
+    m_tokenMap[m_idFree] = str;
     return m_idFree++;
 }
 
@@ -389,7 +389,7 @@ TextTokenImpl::TextTokenImpl(PCC pcc, int length) :
     m_pccExpressionStart(pcc),
     m_pccLine(pcc),
     m_line(1),
-    m_string(ZString()),
+    m_string(std::string()),
     m_idFree(0),
     Null(0),
     String(0),
@@ -428,7 +428,7 @@ int TextTokenImpl::GetCharNumber()
     return m_pcc - m_pccExpressionStart + 1;
 }
 
-bool TextTokenImpl::IsSymbol(ZString& str, bool bError)
+bool TextTokenImpl::IsSymbol(std::string& str, bool bError)
 
 {
     if (m_type == Symbol) {
@@ -442,7 +442,7 @@ bool TextTokenImpl::IsSymbol(ZString& str, bool bError)
     return false;
 }
 
-bool TextTokenImpl::IsString(ZString& str, bool bError)
+bool TextTokenImpl::IsString(std::string& str, bool bError)
 {
     if (m_type == String) {
         str = m_string;
@@ -474,8 +474,8 @@ bool TextTokenImpl::Is(int id, bool bError)
         Next();
         return true;
     } else if (bError) {
-        ZString str;
-        m_tokenMap.Find(m_type, str);
+        std::string str;
+        MapLookup::Find(m_tokenMap, m_type, str);
 
         SetError("Unexpected " + str);
     }
@@ -500,7 +500,7 @@ bool CommandLineToken::MoreTokens()
     return m_pcc != m_pccEnd;
 }
 
-bool CommandLineToken::IsMinus(ZString& str)
+bool CommandLineToken::IsMinus(std::string& str)
 {
     if (m_pcc[0] == '-') {
         m_pcc++;
@@ -517,7 +517,7 @@ void CommandLineToken::SkipWhite()
    }
 }
 
-bool CommandLineToken::IsString(ZString& str)
+bool CommandLineToken::IsString(std::string& str)
 {
     PCC pccStart = m_pcc;
 
@@ -529,9 +529,9 @@ bool CommandLineToken::IsString(ZString& str)
 
         if (m_pcc < m_pccEnd) {
             m_pcc++;
-            str = ZString(pccStart + 1, (int)(m_pcc - pccStart - 2));
+            str = std::string(pccStart + 1, (int)(m_pcc - pccStart - 2));
         } else {
-            str = ZString(pccStart + 1, (int)(m_pcc - pccStart - 1));
+            str = std::string(pccStart + 1, (int)(m_pcc - pccStart - 1));
         }
     } else {
         while (m_pcc < m_pccEnd && m_pcc[0] != ' ') {
@@ -539,7 +539,7 @@ bool CommandLineToken::IsString(ZString& str)
         }
 
         if (m_pcc - pccStart != 0) {
-            str = ZString(pccStart, (int)(m_pcc - pccStart));
+            str = std::string(pccStart, (int)(m_pcc - pccStart));
         } else {
             return false;
         }
@@ -624,7 +624,7 @@ bool CommandLineToken::IsNumber(float& number)
 
 void CommandLineToken::Skip()
 {
-    ZString str;
+    std::string str;
 
     if (!IsMinus(str)) {
         if (!IsString(str)) {

@@ -271,7 +271,7 @@ private:
         ZString       m_str;
         TRef<MDLType> m_ptype;
     };
-    typedef TList<MemberData> MemberDataList;
+    typedef std::vector<MemberData> MemberDataList;
 
     MemberDataList m_list;
     ZString        m_strName;
@@ -305,9 +305,9 @@ public:
 
     void AddMember(const ZString& str, MDLType* ptype)
     {
-        m_list.PushEnd();
-        m_list.GetEnd().m_str   = str;
-        m_list.GetEnd().m_ptype = ptype;
+        m_list.emplace_back();
+        m_list.back().m_str   = str;
+        m_list.back().m_ptype = ptype;
     }
 
     ZString GetCPPString(const ZString& strIdentifier)
@@ -330,14 +330,14 @@ public:
             "class " + strIdentifier + " : public " + m_strParent + " {\n"
             "public:\n";
 
-        if (!m_list.IsEmpty()) {
+        if (!m_list.empty()) {
             ZString strData = "    struct Data {\n";
             ZString strGets;
 
-            MemberDataList::Iterator iter(m_list);
+            auto iter = m_list.begin();
 
-            while (!iter.End()) {
-                MemberData& data = iter.Value();
+            while (iter != m_list.end()) {
+                MemberData& data = *iter;
 
                 ZString strType   = data.m_ptype->GetCPPType();
                 ZString strMember = "m_" + data.m_str;
@@ -354,7 +354,7 @@ public:
                     + strMember
                     + "; }\n";
 
-                iter.Next();
+                ++iter;
             }
 
             str +=
@@ -381,14 +381,14 @@ public:
     {
         int offset = 0;
 
-        MemberDataList::Iterator iter(m_list);
+        auto iter = m_list.begin();
 
-        while (!iter.End()) {
-            MemberData& data = iter.Value();
+        while (iter != m_list.end()) {
+            MemberData& data = *iter;
 
             offset = AlignOffset(offset, data.m_ptype->GetAlignment()) + data.m_ptype->GetSize();
 
-            iter.Next();
+            ++iter;
         }
 
         return AlignOffset(offset, GetAlignment());
@@ -398,16 +398,16 @@ public:
     {
         int align = 1;
 
-        MemberDataList::Iterator iter(m_list);
+        auto iter = m_list.begin();
 
-        while (!iter.End()) {
-            MemberData& data = iter.Value();
+        while (iter != m_list.end()) {
+            MemberData& data = *iter;
 
             if (data.m_ptype->GetAlignment() > align) {
                 align = data.m_ptype->GetAlignment();
             }
 
-            iter.Next();
+            ++iter;
         }
 
         return align;
@@ -421,15 +421,15 @@ public:
     void Destruct(BYTE*& pbyte) override
     {
         BYTE* pbase = pbyte;
-        MemberDataList::Iterator iter(m_list);
+        auto iter = m_list.begin();
 
-        while (!iter.End()) {
-            MemberData& data = iter.Value();
+        while (iter != m_list.end()) {
+            MemberData& data = *iter;
 
             AlignPointer(pbase, pbyte, data.m_ptype);
             data.m_ptype->Destruct(pbyte);
 
-            iter.Next();
+            ++iter;
         }
 
         pbyte = pbase + GetSize();
@@ -438,15 +438,15 @@ public:
     void StackRead(BYTE*& pbyte, ObjectStack& stack) override
     {
         BYTE* pbase = pbyte;
-        MemberDataList::Iterator iter(m_list);
+        auto iter = m_list.begin();
 
-        while (!iter.End()) {
-            MemberData& data = iter.Value();
+        while (iter != m_list.end()) {
+            MemberData& data = *iter;
 
             AlignPointer(pbase, pbyte, data.m_ptype);
             data.m_ptype->StackRead(pbyte, stack);
 
-            iter.Next();
+            ++iter;
         }
 
         pbyte = pbase + GetSize();
@@ -455,15 +455,15 @@ public:
     void Read(BYTE*& pbyte, IBinaryReaderSite* psite, ObjectStack& stack) override
     {
         BYTE* pbase = pbyte;
-        MemberDataList::Iterator iter(m_list);
+        auto iter = m_list.begin();
 
-        while (!iter.End()) {
-            MemberData& data = iter.Value();
+        while (iter != m_list.end()) {
+            MemberData& data = *iter;
 
             AlignPointer(pbase, pbyte, data.m_ptype);
             data.m_ptype->Read(pbyte, psite, stack);
 
-            iter.Next();
+            ++iter;
         }
 
         pbyte = pbase + GetSize();

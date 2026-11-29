@@ -373,7 +373,7 @@ ZString CensorBadWords (const ZString& string)
         char*       szBuffer = new char[string.size() + 1];
         Bounded::Copy(szBuffer, string.size() + 1, string.c_str());
         FilterBadWords (szBuffer);
-        ZString     result (szBuffer);
+        ZString     result (StrFromNullable(szBuffer));
         delete[] szBuffer;
         return result;
     }

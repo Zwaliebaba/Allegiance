@@ -14,7 +14,7 @@ public:
     virtual void Apply(MissionParams& misparams) = 0;
 
     static TRef<GameType> FindType(const MissionParams& misparams);
-    static TList<TRef<GameType> >& GetGameTypes();
+    static std::vector<TRef<GameType> >& GetGameTypes();
 };
 
 #endif GAMETYPES_H

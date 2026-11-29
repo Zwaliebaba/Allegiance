@@ -1143,7 +1143,7 @@ FMSessionDesc::FMSessionDesc(REFGUID guidInstance, const char * szDetails)
     if (!lstrcmp(szName, "GAM"))
     {
       szValue = strtok(nullptr, "\n");
-      m_strGameName = szValue;
+      m_strGameName = StrFromNullable(szValue);
     }
     else if (!lstrcmp(szName, "PLR"))
     {

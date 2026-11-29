@@ -78,7 +78,7 @@ public:
 
 class LightsGeo : public Geo {
 private:
-    typedef TList<LightData, DefaultNoEquals> LightDataList;
+    typedef std::deque<LightData> LightDataList;
 
     TRef<Image>   m_pimage;
     LightDataList m_list;
@@ -96,8 +96,7 @@ public:
 
     void AddLight(const LightData& data)
     {
-        m_list.PushFront();
-        m_list.GetFront() = data;
+        m_list.push_front(data);
     }
 
     void AddLight(
@@ -109,19 +108,19 @@ public:
         float hold,
         float rampDown
     ) {
-        m_list.PushFront();
-        m_list.GetFront().m_color    = color;
-        m_list.GetFront().m_vec      = vec;
-        m_list.GetFront().m_period   = period;
-        m_list.GetFront().m_phase    = phase;
-        m_list.GetFront().m_rampUp   = rampUp;
-        m_list.GetFront().m_hold     = hold;
-        m_list.GetFront().m_rampDown = rampDown;
+        m_list.emplace_front();
+        m_list.front().m_color    = color;
+        m_list.front().m_vec      = vec;
+        m_list.front().m_period   = period;
+        m_list.front().m_phase    = phase;
+        m_list.front().m_rampUp   = rampUp;
+        m_list.front().m_hold     = hold;
+        m_list.front().m_rampDown = rampDown;
     }
 
     int GetCount()
     {
-        return m_list.GetCount();
+        return (int)m_list.size();
     }
 
     //
@@ -137,10 +136,10 @@ public:
     {
         TRef<Surface> psurface =  m_pimage->GetSurface();
 
-        LightDataList::Iterator iter(m_list);
+        auto iter = m_list.begin();
 
-        while (!iter.End()) {
-            LightData& data = iter.Value();
+        while (iter != m_list.end()) {
+            LightData& data = *iter;
 
             float value;
 
@@ -182,7 +181,7 @@ public:
                 );
             }
 
-            iter.Next();
+            ++iter;
         }
     }
 
@@ -204,10 +203,10 @@ public:
     {
         ZString str = "Lights([\n";
 
-        LightDataList::Iterator iter(m_list);
+        auto iter = m_list.begin();
 
-        while (!iter.End()) {
-            LightData& data = iter.Value();
+        while (iter != m_list.end()) {
+            LightData& data = *iter;
 
             str +=
                   Indent(indent + 1)
@@ -220,9 +219,9 @@ public:
                 + ", " + StrFromFloat(data.m_rampDown)
                 + ")";
 
-            iter.Next();
+            ++iter;
 
-            if (iter.End()) {
+            if (iter == m_list.end()) {
                 str += "\n";
             } else {
                 str += ",\n";
@@ -237,15 +236,15 @@ public:
         pmdlFile->WriteReference("LightsGeo");
         TRef<ZFile> pfile = pmdlFile->WriteBinary();
 
-        pfile->Write(m_list.GetCount());
+        pfile->Write((int)m_list.size());
 
-        LightDataList::Iterator iter(m_list);
+        auto iter = m_list.begin();
 
-        while (!iter.End()) {
-            LightData& data = iter.Value();
+        while (iter != m_list.end()) {
+            LightData& data = *iter;
 
             pfile->Write((void*)&data, sizeof(LightData));
-            iter.Next();
+            ++iter;
         }
     }
 };
@@ -629,7 +628,7 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
-HRESULT EffectApp::Initialize(const ZString& strCommandLine)
+HRESULT EffectApp::Initialize(const std::string& strCommandLine)
 {
     if (SUCCEEDED(EngineApp::Initialize(strCommandLine))) {
         TRef<INameSpace> pnsModel = GetModeler()->GetNameSpace("model");

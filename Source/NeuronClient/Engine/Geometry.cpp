@@ -1115,7 +1115,7 @@ public:
         TRef<TextureGeo>   m_ptextureGeo;
         int                m_count;
     };
-    typedef TMap<TRef<Surface>, TRef<TextureData> > MapType;
+    typedef std::map<TRef<Surface>, TRef<TextureData> > MapType;
 
     TRef<Geo> FoldTexture() override
     {
@@ -1145,14 +1145,14 @@ public:
                 TRef<Surface>     psurface = pimage->GetSurface();
                 TRef<TextureData> pdata;
 
-                if (!map.Find(psurface, pdata)) {
+                if (!MapLookup::Find(map, psurface, pdata)) {
                     pdata                = new TextureData();
                     pdata->m_pgeo        = ptextureGeo;
                     pdata->m_pgroup      = new GroupGeoImpl();
                     pdata->m_ptextureGeo = new TextureGeo(pdata->m_pgroup, pimage, false);
                     pdata->m_count       = 0;
 
-                    map.Set(psurface, pdata);
+                    map[psurface] = pdata;
                 }
 
                 pdata->m_count++;
@@ -1168,11 +1168,9 @@ public:
         // Fix up the group if any folding happened
         //
 
-        if (bAnyFold || map.Count() != 0) {
-            MapType::Iterator iter(map);
-
-            while (!iter.End()) {
-                TRef<TextureData> pdata = iter.Value();
+        if (bAnyFold || !map.empty()) {
+            for (const auto& entry : map) {
+                TRef<TextureData> pdata = entry.second;
 
                 if (pdata->m_count == 1) {
                     pgroupNew->AddGeo(pdata->m_pgeo);
@@ -1180,8 +1178,6 @@ public:
                     bAnyFold = true;
                     pgroupNew->AddGeo(pdata->m_ptextureGeo);
                 }
-
-                iter.Next();
             }
 
             if (bAnyFold) {

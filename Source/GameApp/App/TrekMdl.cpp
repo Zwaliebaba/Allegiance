@@ -13,7 +13,7 @@
 class SwitchValuePane : public ValuePane
 {
 protected:
-    TMap<int, TRef<Pane> >  m_mapPanes;
+    std::map<int, TRef<Pane> >  m_mapPanes;
     TRef<Pane>              m_pPaneCurrent;
     TRef<Pane>              m_pPaneDefault;
     int                     m_nValueCurrent;
@@ -41,7 +41,7 @@ public:
     {
         ZAssert(nPaneID != -1); // reserved
 
-        m_mapPanes.Set(nPaneID, pPane);
+        m_mapPanes[nPaneID] = pPane;
         UpdatePane();
     }
 
@@ -57,7 +57,7 @@ private:
     {
         TRef<Pane> pPane;
         
-        if (!m_mapPanes.Find(m_nValueCurrent, pPane))
+        if (!MapLookup::Find(m_mapPanes, m_nValueCurrent, pPane))
             pPane = m_pPaneDefault;
 
         if (pPane != m_pPaneCurrent)

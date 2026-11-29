@@ -17,7 +17,7 @@ private:
         float  m_startTime;
     };
 
-    typedef TList<DebrisData> DebrisDataList;
+    typedef std::list<DebrisData> DebrisDataList;
 
     DebrisDataList m_listData;
     TRef<Surface>  m_psurface;
@@ -67,26 +67,26 @@ public:
             // we jumped clear everything
             //
             
-            m_listData.SetEmpty();
+            m_listData.clear();
             length = 0;
         } else {
             //
             // remove any debris that are too far away from the ship
             //
 
-            DebrisDataList::Iterator iter(m_listData);
+            auto iter = m_listData.begin();
 
-            while (!iter.End()) {
-                DebrisData& data = iter.Value();
+            while (iter != m_listData.end()) {
+                DebrisData& data = *iter;
 
                 float time     = m_time - data.m_startTime;
                 float bright   = 1.0f - 0.25f * time * time;
                 float distance = (data.m_position - position).LengthSquared();
 
                 if (bright <= 0 || distance > 250000) {
-                    iter.Remove();
+                    iter = m_listData.erase(iter);
                 } else {
-                    iter.Next();
+                    ++iter;
                 }
             }
 
@@ -95,8 +95,8 @@ public:
             //
 
             while (length > 0) {
-                m_listData.PushFront();
-                DebrisData& data = m_listData.GetFront();
+                m_listData.emplace_front();
+                DebrisData& data = m_listData.front();
 
                 float angle    = random(0, 2 * pi);
                 float distance = maxDistance * sqrt(random(0, 1));
@@ -129,10 +129,10 @@ public:
         const Vector& position = GetCamera()->GetPosition();
         float scale = 0.1f / GetCamera()->GetFocus();
 
-        DebrisDataList::Iterator iter(m_listData);
+        auto iter = m_listData.begin();
 
-        while (!iter.End()) {
-            DebrisData& data = iter.Value();
+        while (iter != m_listData.end()) {
+            DebrisData& data = *iter;
 
             float time     = m_time - data.m_startTime;
             float bright   = 1.0f - 0.25f * time * time;
@@ -150,7 +150,7 @@ public:
                 );
             }
 
-            iter.Next();
+            ++iter;
         }
     }
 

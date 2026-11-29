@@ -253,6 +253,10 @@ void    CshipIGC::Update(Time now)
 {
     assert (GetCluster() != NULL);
 
+    // Killing the ship below can free it: the server deletes a dead drone at once, and the drone's
+    // CFSShip held what may be its last reference. Hold one until Update is done.
+    TRef<IshipIGC> pin = this;
+
     //Don't bother doing updates for times before the ship is created.
     Time    lastUpdate = GetMyLastUpdate();
 
@@ -407,7 +411,8 @@ void    CshipIGC::Update(Time now)
         }
     }
 
-    TmodelIGC<IshipIGC>::Update(now);
+    if (GetCluster() != nullptr)    // not terminated by a kill above
+        TmodelIGC<IshipIGC>::Update(now);
 }
 
 int         CshipIGC::Export(void* data) const

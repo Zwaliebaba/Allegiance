@@ -55,7 +55,7 @@ protected:
         EffectWindow(
             papp,
             strCommandLine,
-            GetWindowTitle(),
+            StrFromNullable(GetWindowTitle()),
             bStartFullscreen,
             rect,
             sizeMin

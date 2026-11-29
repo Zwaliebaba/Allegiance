@@ -263,8 +263,13 @@ public:
 
     // Count the asteroids 
 
-    TMap<AsteroidAbilityBitMask, int> mapSpecialAsteroids;
-    TMap<AsteroidAbilityBitMask, Surface*> mapSpecialAsteroidIcons;
+    // Each kind of special asteroid, highest capability mask first, as the icons have always been stacked
+    struct AsteroidTally
+    {
+      int count = 0;
+      Surface* icon = nullptr;
+    };
+    std::map<AsteroidAbilityBitMask, AsteroidTally, std::greater<AsteroidAbilityBitMask>> specialAsteroids;
 
     for (AsteroidLinkIGC* asteroidLink = pcluster->GetAsteroids()->first(); asteroidLink != nullptr; asteroidLink = asteroidLink->next())
     {
@@ -275,27 +280,21 @@ public:
       {
         // let it stand up and be counted.
 
-        int nCount = 0;
-
-        mapSpecialAsteroids.Find(aabm, nCount);
-        mapSpecialAsteroids.Set(aabm, nCount + 1);
-        mapSpecialAsteroidIcons.Set(aabm, static_cast<Surface*>(asteroidLink->data()->GetIcon()));
+        AsteroidTally& tally = specialAsteroids[aabm];
+        tally.count++;
+        tally.icon = static_cast<Surface*>(asteroidLink->data()->GetIcon());
       }
     }
 
     // draw the asteroids
 
-    TMap<AsteroidAbilityBitMask, int>::Iterator iterCount(mapSpecialAsteroids);
-    TMap<AsteroidAbilityBitMask, Surface*>::Iterator iterIcon(mapSpecialAsteroidIcons);
-
-    while (!iterCount.End())
+    for (const auto& entry : specialAsteroids)
     {
-      pcontext->DrawImage3D(iterIcon.Value(), Color::White(), false, ptNext);
-      pcontext->DrawString(pfont, Color::White(), ptNext + Point(iterIcon.Value()->GetSize().X() + 4, 0), StrFromInt(iterCount.Value()));
+      const AsteroidTally& tally = entry.second;
+      pcontext->DrawImage3D(tally.icon, Color::White(), false, ptNext);
+      pcontext->DrawString(pfont, Color::White(), ptNext + Point(tally.icon->GetSize().X() + 4, 0), StrFromInt(tally.count));
 
-      ptNext = ptNext - Point(0, iterIcon.Value()->GetSize().Y());
-      iterCount.Next();
-      iterIcon.Next();
+      ptNext = ptNext - Point(0, tally.icon->GetSize().Y());
     }
   }
 
@@ -339,7 +338,7 @@ public:
       Point ptStations(xBorder, yTop - 26);
 
       // draw sectorname
-      pcontext->DrawString(pfont, Color::White(), ptSectorName, ZString(m_pClusterSel->GetName()) + " Sector");
+      pcontext->DrawString(pfont, Color::White(), ptSectorName, StrFromNullable(m_pClusterSel->GetName()) + " Sector");
 
       // draw station icons c_cSidesMax
       {
@@ -424,7 +423,7 @@ public:
 
         if (cw > c_cwNoThreat)
         {
-          pcontext->DrawString(pfont, Color::White(), Point(0, 0), GetClusterWarningText(cw));
+          pcontext->DrawString(pfont, Color::White(), Point(0, 0), StrFromNullable(GetClusterWarningText(cw)));
         }
       }
     }
@@ -1189,7 +1188,7 @@ private:
 
       pfmDocked->stationID = pstation->GetObjectID();
 
-      trekClient.StartLockDown("Teleporting to " + ZString(pstation->GetName()) + "....", BaseClient::lockdownTeleporting);
+      trekClient.StartLockDown("Teleporting to " + StrFromNullable(pstation->GetName()) + "....", BaseClient::lockdownTeleporting);
 
       GetWindow()->TurnOffOverlayFlags(ofTeleportPane);
     }

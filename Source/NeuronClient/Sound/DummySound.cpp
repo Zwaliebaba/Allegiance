@@ -139,7 +139,7 @@ public:
 //
 class DummySoundEngineImpl : public ISoundEngine, public ISoundBufferSource
 {
-    TList<TRef<DummySoundInstance> > m_listPlayingSounds;
+    std::list<TRef<DummySoundInstance> > m_listPlayingSounds;
     TRef<IntegerEventSourceImpl> m_peventsourceUpdate;
     DWORD m_dwLastUpdateTime;
     TRef<ISoundBufferSource> m_pBufferSourceDelegate;
@@ -168,17 +168,17 @@ public:
         m_peventsourceUpdate->Trigger(dwUpdatePeriod);
 
         // loop through the sounds, deleting those that are no longer playing
-        TList<TRef<DummySoundInstance> >::Iterator iterSound(m_listPlayingSounds);
+        auto iterSound = m_listPlayingSounds.begin();
 
-        while (!iterSound.End())
+        while (iterSound != m_listPlayingSounds.end())
         {
-            if (iterSound.Value()->Update())
+            if ((*iterSound)->Update())
             {
-                iterSound.Next();
+                ++iterSound;
             }
             else
             {
-                iterSound.Remove();
+                iterSound = m_listPlayingSounds.erase(iterSound);
             }
         }
 
@@ -199,7 +199,7 @@ public:
     // number to use.)
     HRESULT GetNumPlayingVirtualBuffers(int& nBuffers) override
     {
-        nBuffers = m_listPlayingSounds.GetCount();
+        nBuffers = (int)m_listPlayingSounds.size();
 
         return S_OK;
     };
@@ -258,7 +258,7 @@ public:
     {
         DummySoundInstance* dummySound = new DummySoundInstance(bLooping, psource);
         psoundNew = (ISoundInstance*)dummySound;
-        m_listPlayingSounds.PushEnd(dummySound);
+        m_listPlayingSounds.push_back(dummySound);
         return S_OK;
     };
 
@@ -271,7 +271,7 @@ public:
     {
         DummySoundInstance* dummySound = new DummySoundInstance(true, psource);
         psoundNew = (ISoundInstance*)dummySound;
-        m_listPlayingSounds.PushEnd(dummySound);
+        m_listPlayingSounds.push_back(dummySound);
         return S_OK;
     };
 

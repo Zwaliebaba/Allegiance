@@ -583,12 +583,9 @@ MissionInfo::MissionInfo(DWORD dwCookie) :
 
 MissionInfo::~MissionInfo()
 {
-    TMapListWrapper<SideID, SideInfo*>::Iterator iterSideInfo(m_mapSideInfo);
-
-    while (!iterSideInfo.End())
+    for (const auto& entry : m_mapSideInfo.Items())
         {
-        delete iterSideInfo.Value();
-        iterSideInfo.Next();
+        delete entry.second;
         }
 }
 
@@ -744,12 +741,9 @@ int MissionInfo::GuaranteedPositions()
 
 void MissionInfo::PurgePlayers()
 {
-    TMapListWrapper<SideID, SideInfo*>::Iterator iterSideInfo(m_mapSideInfo);
-
-    while (!iterSideInfo.End())
+    for (const auto& entry : m_mapSideInfo.Items())
         {
-        delete iterSideInfo.Value();
-        iterSideInfo.Next();
+        delete entry.second;
         }
 
     m_mapSideInfo.SetEmpty();
@@ -1045,12 +1039,9 @@ BaseClient::BaseClient(void)
 BaseClient::~BaseClient(void)
 {
     CoUninitialize();
-    TMapListWrapper<DWORD, MissionInfo*>::Iterator iterMissions(m_mapMissions);
-
-    while (!iterMissions.End())
+    for (const auto& entry : m_mapMissions.Items())
     {
-        delete iterMissions.Value();
-        iterMissions.Next();
+        delete entry.second;
     }
 
     if (m_pMissionInfo)
@@ -1106,7 +1097,7 @@ void    BaseClient::Reinitialize(Time timeNow)
     m_pshipLastSender = nullptr;
     m_moneyLastRequest = 0;
 
-    m_mapBucketStatusArray.SetEmpty();
+    m_mapBucketStatusArray.clear();
     m_listPlayers.purge(true);
     m_chatList.purge(true);
 
@@ -1194,7 +1185,7 @@ HRESULT BaseClient::ConnectToServer(ConnectInfo & ci, DWORD dwCookie, Time now, 
         SetMessageType(c_mtGuaranteed);
         BEGIN_PFM_CREATE(m_fm, pfmLogon, C, LOGONREQ)
             FM_VAR_PARM(ci.szName, CB_ZTS)
-            FM_VAR_PARM(StrScramble(m_strCDKey, bStandalonePrivate ? "corrupt wave file" : ci.szName).c_str(), CB_ZTS)
+            FM_VAR_PARM(StrScramble(m_strCDKey, StrFromNullable(bStandalonePrivate ? "corrupt wave file" : ci.szName)).c_str(), CB_ZTS)
             FM_VAR_PARM(szPassword, CB_ZTS)
         END_PFM_CREATE
         pfmLogon->fedsrvVer = MSGVER;
@@ -1236,11 +1227,9 @@ HRESULT BaseClient::ConnectToLobby(ConnectInfo * pci) // pci is NULL if reloggin
 
     assert(m_fLoggedOnToLobby == false);
     
-    TMapListWrapper<DWORD, MissionInfo*>::Iterator iterMissions(m_mapMissions);
-    while (!iterMissions.End())
+    for (const auto& entry : m_mapMissions.Items())
     {
-        delete iterMissions.Value();
-        iterMissions.Next();
+        delete entry.second;
     }
     m_mapMissions.SetEmpty();
     hr = m_fmLobby.JoinSession(c_appLobbyClients, m_ci.strServer.c_str(), m_ci.szName);
@@ -1254,7 +1243,7 @@ HRESULT BaseClient::ConnectToLobby(ConnectInfo * pci) // pci is NULL if reloggin
 
         // Let's formally announce ourselves to the server
         BEGIN_PFM_CREATE(m_fmLobby, pfmLogon, C, LOGON_LOBBY)
-            FM_VAR_PARM(StrScramble(m_strCDKey, szEncryptionKey).c_str(), CB_ZTS)
+            FM_VAR_PARM(StrScramble(m_strCDKey, StrFromNullable(szEncryptionKey)).c_str(), CB_ZTS)
         END_PFM_CREATE
         pfmLogon->verLobby = LOBBYVER;
         pfmLogon->dwTime = dwTime;
@@ -1272,12 +1261,12 @@ HRESULT BaseClient::ConnectToLobby(ConnectInfo * pci) // pci is NULL if reloggin
 }
 
 
-void BaseClient::FindStandaloneServersByName(const char* szName, TList<TRef<LANServerInfo> >& listResults)
+void BaseClient::FindStandaloneServersByName(const char* _name, std::vector<TRef<LANServerInfo> >& _results)
 {
-    listResults.SetEmpty();
-    m_plistFindServerResults = &listResults;
+    _results.clear();
+    m_plistFindServerResults = &_results;
 
-    m_fm.EnumSessions(c_appGameServerPrivate, szName);
+    m_fm.EnumSessions(c_appGameServerPrivate, _name);
 
     m_plistFindServerResults = nullptr;
 };
@@ -1781,8 +1770,8 @@ HRESULT BaseClient::OnSessionLost(FedMessaging * pthis)
 
 void BaseClient::OnSessionFound(FedMessaging * pthis, FMSessionDesc * pSessionDesc)
 {
-    m_plistFindServerResults->PushEnd(
-        new LANServerInfo(pSessionDesc->GetInstance(), pSessionDesc->GetGameName(), 
+    m_plistFindServerResults->push_back(
+        new LANServerInfo(pSessionDesc->GetInstance(), StrFromNullable(pSessionDesc->GetGameName()), 
             pSessionDesc->GetNumPlayers(), pSessionDesc->GetMaxPlayers())
         );
 }
@@ -2118,43 +2107,43 @@ BallotInfo* BaseClient::GetCurrentBallot()
     Time now = Time::Now();
 
     // remove any expired ballots before the first valid ballot
-    while (!m_listBallots.IsEmpty() && m_listBallots.GetFront().GetBallotExpirationTime() < now)
-        m_listBallots.PopFront();
+    while (!m_listBallots.empty() && m_listBallots.front().GetBallotExpirationTime() < now)
+        m_listBallots.pop_front();
 
-    if (m_listBallots.IsEmpty())
+    if (m_listBallots.empty())
         return nullptr;
     else
-        return &(m_listBallots.GetFront());
+        return &(m_listBallots.front());
 }
 
 void BaseClient::Vote(bool bAgree)
 {
-    if (!m_listBallots.IsEmpty())
+    if (!m_listBallots.empty())
     {
         // compose a vote message
         SetMessageType(c_mtGuaranteed);
         BEGIN_PFM_CREATE(m_fm, pfmVote, C, VOTE)
         END_PFM_CREATE
 
-        pfmVote->ballotID = m_listBallots.GetFront().GetBallotID();
+        pfmVote->ballotID = m_listBallots.front().GetBallotID();
         pfmVote->bAgree = bAgree;
 
-        m_listBallots.PopFront();
+        m_listBallots.pop_front();
     }
 }
 
 void BaseClient::SkipCurrentBallot()
 {
-    if (!m_listBallots.IsEmpty())
+    if (!m_listBallots.empty())
     {
-        m_listBallots.PopFront();
+        m_listBallots.pop_front();
     }
 }
 
 Money BaseClient::GetBucketStatus(StationID stationID, short iBucket)
 {
     TRef<BucketStatusArray> prgStatus;
-    if (m_mapBucketStatusArray.Find(stationID, prgStatus))
+    if (MapLookup::Find(m_mapBucketStatusArray, stationID, prgStatus))
         return (*prgStatus)[iBucket];
     else
         return 0;
@@ -2356,10 +2345,9 @@ void BaseClient::RestoreSquadMemberships(const char* szCharacterName)
 
 bool BaseClient::HasPlayerSquad(MissionInfo* pMission)
 {
-    for (TList<SquadMembership>::Iterator iterSquad(m_squadmemberships);
-        !iterSquad.End(); iterSquad.Next())
+    for (const SquadMembership& squad : m_squadmemberships)
     {
-        if (pMission->HasSquad(iterSquad.Value().GetID()))
+        if (pMission->HasSquad(squad.GetID()))
             return true;
     }
 
@@ -2368,13 +2356,9 @@ bool BaseClient::HasPlayerSquad(MissionInfo* pMission)
 
 void BaseClient::SendAllMissions(IClientEventSink* pSink)
 {
-    TMapListWrapper<DWORD, MissionInfo*>::Iterator iterMissions(m_mapMissions);
-    MissionInfo* pMissionInfo;
-    while (!iterMissions.End())
+    for (const auto& entry : m_mapMissions.Items())
         {
-        pMissionInfo = iterMissions.Value();
-        pSink->OnAddMission(pMissionInfo);
-        iterMissions.Next();
+        pSink->OnAddMission(entry.second);
         }
 }
 
@@ -3351,7 +3335,7 @@ void BaseClient::OnQuitSide()
     m_pCoreIGC->ResetMission();
 
     // nuke any pending votes
-    m_listBallots.SetEmpty();
+    m_listBallots.clear();
 };
 
 
@@ -3811,13 +3795,13 @@ void BaseClient::BoardShip(IshipIGC*  pship)
     if (pship)
     {
         assert(GetShip()->GetParentShip() == NULL);
-        StartLockDown("Boarding " + ZString(pship->GetName()) + "'s ship....", lockdownTeleporting);
+        StartLockDown("Boarding " + StrFromNullable(pship->GetName()) + "'s ship....", lockdownTeleporting);
     }
     else
     {
         IshipIGC* pshipParent = GetShip()->GetParentShip();
         assert(pshipParent);
-        StartLockDown("Disembarking from " + ZString(pshipParent->GetName()) + "'s ship....", lockdownTeleporting);
+        StartLockDown("Disembarking from " + StrFromNullable(pshipParent->GetName()) + "'s ship....", lockdownTeleporting);
     }
 }
 
