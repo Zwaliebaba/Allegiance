@@ -29,7 +29,8 @@ HRESULT         CpartTypeIGC::Initialize(ImissionIGC*   pMission,
     {
         //Note ... we need to allocate & copy the DataHullTypeIGC + the variable length fields
         m_dataSize = dataSize;
-        m_data = (DataPartTypeIGC*)(new char [m_dataSize]);
+        m_storage = std::make_unique<char[]>(m_dataSize);
+        m_data = (DataPartTypeIGC*)m_storage.get();
         assert (m_data);
         memcpy(m_data, data, m_dataSize);
 

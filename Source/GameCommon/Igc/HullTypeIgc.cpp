@@ -28,7 +28,8 @@ HRESULT         ChullTypeIGC::Initialize(ImissionIGC* pMission,
 	ZRetailAssert (data && (dataSize >= sizeof(DataHullTypeIGC)));
 
     //Note ... we need to allocate & copy the DataHullTypeIGC + the variable length fields
-    m_data = (DataHullTypeIGC*)(new char [dataSize]);
+    m_storage = std::make_unique<char[]>(dataSize);
+    m_data = (DataHullTypeIGC*)m_storage.get();
     assert (m_data);
     memcpy(m_data, data, dataSize);
 

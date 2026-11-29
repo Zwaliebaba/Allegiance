@@ -28,11 +28,6 @@ class   CpartTypeIGC : public IpartTypeIGC
         {
         }
 
-        ~CpartTypeIGC(void)
-        {
-            delete [] m_data;
-        }
-
 // IbaseIGC
         HRESULT                 Initialize(ImissionIGC* pMission, Time now, const void* data, int dataSize) override;
         void                    Terminate(void) override;
@@ -131,7 +126,8 @@ class   CpartTypeIGC : public IpartTypeIGC
     private:
         ImissionIGC*        m_pMission;
         TRef<IpartTypeIGC>  m_pptSuccessor;
-        DataPartTypeIGC*    m_data;
+        DataPartTypeIGC*    m_data;             // a view of m_storage
+        std::unique_ptr<char[]> m_storage;      // the data and its variable-length fields, as imported
         int                 m_dataSize;
 };
 

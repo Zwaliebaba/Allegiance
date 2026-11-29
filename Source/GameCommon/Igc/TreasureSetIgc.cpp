@@ -46,7 +46,8 @@ HRESULT     CtreasureSetIGC::Initialize(ImissionIGC* pMission, Time now, const v
     }
     assert (size >= dataSize);
 
-    m_data = (DataTreasureSetIGC*)(new char [size]);
+    m_storage = std::make_unique<char[]>(size);
+    m_data = (DataTreasureSetIGC*)m_storage.get();
     memcpy(m_data, data, dataSize);
 
     m_totalTreasureChance = 0;

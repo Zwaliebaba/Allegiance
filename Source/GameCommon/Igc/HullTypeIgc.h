@@ -27,11 +27,6 @@ class       ChullTypeIGC : public IhullTypeIGC
         {
         }
 
-        ~ChullTypeIGC(void)
-        {
-            delete [] (char*)m_data;
-        }
-
     public:
     // IbaseIGC
         HRESULT Initialize(ImissionIGC* pMission, Time now, const void* data, int dataSize) override;
@@ -397,7 +392,8 @@ class       ChullTypeIGC : public IhullTypeIGC
         ImissionIGC*        m_pMission;
         TRef<IhullTypeIGC>  m_phtSuccessor;
         TRef<IObject>       m_poIcon;
-        DataHullTypeIGC*    m_data;
+        DataHullTypeIGC*    m_data;             // a view of m_storage
+        std::unique_ptr<char[]> m_storage;      // the data and its variable-length fields, as imported
         PartTypeListIGC     m_preferredPartTypes;
         Vector              m_cockpit;
         Vector              m_positionWeapons[c_maxMountedWeapons];
