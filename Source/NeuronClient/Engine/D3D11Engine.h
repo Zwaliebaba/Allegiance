@@ -171,7 +171,7 @@ struct D3D11Stats {
     int textureUploads;   // texture cache refreshes
     int draws2D;
     int draws3D;
-    int m_scenes;           // 3D layers drawn through an HDR scene target
+    int scenes;           // 3D layers drawn through an HDR scene target
 
     //
     // What the 3D draws stream to the GPU: the vertices, indices and

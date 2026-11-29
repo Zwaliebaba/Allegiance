@@ -1624,7 +1624,7 @@ public:
         ID3D11ShaderResourceView* pnull[2] = { nullptr, nullptr };
         pcontext->PSSetShaderResources(0, 2, pnull);
 
-        g_d3d11Stats.m_scenes++;
+        g_d3d11Stats.scenes++;
     }
 
     //
