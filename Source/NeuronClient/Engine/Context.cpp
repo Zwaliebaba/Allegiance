@@ -50,7 +50,6 @@ class StateChangeColor                 : public StateChange { public: StateChang
 class StateChangeAmbientLevel          : public StateChange { public: StateChangeAmbientLevel         () : StateChange(0x010000) {} };
 class StateChangeLineWidth             : public StateChange { public: StateChangeLineWidth            () : StateChange(0x020000) {} };
 class StateChangeColorKey              : public StateChange { public: StateChangeColorKey             () : StateChange(0x040000) {} };
-class StateChangeDeformation           : public StateChange { public: StateChangeDeformation          () : StateChange(0x080000) {} };
 class StateChangeAll                   : public StateChange { public: StateChangeAll                  () : StateChange(0xffffff) {} };
 
 const StateChange stCommon =
@@ -65,7 +64,6 @@ public:
     TRef<State>       m_pnext;
     TRef<Material>    m_pmaterial;
     TRef<Surface>     m_psurfaceTexture;
-    TRef<Deformation> m_pdeform;
 
     Matrix            m_mat;
     Matrix            m_matPerspective;
@@ -965,7 +963,6 @@ public:
     CullMode             GetCullMode()              const override { return m_pstateDevice->m_cullMode              ; }
     Surface*             GetTexture()               const override { return m_pstateDevice->m_psurfaceTexture       ; }
     Material*            GetMaterial()              const override { return m_pstateDevice->m_pmaterial             ; }
-    Deformation*         GetDeformation()           const override { return m_pstateDevice->m_pdeform               ; }
 
     //////////////////////////////////////////////////////////////////////////////
     //
@@ -1115,17 +1112,6 @@ public:
         );
     }
 
-    void SetDeformation(Deformation* pdeform, bool bOverride) override
-    {
-        DoSetState(
-            TRef<Deformation>(pdeform),
-            m_pstateDevice->m_pdeform,
-            m_pstate->m_pdeform,
-            bOverride,
-            StateChangeDeformation()
-        );
-    }
-
     void SetLineWidth(float width, bool bOverride = false) override
     {
         DoSetState(
@@ -1162,10 +1148,6 @@ public:
         }
 
         if (maskChanges.Test(stUncommon)) {
-            if (maskChanges.Test(StateChangeDeformation())) {
-                m_pdevice3D->SetDeformation(m_pstateDevice->m_pdeform);
-            }
-
             if (maskChanges.Test(StateChangePerspectiveMatrix())) {
                 m_pdevice3D->SetPerspectiveMatrix(m_pstateDevice->m_matPerspective);
             }
@@ -1244,10 +1226,6 @@ public:
         }
 
         if (maskChanges.Test(stUncommon)) {
-            if (maskChanges.Test(StateChangeDeformation())) {
-                m_pstateDevice->m_pdeform = m_pstate->m_pdeform;
-            }
-
             if (maskChanges.Test(StateChangeClipPlanes())) {
                 while (m_pstateDevice->m_countClipPlanes > m_pstate->m_countClipPlanes) {
                     m_pdevice3D->RemoveClipPlane(0);

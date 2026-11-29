@@ -392,7 +392,7 @@ Known gaps:
 
 #### Rendering, stage 4: retained geometry and one renderer (planned)
 
-Status: a design, nothing implemented. Stages 1 to 3 replaced what sat under the DirectX 6 engine and kept its
+Status: a design; step 2 is done, the rest is not started. Stages 1 to 3 replaced what sat under the DirectX 6 engine and kept its
 shape: `Context` keeps a state stack, `Device3D` mirrors it and hands each draw to the `Rasterizer`, and the
 rasterizer streams every vertex to the GPU again on every frame. Stage 4 changes that shape.
 
@@ -428,7 +428,7 @@ Order of work, each step shippable on its own:
 | Step | What | Why |
 |---|---|---|
 | 1. Measure | The frame-rate overlay gains the bytes streamed per frame (vertices, indices, constants) and the CPU time from `Context` to the D3D11 calls. Record them on the heaviest scenes (a full sector battle, an asteroid field, the command view). Add a CI render test: `mdlc`-loaded geometry drawn through WARP into an off-screen target, compared with a stored image at a tolerance | The go/no-go for steps 4 and 5, and the first CI check that anything draws at all |
-| 2. Deformation out | Delete `Deformation`, `SetDeformation`/`GetDeformation` at every level, `TransformDeformClip` and the triangle half of `Device3D`'s CPU transform, lighting and clipping | Unreachable today (above) |
+| 2. Deformation out (done) | Delete `Deformation`, `SetDeformation`/`GetDeformation` at every level, `TransformDeformClip` and the triangle half of `Device3D`'s CPU transform, lighting and clipping | Was unreachable (above). Done: with it went the triangle clipper (`ClipTriangles`, both `ClipPolygonToPlane`, `ClipPolygonToPlanes`, `TranslateIntersection`, `CalculateIntersection`, `StoreTriangle`), `UseShaderTL` and the never-called `StoreVertex`; 519 lines removed, 12 added (`git diff --stat`). Model triangles now always go to the shader |
 | 3. Points and wide lines on the GPU | Both expanded into quads in the vertex shader from `SV_VertexID`, in clip space, after the same transform as triangles. Then the rest of the CPU transform, lighting and clipping goes, and `Device3D` is left building `TransformAndLight` from its matrix and light state | The last callers of the CPU path. Screen-space callers (decals, particles, engine trails) keep `VertexScreen` |
 | 4. Streaming without renaming | A ring buffer for dynamic vertices and indices: `D3D11_MAP_WRITE_NO_OVERWRITE` while there is room, `WRITE_DISCARD` only on wrap. Constants likewise, through one larger buffer and `VSSetConstantBuffers1` offsets (D3D11.1) | One discard per draw makes the driver rename the buffer each time. This only pays if step 1 shows streaming matters |
 | 5. Resident meshes | `TMeshGeo` creates an immutable vertex and index buffer on first draw and draws through them; dynamic geometry stays streamed. Device loss drops them, as it drops the texture cache, through the device's generation counter. Deferred blended draws record the mesh, not a copy of its vertices | Removes the per-frame copy of static geometry. Its memory cost (all loaded meshes resident) is measured as part of this step |
