@@ -228,7 +228,7 @@ source's own header stays). The old projects' `WINTREK`, `FEDSRV`, `IGC_SHIP`, `
 
 | Subsystem | Today | Target |
 |---|---|---|
-| Rendering | DirectDraw 4 + Direct3D 3 (DirectX 6), software rasterizer | D3D11 backend. Stage 1 (below): a D3D11 rasterizer with the engine's CPU transform and lighting. Stage 2: transform and lighting in shaders. Stage 3: HDR, MSAA, bloom, per-pixel lighting and native widescreen |
+| Rendering | DirectDraw 4 + Direct3D 3 (DirectX 6), software rasterizer | D3D11 backend. Stage 1 (below): a D3D11 rasterizer with the engine's CPU transform and lighting. Stage 2: transform and lighting in shaders. Stage 3: HDR, MSAA, bloom, per-pixel lighting and native widescreen. Stage 4 (planned): GPU-resident meshes and one renderer class |
 | Input | DirectInput 2/7 | Done: DirectInput 8 for the mouse only, the keyboard through window messages; physical joysticks and force feedback removed (see "Input" below) |
 | Audio | DirectSound / DS3D | Done: XAudio2 2.9 (in Windows 10 and later) with X3DAudio for the pan and doppler; on headphones a parametric head model, plus a distance low-pass and station reverb (see "Sound: 3D audio for headphones" below) |
 | Music | Audio-CD tracks through MCI (`redbooksound.cpp`) | Done: the same `IDiskPlayer` interface plays the WAVs from `Artwork/Music` (copied to `out\Artwork\Music` by `Art.proj`; CD track n is line n - 1 of `tracks.lst`) through the Media Foundation Media Engine, audio only. The music gain sets the player's volume instead of the system mixer's CD line |
@@ -389,6 +389,59 @@ Known gaps:
 - **HUD scale.** The HUD and fonts are drawn at their pixel size, so at 4K they are small. Scaling the UI is a separate change.
 - **Competitive balance.** Hor+ shows 21:9 players more of the sector than 4:3 players.
 - **Not done.** Tearing and VRR without vsync, and specular or emissive maps (the art has none).
+
+#### Rendering, stage 4: retained geometry and one renderer (planned)
+
+Status: a design, nothing implemented. Stages 1 to 3 replaced what sat under the DirectX 6 engine and kept its
+shape: `Context` keeps a state stack, `Device3D` mirrors it and hands each draw to the `Rasterizer`, and the
+rasterizer streams every vertex to the GPU again on every frame. Stage 4 changes that shape.
+
+Decisions:
+
+- **Scope.** Structure, not looks. Meshes stay on the GPU, `Device3D`'s CPU transform path goes, and the
+  `Rasterizer` interface and its one implementation become one concrete class, `SceneRenderer`. The frame
+  should look the same as in stage 3.
+- **Gate.** Stage 2 found the game already running smoothly, so the performance half of this has to be
+  measured before it is built. Step 1 below decides whether steps 4 and 5 are worth doing now. The clean-up
+  steps (2, 3 and 6) are worth doing either way.
+- **Verification.** CI builds. Step 1 also proposes the first test in CI that renders: an MDL model drawn
+  through WARP. Everything else is checked by hand against stage 3.
+
+What the code shows (read, not measured):
+
+- **Every draw re-uploads.** `D3D11RasterizerImpl::Draw` maps the one shared vertex buffer and the one shared
+  index buffer with `D3D11_MAP_WRITE_DISCARD` for each draw, and a model draw does the same with the
+  transform-and-light constants. A hull is copied out of its `TMeshGeo` every frame, and copied once more
+  when a blended draw is deferred (`DeferredDraw::m_vvertex`).
+- **Meshes are immutable.** `TMeshGeo` owns its vertex and index arrays. `ApplyTransform` and `Combine`
+  build new meshes; nothing changes one after it is created. Stage 2 kept streaming because a
+  per-mesh GPU cache "would need ownership the geometry API doesn't give". It doesn't: the mesh can own
+  its buffers the way it owns its arrays.
+- **Deformation is dead.** Nothing calls `Context::SetDeformation`, in the source or in the art, so
+  `Device3D::UseShaderTL()` is always true and model triangles never take the CPU path. Two callers still
+  do: points (`DrawPoints`, plotted without texture, blending or z) and lines wider than one pixel
+  (`DrawLinesWithPolygons`).
+- **Indices are 16-bit** (`MeshIndex` is a `WORD`), so a mesh holds at most 65,536 vertices, as now.
+
+Order of work, each step shippable on its own:
+
+| Step | What | Why |
+|---|---|---|
+| 1. Measure | The frame-rate overlay gains the bytes streamed per frame (vertices, indices, constants) and the CPU time from `Context` to the D3D11 calls. Record them on the heaviest scenes (a full sector battle, an asteroid field, the command view). Add a CI render test: `mdlc`-loaded geometry drawn through WARP into an off-screen target, compared with a stored image at a tolerance | The go/no-go for steps 4 and 5, and the first CI check that anything draws at all |
+| 2. Deformation out | Delete `Deformation`, `SetDeformation`/`GetDeformation` at every level, `TransformDeformClip` and the triangle half of `Device3D`'s CPU transform, lighting and clipping | Unreachable today (above) |
+| 3. Points and wide lines on the GPU | Both expanded into quads in the vertex shader from `SV_VertexID`, in clip space, after the same transform as triangles. Then the rest of the CPU transform, lighting and clipping goes, and `Device3D` is left building `TransformAndLight` from its matrix and light state | The last callers of the CPU path. Screen-space callers (decals, particles, engine trails) keep `VertexScreen` |
+| 4. Streaming without renaming | A ring buffer for dynamic vertices and indices: `D3D11_MAP_WRITE_NO_OVERWRITE` while there is room, `WRITE_DISCARD` only on wrap. Constants likewise, through one larger buffer and `VSSetConstantBuffers1` offsets (D3D11.1) | One discard per draw makes the driver rename the buffer each time. This only pays if step 1 shows streaming matters |
+| 5. Resident meshes | `TMeshGeo` creates an immutable vertex and index buffer on first draw and draws through them; dynamic geometry stays streamed. Device loss drops them, as it drops the texture cache, through the device's generation counter. Deferred blended draws record the mesh, not a copy of its vertices | Removes the per-frame copy of static geometry. Its memory cost (all loaded meshes resident) is measured as part of this step |
+| 6. One renderer | `Rasterizer` and `D3D11RasterizerImpl` become one concrete class, `SceneRenderer` (`SceneRenderer.h`/`.cpp`), without virtual calls or a factory. The file is renamed in a commit of its own. Whether `Device3D` keeps an interface (`IDevice3D` also has one implementation) is decided after step 3, when it is small enough to see | Ends the single-implementation seams left over from the HAL/software choice, and the `Impl` suffix (R2) |
+
+Not in this stage: deferred contexts or multithreaded submission, Direct3D 12, instancing of repeated
+meshes (asteroids, identical hulls; a candidate once meshes are resident), and the HUD scale.
+
+To decide during the stage:
+
+- The step 1 numbers and what they mean for steps 4 and 5.
+- How the CI render test compares images, given that WARP and GPUs rasterize differently. It compares WARP
+  with WARP only, so a stored image works if the tolerance absorbs WARP version changes.
 
 #### Sound: 3D audio for headphones
 
