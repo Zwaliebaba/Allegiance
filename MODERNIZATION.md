@@ -377,7 +377,8 @@ To check when testing:
 - Menu screens: pillarboxed and sharp at 1080p, 1440p and 4K.
 - The look: hull shading and highlights, engine and weapon glow, explosions, alephs, cloaked ships
   (blended draws), the loadout and hangar ship previews (panes keyed on black), the target display.
-- MSAA edges on hulls and on colour-keyed cut-outs. Alpha-to-coverage is not used, so cut-outs stay aliased.
+- MSAA edges on hulls and on colour-keyed cut-outs. Stage 3 left cut-outs aliased; alpha to coverage came
+  later (see "Alpha beyond the cut-out").
 - Frame pacing: input lag and smoothness, and that vsync still holds the frame rate.
 - Device reset (for example a driver update or switching GPU) during combat.
 - Depth: distant stations, asteroids and ships against each other (no z-fighting), and decals, particles
