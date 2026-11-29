@@ -112,7 +112,7 @@ class ChatListPaneImpl :    public ChatListPane,
 private:
     TRef<ListPaneOld>      m_pListPane;
     WinPoint               m_ptItemSize;
-    TList<ChatTarget>      m_listChannels;
+    std::vector<ChatTarget> m_listChannels;
     TRef<IKeyboardInput>   m_keyboardDelegate;
     TRef<IZEventTarget>     m_targetAutoscrollOn;
     bool                   m_bAutoscroll;
@@ -274,19 +274,19 @@ public:
         {
             return false;
         }
-        if (m_listChannels.IsEmpty())
+        if (m_listChannels.empty())
         {
             return true;
         }
         else
         {
-            TList<ChatTarget>::Iterator iter(m_listChannels);
+            auto iter = m_listChannels.begin();
             
-            while (!iter.End()) 
+            while (iter != m_listChannels.end()) 
             {
-                if (iter.Value() == pchatInfo->GetChatTarget())
+                if (*iter == pchatInfo->GetChatTarget())
                     return true;
-                iter.Next();
+                ++iter;
             }
         }
 
@@ -311,19 +311,21 @@ public:
 
     void AddChannel(ChatTarget channel) override
     {
-        m_listChannels.PushEnd(channel);
+        m_listChannels.push_back(channel);
         UpdateContents();
     }
 
     void RemoveChannel(ChatTarget channel) override
     {
-        m_listChannels.Remove(channel);
+        auto found = std::find(m_listChannels.begin(), m_listChannels.end(), channel);
+        if (found != m_listChannels.end())
+            m_listChannels.erase(found);
         UpdateContents();
     }
 
     void ResetChannels() override
     {
-        m_listChannels.SetEmpty();
+        m_listChannels.clear();
         UpdateContents();
     }
 

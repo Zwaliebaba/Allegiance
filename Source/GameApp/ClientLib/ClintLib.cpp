@@ -1261,12 +1261,12 @@ HRESULT BaseClient::ConnectToLobby(ConnectInfo * pci) // pci is NULL if reloggin
 }
 
 
-void BaseClient::FindStandaloneServersByName(const char* szName, TList<TRef<LANServerInfo> >& listResults)
+void BaseClient::FindStandaloneServersByName(const char* _name, std::vector<TRef<LANServerInfo> >& _results)
 {
-    listResults.SetEmpty();
-    m_plistFindServerResults = &listResults;
+    _results.clear();
+    m_plistFindServerResults = &_results;
 
-    m_fm.EnumSessions(c_appGameServerPrivate, szName);
+    m_fm.EnumSessions(c_appGameServerPrivate, _name);
 
     m_plistFindServerResults = nullptr;
 };
@@ -1770,7 +1770,7 @@ HRESULT BaseClient::OnSessionLost(FedMessaging * pthis)
 
 void BaseClient::OnSessionFound(FedMessaging * pthis, FMSessionDesc * pSessionDesc)
 {
-    m_plistFindServerResults->PushEnd(
+    m_plistFindServerResults->push_back(
         new LANServerInfo(pSessionDesc->GetInstance(), pSessionDesc->GetGameName(), 
             pSessionDesc->GetNumPlayers(), pSessionDesc->GetMaxPlayers())
         );
@@ -2107,36 +2107,36 @@ BallotInfo* BaseClient::GetCurrentBallot()
     Time now = Time::Now();
 
     // remove any expired ballots before the first valid ballot
-    while (!m_listBallots.IsEmpty() && m_listBallots.GetFront().GetBallotExpirationTime() < now)
-        m_listBallots.PopFront();
+    while (!m_listBallots.empty() && m_listBallots.front().GetBallotExpirationTime() < now)
+        m_listBallots.pop_front();
 
-    if (m_listBallots.IsEmpty())
+    if (m_listBallots.empty())
         return nullptr;
     else
-        return &(m_listBallots.GetFront());
+        return &(m_listBallots.front());
 }
 
 void BaseClient::Vote(bool bAgree)
 {
-    if (!m_listBallots.IsEmpty())
+    if (!m_listBallots.empty())
     {
         // compose a vote message
         SetMessageType(c_mtGuaranteed);
         BEGIN_PFM_CREATE(m_fm, pfmVote, C, VOTE)
         END_PFM_CREATE
 
-        pfmVote->ballotID = m_listBallots.GetFront().GetBallotID();
+        pfmVote->ballotID = m_listBallots.front().GetBallotID();
         pfmVote->bAgree = bAgree;
 
-        m_listBallots.PopFront();
+        m_listBallots.pop_front();
     }
 }
 
 void BaseClient::SkipCurrentBallot()
 {
-    if (!m_listBallots.IsEmpty())
+    if (!m_listBallots.empty())
     {
-        m_listBallots.PopFront();
+        m_listBallots.pop_front();
     }
 }
 
@@ -2345,10 +2345,9 @@ void BaseClient::RestoreSquadMemberships(const char* szCharacterName)
 
 bool BaseClient::HasPlayerSquad(MissionInfo* pMission)
 {
-    for (TList<SquadMembership>::Iterator iterSquad(m_squadmemberships);
-        !iterSquad.End(); iterSquad.Next())
+    for (const SquadMembership& squad : m_squadmemberships)
     {
-        if (pMission->HasSquad(iterSquad.Value().GetID()))
+        if (pMission->HasSquad(squad.GetID()))
             return true;
     }
 
@@ -3336,7 +3335,7 @@ void BaseClient::OnQuitSide()
     m_pCoreIGC->ResetMission();
 
     // nuke any pending votes
-    m_listBallots.SetEmpty();
+    m_listBallots.clear();
 };
 
 

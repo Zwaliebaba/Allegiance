@@ -94,7 +94,7 @@ public:
 namespace 
 {
     bool bGameTypesInitialized = false;
-    TList<TRef<GameType> > listGameTypes;
+    std::vector<TRef<GameType> > g_gameTypes;
 
     void VerifyGameTypeInitialization()
     {
@@ -104,27 +104,27 @@ namespace
             pNewGameType = new GameTypeImpl(
                 "Conquest", true, false, true, c_cUnlimitedLives, 0, 100, 0, 0, 0, 100, 0, c_mmHiLo
                 );
-            listGameTypes.PushEnd(pNewGameType);
+            g_gameTypes.push_back(pNewGameType);
 
             pNewGameType = new GameTypeImpl(
                 "Death Match", false, true, false, c_cUnlimitedLives, 0, 0, 0, 0, 20, 100, 0, c_mmBrawl
                 );
-            listGameTypes.PushEnd(pNewGameType);
+            g_gameTypes.push_back(pNewGameType);
 
             pNewGameType = new GameTypeImpl(
                 "Capture the Flag", false, true, true, c_cUnlimitedLives, 0, 0, 10, 0, 0, 100, 0, c_mmHiLo
                 );
-            listGameTypes.PushEnd(pNewGameType);
+            g_gameTypes.push_back(pNewGameType);
 
             pNewGameType = new GameTypeImpl(
                 "Artifacts", true, false, true, c_cUnlimitedLives, 0, 0, 0, 10, 0, 100, 0, c_mmPinWheel
                 );
-            listGameTypes.PushEnd(pNewGameType);
+            g_gameTypes.push_back(pNewGameType);
 
             pNewGameType = new GameTypeImpl(
                 "Territorial", true, false, true, c_cUnlimitedLives, 0, 0, 0, 0, 0, 70, 0, c_mmGrid
                 );
-            listGameTypes.PushEnd(pNewGameType);
+            g_gameTypes.push_back(pNewGameType);
 
             bGameTypesInitialized = true;
         }
@@ -135,22 +135,19 @@ namespace
 TRef<GameType> GameType::FindType(const MissionParams& misparams)
 {
     VerifyGameTypeInitialization();
-    TList<TRef<GameType> >::Iterator gameTypesIter(listGameTypes);
-
-    while (!gameTypesIter.End())
+    for (const TRef<GameType>& pgameType : g_gameTypes)
     {
-        if (gameTypesIter.Value()->IsGameType(misparams))
+        if (pgameType->IsGameType(misparams))
         {
-            return gameTypesIter.Value();
+            return pgameType;
         }
-        gameTypesIter.Next();
     }
 
     return nullptr;
 }
 
-TList<TRef<GameType> >& GameType::GetGameTypes()
+std::vector<TRef<GameType> >& GameType::GetGameTypes()
 {
     VerifyGameTypeInitialization();
-    return listGameTypes;
+    return g_gameTypes;
 }

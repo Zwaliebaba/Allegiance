@@ -1340,40 +1340,40 @@ private:
     };
 
     class CommandMap {
-    public:
-        TList<KeyMapping>    m_listKeyMapping;
-        TList<ButtonMapping> m_listButtonMapping;
+        std::list<KeyMapping>    m_listKeyMapping;
+        std::list<ButtonMapping> m_listButtonMapping;
 
+    public:
         void Clear()
         {
-            m_listKeyMapping.SetEmpty();
-            m_listButtonMapping.SetEmpty();
+            m_listKeyMapping.clear();
+            m_listButtonMapping.clear();
         }
 
         void AddKeyMapping(int vk, int modifiers)
         {
-            m_listKeyMapping.PushFront();
-            m_listKeyMapping.GetFront().m_vk = vk;
+            m_listKeyMapping.emplace_front();
+            m_listKeyMapping.front().m_vk = vk;
 
             if (modifiers == ModifierAny) {
-                m_listKeyMapping.GetFront().m_modifiers = ModifierNone;
+                m_listKeyMapping.front().m_modifiers = ModifierNone;
             } else {
-                m_listKeyMapping.GetFront().m_modifiers = modifiers;
+                m_listKeyMapping.front().m_modifiers = modifiers;
             }
         }
 
         void AddButtonMapping(int _button)
         {
-            m_listButtonMapping.PushFront();
-            m_listButtonMapping.GetFront().m_indexButton   = _button;
+            m_listButtonMapping.emplace_front();
+            m_listButtonMapping.front().m_indexButton   = _button;
         }
 
         bool HasKeyMapping(int vk, int modifiers)
         {
-            TList<KeyMapping>::Iterator iter(m_listKeyMapping);
+            auto iter = m_listKeyMapping.begin();
 
-            while (!iter.End()) {
-                KeyMapping& map = iter.Value();
+            while (iter != m_listKeyMapping.end()) {
+                KeyMapping& map = *iter;
 
                 if (
                        map.m_vk        == vk 
@@ -1382,7 +1382,7 @@ private:
                     return true;
                 }
 
-                iter.Next();
+                ++iter;
             }
 
             return false;
@@ -1390,34 +1390,34 @@ private:
 
         void RemoveKeyMapping(int vk, int modifiers)
         {
-            TList<KeyMapping>::Iterator iter(m_listKeyMapping);
+            auto iter = m_listKeyMapping.begin();
 
-            while (!iter.End()) {
-                KeyMapping& map = iter.Value();
+            while (iter != m_listKeyMapping.end()) {
+                KeyMapping& map = *iter;
 
                 if (
                        map.m_vk        == vk 
                     && map.m_modifiers == modifiers
                 ) {
-                    iter.Remove();
+                    iter = m_listKeyMapping.erase(iter);
                 } else {
-                    iter.Next();
+                    ++iter;
                 }
             }
         }
 
         bool HasButtonMapping(int _button)
         {
-            TList<ButtonMapping>::Iterator iter(m_listButtonMapping);
+            auto iter = m_listButtonMapping.begin();
 
-            while (!iter.End()) {
-                ButtonMapping& map = iter.Value();
+            while (iter != m_listButtonMapping.end()) {
+                ButtonMapping& map = *iter;
 
                 if (map.m_indexButton == _button) {
                     return true;
                 }
 
-                iter.Next();
+                ++iter;
             }
 
             return false;
@@ -1425,15 +1425,15 @@ private:
 
         void RemoveButtonMapping(int _button)
         {
-            TList<ButtonMapping>::Iterator iter(m_listButtonMapping);
+            auto iter = m_listButtonMapping.begin();
 
-            while (!iter.End()) {
-                ButtonMapping& map = iter.Value();
+            while (iter != m_listButtonMapping.end()) {
+                ButtonMapping& map = *iter;
 
                 if (map.m_indexButton == _button) {
-                    iter.Remove();
+                    iter = m_listButtonMapping.erase(iter);
                 } else {
-                    iter.Next();
+                    ++iter;
                 }
             }
         }
@@ -1448,10 +1448,10 @@ private:
             //
 
             {
-                TList<KeyMapping>::Iterator iter(m_listKeyMapping);
+                auto iter = m_listKeyMapping.begin();
 
-                while (!iter.End()) {
-                    KeyMapping& map = iter.Value();
+                while (iter != m_listKeyMapping.end()) {
+                    KeyMapping& map = *iter;
 
                     if (bFirst) {
                         bFirst = false;
@@ -1492,7 +1492,7 @@ private:
                         str += ZString(buf, length);
                     }
 
-                    iter.Next();
+                    ++iter;
                 }
             }
 
@@ -1501,10 +1501,10 @@ private:
             //
 
             {
-                TList<ButtonMapping>::Iterator iter(m_listButtonMapping);
+                auto iter = m_listButtonMapping.begin();
 
-                while (!iter.End()) {
-                    ButtonMapping& map = iter.Value();
+                while (iter != m_listButtonMapping.end()) {
+                    ButtonMapping& map = *iter;
 
                     if (bFirst) {
                         bFirst = false;
@@ -1514,7 +1514,7 @@ private:
 
                     str += "Mouse Btn " + StrFromInt(map.m_indexButton + 1);
 
-                    iter.Next();
+                    ++iter;
                 }
             }
 
@@ -1527,26 +1527,26 @@ private:
 
         void FillModifierMap(std::array<bool, 256>& pbNoModifiers)
         {
-            TList<KeyMapping>::Iterator iter(m_listKeyMapping);
+            auto iter = m_listKeyMapping.begin();
 
-            while (!iter.End()) {
-                KeyMapping& map = iter.Value();
+            while (iter != m_listKeyMapping.end()) {
+                KeyMapping& map = *iter;
 
                 if (map.m_modifiers != ModifierNone) {
                     pbNoModifiers[map.m_vk] = false;
                 }
 
-                iter.Next();
+                ++iter;
             }
         }
 
         void WriteKeyboardMapping(ZFile* pfile, int cmd, bool& bFirst, std::array<bool, 256>& pbNoModifiers)
         {
             {
-                TList<KeyMapping>::Iterator iter(m_listKeyMapping);
+                auto iter = m_listKeyMapping.begin();
 
-                while (!iter.End()) {
-                    KeyMapping& map = iter.Value();
+                while (iter != m_listKeyMapping.end()) {
+                    KeyMapping& map = *iter;
 
                     if (bFirst) {
                         bFirst = false;
@@ -1573,17 +1573,17 @@ private:
                         + ")"
                     );
 
-                    iter.Next();
+                    ++iter;
                 }
             }
         }
 
         void WriteMouseButtonMapping(ZFile* pfile, int cmd, bool& bFirst)
         {
-            TList<ButtonMapping>::Iterator iter(m_listButtonMapping);
+            auto iter = m_listButtonMapping.begin();
 
-            while (!iter.End()) {
-                ButtonMapping& map = iter.Value();
+            while (iter != m_listButtonMapping.end()) {
+                ButtonMapping& map = *iter;
 
                 if (bFirst) {
                     bFirst = false;
@@ -1599,7 +1599,7 @@ private:
                     + ")"
                 );
 
-                iter.Next();
+                ++iter;
             }
         }
     };

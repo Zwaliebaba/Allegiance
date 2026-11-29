@@ -347,12 +347,13 @@ public:
         CastTo(m_pcomboConquestBases      , m_pns->FindMember("conquestBasesComboPane"));
         CastTo(m_pcomboTerritory          , m_pns->FindMember("territoryComboPane"));
 
-        TList<TRef<GameType> >::Iterator gameTypesIter(GameType::GetGameTypes());
+        const auto& gameTypes = GameType::GetGameTypes();
+        auto gameTypesIter = gameTypes.begin();
         int index = 0;
-        while (!gameTypesIter.End()) 
+        while (gameTypesIter != gameTypes.end()) 
         {
-            m_pcomboGameType->AddItem(gameTypesIter.Value()->GetName(), index);
-            gameTypesIter.Next();
+            m_pcomboGameType->AddItem((*gameTypesIter)->GetName(), index);
+            ++gameTypesIter;
             index++;
         }
         m_pcomboGameType->AddItem("Custom", index);
@@ -694,20 +695,21 @@ public:
     {
         if (!m_bIgnoreGameTypeComboChanges)
         {
-            TList<TRef<GameType> >::Iterator gameTypesIter(GameType::GetGameTypes());
+            const auto& gameTypes = GameType::GetGameTypes();
+            auto gameTypesIter = gameTypes.begin();
             int index = 0;
             while (index < nType) 
             {
-                assert(!gameTypesIter.End());
+                assert(gameTypesIter != gameTypes.end());
                 index++;
-                gameTypesIter.Next();
+                ++gameTypesIter;
             }
         
-            if (!gameTypesIter.End())
+            if (gameTypesIter != gameTypes.end())
             {
                 MissionParams misparams;
                 ReadControls(misparams);
-                gameTypesIter.Value()->Apply(misparams);
+                (*gameTypesIter)->Apply(misparams);
                 ApplyMissionParams(misparams);
             }
         }
@@ -732,13 +734,14 @@ public:
         MissionParams misparams;
         ReadControls(misparams);
 
-        TList<TRef<GameType> >::Iterator gameTypesIter(GameType::GetGameTypes());
+        const auto& gameTypes = GameType::GetGameTypes();
+        auto gameTypesIter = gameTypes.begin();
 
         int nComboBoxIndex = 0;
-        while (!gameTypesIter.End() && !gameTypesIter.Value()->IsGameType(misparams))
+        while (gameTypesIter != gameTypes.end() && !(*gameTypesIter)->IsGameType(misparams))
         {
             nComboBoxIndex++;
-            gameTypesIter.Next();
+            ++gameTypesIter;
         }
 
         if (m_pcomboGameType->GetSelection() != nComboBoxIndex)
@@ -819,11 +822,10 @@ public:
             {
                 bool bFoundSquad = false;
 
-                for (TList<SquadMembership>::Iterator iterSquad(trekClient.GetSquadMemberships());
-                    !iterSquad.End(); iterSquad.Next())
+                for (const SquadMembership& squad : trekClient.GetSquadMemberships())
                 {
-                    if (iterSquad.Value().GetIsLeader() 
-                        || iterSquad.Value().GetIsAssistantLeader())
+                    if (squad.GetIsLeader() 
+                        || squad.GetIsAssistantLeader())
                     {
                         bFoundSquad = true;
                         break;
