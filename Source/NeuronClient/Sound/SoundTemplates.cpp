@@ -17,10 +17,10 @@ class WaveFileTemplate : public ISoundTemplate
 {
 private:
     TRef<ISoundPCMData> m_pdata;
-    ZString m_strFilename;
+    std::string m_strFilename;
 public:
     // tries to initialize the object with the given file.
-    HRESULT Init(const ZString& strFilename)
+    HRESULT Init(const std::string& strFilename)
     {
         m_strFilename = strFilename;
 
@@ -77,7 +77,7 @@ public:
 };
 
 // creates a sound template for the given wave file
-HRESULT CreateWaveFileSoundTemplate(TRef<ISoundTemplate>& pstDest, const ZString& strFilename)
+HRESULT CreateWaveFileSoundTemplate(TRef<ISoundTemplate>& pstDest, const std::string& strFilename)
 {
     TRef<WaveFileTemplate> ptemplate = new WaveFileTemplate();
     HRESULT hr = ptemplate->Init(strFilename);

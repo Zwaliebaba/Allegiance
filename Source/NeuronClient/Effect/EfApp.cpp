@@ -194,14 +194,14 @@ public:
         m_time = GetTime()->GetValue();
     }
 
-    ZString GetFunctionName() override
+    std::string GetFunctionName() override
     {
         return "LightsGeo";
     }
 
-    ZString GetString(int indent) override
+    std::string GetString(int indent) override
     {
-        ZString str = "Lights([\n";
+        std::string str = "Lights([\n";
 
         auto iter = m_list.begin();
 
@@ -324,7 +324,7 @@ public:
         while (plist->GetCurrent()) {
             IObjectPair* ppair; CastTo(ppair, plist->GetCurrent());
 
-            ZString strName     = GetString(ppair->GetNth(0));
+            std::string strName     = GetString(ppair->GetNth(0));
             Vector  vecPosition = GetVector(ppair->GetNth(1));
             Vector  vecForward  = GetVector(ppair->GetNth(2));
             Vector  vecUp       = GetVector(ppair->GetLastNth(3));
@@ -351,7 +351,7 @@ public:
         DWORD count = psite->GetDWORD();
 
         for(DWORD index = 0; index < count; index++) {
-            ZString str = psite->GetString();
+            std::string str = psite->GetString();
 
                 Vector* pvecPosition; psite->GetStructure(pvecPosition);
                 Vector* pvecForward;  psite->GetStructure(pvecForward);
@@ -460,7 +460,7 @@ public:
     }
 
     void AddLight(
-        const ZString& str,
+        const std::string& str,
         const Color&   color,
         const Vector&  vecPosition
     ) {
@@ -494,7 +494,7 @@ public:
 
     TRef<Geo> Execute(const Matrix& mat, GroupGeo* pgroup) override
     {
-        ZString strName = pgroup->GetName();
+        std::string strName = pgroup->GetName();
 
         if (!strName.empty()) {
             if (   StrFind(strName, "frm-") == 0
@@ -687,7 +687,7 @@ void EffectApp::Terminate()
     EngineApp::Terminate();
 }
 
-TRef<INameSpace> EffectApp::OptimizeThingGeo(const ZString& str, Geo* pgeo, Number* pnumber)
+TRef<INameSpace> EffectApp::OptimizeThingGeo(const std::string& str, Geo* pgeo, Number* pnumber)
 {
     //
     // Get the time value

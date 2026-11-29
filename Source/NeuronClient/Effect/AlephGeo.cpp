@@ -219,7 +219,7 @@ public:
     // Value methods
     //
 
-    ZString GetFunctionName() override { return "AlephGeo"; }
+    std::string GetFunctionName() override { return "AlephGeo"; }
 };
 
 TRef<Geo> CreateAlephGeo(Modeler* pmodeler, TEvent<float>::Source* pevent, Number* ptime)

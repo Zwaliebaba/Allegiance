@@ -85,8 +85,8 @@ public:
     virtual float   GetRadius() = 0;
     virtual float   SetRadius(float radius) = 0;
 
-    virtual bool    GetChildModelOffset(const ZString& str, Vector& vec) = 0;
-    virtual bool    GetChildOffset(const ZString& str, Vector& vec) = 0;
+    virtual bool    GetChildModelOffset(const std::string& str, Vector& vec) = 0;
+    virtual bool    GetChildOffset(const std::string& str, Vector& vec) = 0;
 
     virtual HRESULT LoadMDL(short options, INameSpace* pns, Image* pimageTexture) = 0;
     virtual HRESULT Load(short options, Geo* pgeo, Image* pimageTexture) = 0;

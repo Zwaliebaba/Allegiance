@@ -168,7 +168,7 @@ public:
 #ifdef _DEBUG
     // return a human-readable description of the object, prepending
     // strIndent to the beginning of each line.  
-    ZString DebugDump(const ZString& strIndent = "");
+    std::string DebugDump(const std::string& strIndent = "");
 #endif
 };
 

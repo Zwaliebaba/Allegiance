@@ -20,16 +20,16 @@
 
 namespace {
 
-ZString NarrowString(const wchar_t* pwsz)
+std::string NarrowString(const wchar_t* pwsz)
 {
     char sz[256];
     int  count = ::WideCharToMultiByte(CP_ACP, 0, pwsz, -1, sz, sizeof(sz), nullptr, nullptr);
 
     if (count <= 0) {
-        return ZString();
+        return std::string();
     }
 
-    return ZString(sz);
+    return std::string(sz);
 }
 
 } // namespace
@@ -225,7 +225,7 @@ private:
     TRef<ID3D11Device>               m_pdevice;
     TRef<ID3D11DeviceContext>        m_pcontext;
     TRef<IDXGIFactory2>              m_pfactory;
-    ZString                          m_strName;
+    std::string                          m_strName;
     bool                             m_bHardware;
     int                              m_generation;
     int                              m_videoMemory;
@@ -421,7 +421,7 @@ public:
     bool IsValid() override                     { return m_pdevice != nullptr; }
     ID3D11Device*        GetDevice() override   { return m_pdevice;         }
     ID3D11DeviceContext* GetContext() override  { return m_pcontext;        }
-    ZString GetName() override                  { return m_strName;         }
+    std::string GetName() override                  { return m_strName;         }
     bool IsHardware() override                  { return m_bHardware;       }
     int  GetGeneration() override               { return m_generation;      }
     int  GetTotalVideoMemory() override         { return m_videoMemory;     }

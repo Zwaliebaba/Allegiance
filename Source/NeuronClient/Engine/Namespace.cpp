@@ -3,10 +3,10 @@
 class NameSpaceInfo : public INameSpaceInfo {
 private:
     INameSpace* m_pns;
-    ZString     m_str;
+    std::string     m_str;
 
 public:
-    NameSpaceInfo(INameSpace* pns, const ZString& str) :
+    NameSpaceInfo(INameSpace* pns, const std::string& str) :
         m_pns(pns),
         m_str(str)
     {
@@ -17,13 +17,13 @@ public:
         return m_pns;
     }
 
-    const ZString& GetName() override
+    const std::string& GetName() override
     {
         return m_str;
     }
 };
 
-TRef<INameSpaceInfo> CreateNameSpaceInfo(INameSpace* pns, const ZString& str)
+TRef<INameSpaceInfo> CreateNameSpaceInfo(INameSpace* pns, const std::string& str)
 {
     return new NameSpaceInfo(pns, str);
 }
@@ -44,12 +44,12 @@ private:
 
     class SymbolData {
     public:
-        ZString       m_strName;
+        std::string       m_strName;
         TRef<IObject> m_pobject;
 
         SymbolData(){}
 
-        SymbolData(const ZString& strName, TRef<IObject> pobject) :
+        SymbolData(const std::string& strName, TRef<IObject> pobject) :
             m_strName(strName),
             m_pobject(pobject)
         {
@@ -66,7 +66,7 @@ private:
 
     class TypeData {
     public:
-        ZString       m_strName;
+        std::string       m_strName;
         TRef<MDLType> m_ptype;
     };
     
@@ -78,7 +78,7 @@ private:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    ZString             m_strName;
+    std::string             m_strName;
     INameSpaceList      m_listParents;
     SymbolList          m_listSymbols;
     TypeList            m_listTypes;
@@ -90,18 +90,18 @@ private:
     //////////////////////////////////////////////////////////////////////////////
 
 public:
-    NameSpaceImpl(const ZString& strName) :
+    NameSpaceImpl(const std::string& strName) :
         m_strName(strName)
     {
     }
 
-    NameSpaceImpl(const ZString& strName, INameSpace* pnsParent) :
+    NameSpaceImpl(const std::string& strName, INameSpace* pnsParent) :
         m_strName(strName)
     {
         m_listParents.PushFront(pnsParent);
     }
 
-    NameSpaceImpl(const ZString& strName, INameSpaceList& parents) :
+    NameSpaceImpl(const std::string& strName, INameSpaceList& parents) :
         m_strName(strName),
         m_listParents(parents)
     {
@@ -115,12 +115,12 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    const ZString& GetName() override
+    const std::string& GetName() override
     {
         return m_strName;
     }
 
-    void AddMember(const ZString& strName, IObject* pobject) override
+    void AddMember(const std::string& strName, IObject* pobject) override
     {
         ZAssert(FindMemberLocal(strName) == NULL);
 
@@ -141,7 +141,7 @@ public:
         #endif
     }
 
-    IObject* FindMemberLocal(const ZString& str) override
+    IObject* FindMemberLocal(const std::string& str) override
     {
         auto iter = m_listSymbols.begin();
 
@@ -158,7 +158,7 @@ public:
         return nullptr;
     }
 
-    IObject* FindMemberAndNameSpace(const ZString& str, INameSpace*& pns) override
+    IObject* FindMemberAndNameSpace(const std::string& str, INameSpace*& pns) override
     {
         IObject* pobject = FindMemberLocal(str);
 
@@ -181,7 +181,7 @@ public:
         return nullptr;
     }
 
-    IObject* FindMember(const ZString& str) override
+    IObject* FindMember(const std::string& str) override
     {
         INameSpace* pns;
 
@@ -194,7 +194,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    void AddType(const ZString& strName, MDLType* ptype) override
+    void AddType(const std::string& strName, MDLType* ptype) override
     {
         ZAssert(FindTypeLocal(strName) == NULL);
 
@@ -203,7 +203,7 @@ public:
         m_listTypes.back().m_ptype   = ptype;
     }
 
-    MDLType* FindTypeLocal(const ZString& strName) override
+    MDLType* FindTypeLocal(const std::string& strName) override
     {
         auto iter = m_listTypes.begin();
 
@@ -220,7 +220,7 @@ public:
         return nullptr;
     }
 
-    MDLType* FindTypeAndNameSpace(const ZString& str, NameSpaceImpl*& pns)
+    MDLType* FindTypeAndNameSpace(const std::string& str, NameSpaceImpl*& pns)
     {
         MDLType* ptype = FindTypeLocal(str);
 
@@ -244,7 +244,7 @@ public:
         return nullptr;
     }
 
-    MDLType* FindType(const ZString& strName) override
+    MDLType* FindType(const std::string& strName) override
     {
         NameSpaceImpl* pns;
 
@@ -262,7 +262,7 @@ public:
             if (data.m_ptype->IsStruct()) {
                 pfile->Write(GetStructHeader(data.m_ptype, data.m_strName));
                 if (iter != m_listTypes.end()) {
-                    pfile->Write(ZString("\n"));
+                    pfile->Write(std::string("\n"));
                 }
             }
         }
@@ -279,7 +279,7 @@ public:
         class ImportData {
         public:
             DWORD   m_indexNameSpaceTable;
-            ZString m_str;
+            std::string m_str;
         };
 
         std::vector<TRef<INameSpace>>  m_pnss;
@@ -295,7 +295,7 @@ public:
         {
         }
 
-        int FindImport(const ZString& str)
+        int FindImport(const std::string& str)
         {
             int count = (int)m_importDatas.size();
             for (int index = 0; index < count; index++) {
@@ -307,7 +307,7 @@ public:
             return -1;
         }
 
-        void AddImport(const ZString& str, INameSpace* pns)
+        void AddImport(const std::string& str, INameSpace* pns)
         {
             int count = (int)m_pnss.size();
             int index;
@@ -336,7 +336,7 @@ public:
             data.m_str                 = str;
         }
 
-        void AddImport(const ZString& str) override
+        void AddImport(const std::string& str) override
         {
             int index = FindImport(str);
 
@@ -361,7 +361,7 @@ public:
 
         bool AddImport(INameSpaceInfo* pnsInfo) override
         {
-            ZString str = pnsInfo->GetName();
+            std::string str = pnsInfo->GetName();
             int index = FindImport(pnsInfo->GetName());
 
             if (index == -1) {
@@ -381,13 +381,13 @@ public:
             return true;
         }
 
-        void WriteString(const ZString& str) override
+        void WriteString(const std::string& str) override
         {
             m_pfile->Write(ObjectString);
             m_pfile->WriteAlignedString(str);
         }
 
-        void WriteReference(const ZString& str) override
+        void WriteReference(const std::string& str) override
         {
             int index = FindImport(str);
 
@@ -491,7 +491,7 @@ public:
             {
                 int count = (int)m_pnss.size();
                 for (int index = 0; index < count; index++) {
-                    const ZString& str = m_pnss[index]->GetName();
+                    const std::string& str = m_pnss[index]->GetName();
                     m_pfile->WriteAlignedString(str);
                 }
             }
@@ -518,7 +518,7 @@ public:
                 auto iter = m_pns->m_listSymbols.begin();
 
                 while (iter != m_pns->m_listSymbols.end()) {
-                    const ZString& str = iter->m_strName;
+                    const std::string& str = iter->m_strName;
                     m_pfile->WriteAlignedString(str);
                     ++iter;
                 }
@@ -613,17 +613,17 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
-TRef<INameSpace> CreateNameSpace(const ZString& strName)
+TRef<INameSpace> CreateNameSpace(const std::string& strName)
 {
     return new NameSpaceImpl(strName);
 }
 
-TRef<INameSpace> CreateNameSpace(const ZString& strName, INameSpace* pnsParent)
+TRef<INameSpace> CreateNameSpace(const std::string& strName, INameSpace* pnsParent)
 {
     return new NameSpaceImpl(strName, pnsParent);
 }
 
-TRef<INameSpace> CreateNameSpace(const ZString& strName, INameSpaceList& parents)
+TRef<INameSpace> CreateNameSpace(const std::string& strName, INameSpaceList& parents)
 {
     return new NameSpaceImpl(strName, parents);
 }

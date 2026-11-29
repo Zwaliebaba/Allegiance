@@ -52,7 +52,7 @@ public:
     //
 
     virtual void SetSite(SurfaceSite* psite)      = 0;
-    virtual void SetName(const ZString& str)      = 0;
+    virtual void SetName(const std::string& str)      = 0;
     virtual void SetPixelFormat(PixelFormat* ppf) = 0;
 
     //
@@ -129,7 +129,7 @@ public:
         IEngineFont* pfont, 
         const Color& color, 
         const WinPoint& point, 
-        const ZString& str
+        const std::string& str
     ) = 0;
 
     virtual void DrawStringWithShadow(
@@ -137,7 +137,7 @@ public:
         const Color& color, 
         const Color& colorShadow,
         const WinPoint& point, 
-        const ZString& str
+        const std::string& str
     ) = 0;
 };
 

@@ -11,7 +11,7 @@ class INameSpace;
 class INameSpaceInfo : public IObject {
 public:
     virtual       INameSpace* GetNameSpace() = 0;
-    virtual const ZString&    GetName()      = 0;
+    virtual const std::string&    GetName()      = 0;
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -22,11 +22,11 @@ public:
 
 class IMDLBinaryFile : public IObject {
 public:
-    virtual void   AddImport(const ZString& str)      = 0;
+    virtual void   AddImport(const std::string& str)      = 0;
     virtual bool   AddImport(INameSpaceInfo* pnsInfo) = 0;
 
-    virtual void   WriteString(const ZString& str)    = 0;
-    virtual void   WriteReference(const ZString& str) = 0;
+    virtual void   WriteString(const std::string& str)    = 0;
+    virtual void   WriteReference(const std::string& str) = 0;
     virtual void   WriteApply()                       = 0;
     virtual ZFile* WriteBinary()                      = 0;
     virtual void   WriteList(DWORD count)             = 0;
@@ -136,10 +136,10 @@ public:
     // MDL Text Files
     //
 
-    static ZString Indent(int indent);
-    virtual ZString GetFunctionName();
-    virtual ZString GetString(int indent);
-            ZString GetChildString(int indent);
+    static std::string Indent(int indent);
+    virtual std::string GetFunctionName();
+    virtual std::string GetString(int indent);
+            std::string GetChildString(int indent);
 
     friend class ValueList;
 };
@@ -192,7 +192,7 @@ public:
     bool   IsFirst();
     bool   IsLast();
 
-    ZString GetString(int indent) override;
+    std::string GetString(int indent) override;
 
     //
     // Value members
@@ -223,22 +223,27 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString GetString(int indent, float value);
+std::string GetString(int indent, float value);
 void Write(IMDLBinaryFile* pmdlFile, float value);
-ZString GetFunctionName(float value);
+std::string GetFunctionName(float value);
 
-ZString GetString(int indent, bool value);
+std::string GetString(int indent, bool value);
 void Write(IMDLBinaryFile* pmdlFile, bool value);
-ZString GetFunctionName(bool value);
+std::string GetFunctionName(bool value);
+
+// std::string's associated namespace is std, so lookup at instantiation does not find these either
+std::string GetString(int _indent, const std::string& _value);
+void Write(IMDLBinaryFile* _file, const std::string& _value);
+std::string GetFunctionName(const std::string& _value);
 
 template<class Type>
-inline ZString ValueGetString(int indent, const Type& value) { return GetString(indent, value); }
+inline std::string ValueGetString(int indent, const Type& value) { return GetString(indent, value); }
 
 template<class Type>
 inline void ValueWrite(IMDLBinaryFile* pmdlFile, const Type& value) { Write(pmdlFile, value); }
 
 template<class Type>
-inline ZString ValueGetFunctionName(const Type& value) { return GetFunctionName(value); }
+inline std::string ValueGetFunctionName(const Type& value) { return GetFunctionName(value); }
 
 template<class StaticType>
 class TStaticValue : public Value {
@@ -281,7 +286,7 @@ public:
         return true;
     }
 
-    ZString GetString(int indent) override
+    std::string GetString(int indent) override
     {
         return ValueGetString(indent, m_value);
     }
@@ -291,7 +296,7 @@ public:
         ValueWrite(pmdlFile, m_value);
     }
 
-    ZString GetFunctionName() override
+    std::string GetFunctionName() override
     {
         return ValueGetFunctionName(m_value);
     }
@@ -322,12 +327,12 @@ public:
         return false;
     }
 
-    ZString GetFunctionName() override
+    std::string GetFunctionName() override
     {
         return FunctionName::GetName();
     }
 
-    ZString GetString(int indent) override
+    std::string GetString(int indent) override
     {
         return FunctionName::GetName() + "(" + ValueGetString(indent, this->GetValue()) +")";
     }
@@ -374,18 +379,18 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString GetString(int indent, const ZString& str);
-void Write(IMDLBinaryFile* pmdlFile, const ZString& value);
-ZString GetFunctionName(const ZString& value);
+std::string GetString(int indent, const std::string& str);
+void Write(IMDLBinaryFile* pmdlFile, const std::string& value);
+std::string GetFunctionName(const std::string& value);
 
-typedef TStaticValue<ZString> StringValue;
+typedef TStaticValue<std::string> StringValue;
 
 class ModifiableStringName {
 public:
-    static ZString GetName() { return "ModifiableString"; }
+    static std::string GetName() { return "ModifiableString"; }
 };
 
-typedef TModifiableValue<ZString, ModifiableStringName> ModifiableString;
+typedef TModifiableValue<std::string, ModifiableStringName> ModifiableString;
 
 //////////////////////////////////////////////////////////////////////////////
 //
@@ -393,15 +398,15 @@ typedef TModifiableValue<ZString, ModifiableStringName> ModifiableString;
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString GetString(int indent, const Color& color);
+std::string GetString(int indent, const Color& color);
 void Write(IMDLBinaryFile* pmdlFile, const Color& color);
-ZString GetFunctionName(const Color& value);
+std::string GetFunctionName(const Color& value);
 
 typedef TStaticValue<Color> ColorValue;
 
 class ModifiableColorName {
 public:
-    static ZString GetName() { return "ModifiableColor"; }
+    static std::string GetName() { return "ModifiableColor"; }
 };
 
 typedef TModifiableValue<Color, ModifiableColorName> ModifiableColorValue;
@@ -412,15 +417,15 @@ typedef TModifiableValue<Color, ModifiableColorName> ModifiableColorValue;
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString GetString(int indent, const Point& vec);
+std::string GetString(int indent, const Point& vec);
 void Write(IMDLBinaryFile* pmdlFile, const Point& value);
-ZString GetFunctionName(const Point& value);
+std::string GetFunctionName(const Point& value);
 
 typedef TStaticValue<Point> PointValue;
 
 class ModifiablePointName {
 public:
-    static ZString GetName() { return "ModifiablePoint"; }
+    static std::string GetName() { return "ModifiablePoint"; }
 };
 
 typedef TModifiableValue<Point, ModifiablePointName> ModifiablePointValue;
@@ -431,15 +436,15 @@ typedef TModifiableValue<Point, ModifiablePointName> ModifiablePointValue;
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString GetString(int indent, const Rect& vec);
+std::string GetString(int indent, const Rect& vec);
 void Write(IMDLBinaryFile* pmdlFile, const Rect& value);
-ZString GetFunctionName(const Rect& value);
+std::string GetFunctionName(const Rect& value);
 
 typedef TStaticValue<Rect> RectValue;
 
 class ModifiableRectName {
 public:
-    static ZString GetName() { return "ModifiableRect"; }
+    static std::string GetName() { return "ModifiableRect"; }
 };
 
 typedef TModifiableValue<Rect, ModifiableRectName> ModifiableRectValue;
@@ -451,15 +456,15 @@ typedef TWrapValue<Rect> WrapRectValue;
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString GetString(int indent, const Orientation& orient);
+std::string GetString(int indent, const Orientation& orient);
 void Write(IMDLBinaryFile* pmdlFile, const Orientation& value);
-ZString GetFunctionName(const Orientation& value);
+std::string GetFunctionName(const Orientation& value);
 
 typedef TStaticValue<Orientation> OrientationValue;
 
 class ModifiableOrientationName {
 public:
-    static ZString GetName() { return "ModifiableOrientation"; }
+    static std::string GetName() { return "ModifiableOrientation"; }
 };
 
 typedef TModifiableValue<Orientation, ModifiableOrientationName> ModifiableOrientationValue;
@@ -470,15 +475,15 @@ typedef TModifiableValue<Orientation, ModifiableOrientationName> ModifiableOrien
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString GetString(int indent, const Vector& vec);
+std::string GetString(int indent, const Vector& vec);
 void Write(IMDLBinaryFile* pmdlFile, const Vector& value);
-ZString GetFunctionName(const Vector& value);
+std::string GetFunctionName(const Vector& value);
 
 typedef TStaticValue<Vector> VectorValue;
 
 class ModifiableVectorName {
 public:
-    static ZString GetName() { return "ModifiableVector"; }
+    static std::string GetName() { return "ModifiableVector"; }
 };
 
 typedef TModifiableValue<Vector, ModifiableVectorName> ModifiableVectorValue;
@@ -489,15 +494,15 @@ typedef TModifiableValue<Vector, ModifiableVectorName> ModifiableVectorValue;
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString GetString(int indent, float value);
+std::string GetString(int indent, float value);
 void Write(IMDLBinaryFile* pmdlFile, float value);
-ZString GetFunctionName(float value);
+std::string GetFunctionName(float value);
 
 typedef TStaticValue<float> Number;
 
 class ModifiableNumberName {
 public:
-    static ZString GetName() { return "ModifiableNumber"; }
+    static std::string GetName() { return "ModifiableNumber"; }
 };
 
 typedef TModifiableValue<float, ModifiableNumberName> ModifiableNumber;
@@ -522,15 +527,15 @@ TRef<Number> Max(Number*, Number*);
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString GetString(int indent, bool value);
+std::string GetString(int indent, bool value);
 void Write(IMDLBinaryFile* pmdlFile, bool value);
-ZString GetFunctionName(bool value);
+std::string GetFunctionName(bool value);
 
 typedef TStaticValue<bool> Boolean;
 
 class ModifiableBooleanName {
 public:
-    static ZString GetName() { return "ModifiableBoolean"; }
+    static std::string GetName() { return "ModifiableBoolean"; }
 };
 
 typedef TModifiableValue<bool, ModifiableBooleanName> ModifiableBoolean;
@@ -556,14 +561,14 @@ private:
 public:
     List& GetList() { return m_list; }
 
-    ZString GetFunctionName() override
+    std::string GetFunctionName() override
     {
-        return ZString();
+        return std::string();
     }
 
-    ZString GetString(int indent) override
+    std::string GetString(int indent) override
     {
-        ZString str = "[\n";
+        std::string str = "[\n";
 
         typename List::Iterator iter(m_list);
 
@@ -587,7 +592,7 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
-inline ZString GetString(IObject* pobject)
+inline std::string GetString(IObject* pobject)
 {
     return StringValue::Cast(pobject)->GetValue();
 }

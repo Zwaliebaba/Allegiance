@@ -674,7 +674,7 @@ public:
         IEngineFont*   pfont,
         const Color&   color,
         const Point&   point,
-        const ZString& str
+        const std::string& str
     ) override {
         #ifdef EnablePerformanceCounters
             m_countDrawString++;

@@ -7,10 +7,10 @@
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString GetString(int indent, const Matrix& mat);
-ZString GetString(int indent, const Matrix2& mat);
+std::string GetString(int indent, const Matrix& mat);
+std::string GetString(int indent, const Matrix2& mat);
 
-ZString GetFunctionName(const Matrix& value);
+std::string GetFunctionName(const Matrix& value);
 void Write(IMDLBinaryFile* pmdlFile, const Matrix& value);
 
 class Transform : public TStaticValue<Matrix> {
@@ -60,7 +60,7 @@ public:
         GetValueInternal() = mat;
     }
 
-    ZString GetString(int indent) override
+    std::string GetString(int indent) override
     {
         return "MatrixTransform(" + ::GetString(indent, GetValue()) +")";
     }
@@ -110,7 +110,7 @@ public:
         GetValueInternal() = mat;
     }
 
-    ZString GetString(int indent) override
+    std::string GetString(int indent) override
     {
         return "MatrixTransform2(" + ::GetString(indent, GetValue()) +")";
     }
@@ -167,7 +167,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "TranslateTransform2"; }
+    std::string GetFunctionName() override { return "TranslateTransform2"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -192,7 +192,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "ScaleTransform2"; }
+    std::string GetFunctionName() override { return "ScaleTransform2"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -217,7 +217,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "RotateTransform2"; }
+    std::string GetFunctionName() override { return "RotateTransform2"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -246,7 +246,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "RotateTransform"; }
+    std::string GetFunctionName() override { return "RotateTransform"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -273,7 +273,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "ScaleTransform"; }
+    std::string GetFunctionName() override { return "ScaleTransform"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -313,7 +313,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "ComponentTransform"; }
+    std::string GetFunctionName() override { return "ComponentTransform"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -342,7 +342,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "AnimateRotateTransform"; }
+    std::string GetFunctionName() override { return "AnimateRotateTransform"; }
 };
 
 #endif

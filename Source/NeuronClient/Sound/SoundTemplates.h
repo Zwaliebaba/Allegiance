@@ -7,7 +7,7 @@
 namespace SoundEngine {
 
 // creates a sound template for the given wave file
-HRESULT CreateWaveFileSoundTemplate(TRef<ISoundTemplate>& pstDest, const ZString& strFilename);
+HRESULT CreateWaveFileSoundTemplate(TRef<ISoundTemplate>& pstDest, const std::string& strFilename);
 
 // creates a dummy sound template 
 // (NOTE: Not optimized - fix or use only for error handling!)

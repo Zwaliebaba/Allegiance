@@ -35,7 +35,7 @@ public:
         m_nValueCurrent = (int)Number::Cast(pvalue)->GetValue();
     }
 
-    ZString GetFunctionName() override { return "SwitchPane"; }
+    std::string GetFunctionName() override { return "SwitchPane"; }
 
     void InsertPane(Pane* pPane, int nPaneID)
     {
@@ -160,9 +160,9 @@ public:
         StringPane::SetString(pvalue->GetValue());
     }
 
-    ZString GetFunctionName() override { return "StringPane"; }
+    std::string GetFunctionName() override { return "StringPane"; }
 
-    void SetString(const ZString& str) override
+    void SetString(const std::string& str) override
     {
         StringPane::SetString(str);
         SetChild(0, new StringValue(str));

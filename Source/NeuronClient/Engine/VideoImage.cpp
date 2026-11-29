@@ -66,7 +66,7 @@ public:
     TRef<EventSourceImpl> m_peventSource;
     TRef<Engine>          m_pengine;
     TRef<Surface>         m_psurface;
-    ZString               m_strFile;
+    std::string               m_strFile;
 
     IMFSourceReader*      m_preader;
     IMFMediaEngine*       m_paudio;
@@ -83,7 +83,7 @@ public:
     VideoImageImpl(
         Engine*        pengine,
         RectValue*     prect,
-        const ZString& str
+        const std::string& str
     ) :
         VideoImage(prect),
         m_peventSource(new EventSourceImpl()),
@@ -125,7 +125,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    static BSTR WidePath(const ZString& str)
+    static BSTR WidePath(const std::string& str)
     {
         int  cwch = MultiByteToWideChar(CP_ACP, 0, str.c_str(), -1, nullptr, 0);
         BSTR bstr = SysAllocStringLen(nullptr, cwch);
@@ -457,7 +457,7 @@ public:
         }
     }
 
-    ZString GetFunctionName() override { return "VideoImage"; }
+    std::string GetFunctionName() override { return "VideoImage"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -469,7 +469,7 @@ public:
 TRef<VideoImage> CreateVideoImage(
     Engine*        pengine,
     RectValue*     prect,
-    const ZString& str
+    const std::string& str
 ) {
     return new VideoImageImpl(pengine, prect, str);
 }

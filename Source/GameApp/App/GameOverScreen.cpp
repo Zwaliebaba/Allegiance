@@ -11,13 +11,13 @@ class GameOverScreen :
     public Screen,
     public EventTargetContainer<GameOverScreen>,
     public IItemEvent::Sink,
-    public TEvent<ZString>::Sink,
+    public TEvent<std::string>::Sink,
     public TrekClientEventSink
 {
 public:
     TRef<Pane>                  m_ppane;
     TRef<ButtonPane>            m_pbuttonBack;
-    TRef<TEvent<ZString>::Sink> m_psinkChatEdit;
+    TRef<TEvent<std::string>::Sink> m_psinkChatEdit;
     TRef<ButtonPane>            m_pbuttonSend;
     TRef<ChatListPane>          m_pchatPane;
     TRef<StringPane>            m_ptextTitle;
@@ -35,7 +35,7 @@ public:
     TRef<IItemEvent::Source>    m_peventStats;
     TRef<IItemEvent::Source>    m_peventStatsSide;
 
-    TRef<TEvent<ZString>::Source> m_peventChatEdit;
+    TRef<TEvent<std::string>::Source> m_peventChatEdit;
     TRef<IKeyboardInput>        m_pkeyboardInputOldFocus;
     
     std::vector<int>                m_viStatsColumns;
@@ -379,7 +379,7 @@ public:
         GetWindow()->SetChatListPane(m_pchatPane);
 
         m_peventChatEdit = m_peditPane->GetChangeEvent();
-        m_peventChatEdit->AddSink(m_psinkChatEdit = new TEvent<ZString>::Delegate(this));
+        m_peventChatEdit->AddSink(m_psinkChatEdit = new TEvent<std::string>::Delegate(this));
         m_pkeyboardInputOldFocus = GetWindow()->GetFocus();
         GetWindow()->SetFocus();
         GetWindow()->SetFocus(m_peditPane);
@@ -440,7 +440,7 @@ public:
         return true;
     }
 
-    bool OnEvent(TEvent<ZString>::Source* pevent, ZString str) override
+    bool OnEvent(TEvent<std::string>::Source* pevent, std::string str) override
     {
         if (!str.empty())
             SendChat(str);

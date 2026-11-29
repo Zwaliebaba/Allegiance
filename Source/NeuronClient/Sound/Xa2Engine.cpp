@@ -522,9 +522,9 @@ IIntegerEventSource* XA2SoundEngine::GetUpdateEventSource()
 #ifdef _DEBUG
 // return a human-readable description of the object, prepending
 // strIndent to the beginning of each line.  
-ZString XA2SoundEngine::DebugDump(const ZString& strIndent)
+std::string XA2SoundEngine::DebugDump(const std::string& strIndent)
 {
-    ZString strResult = strIndent + "XA2SoundEngine: \n";
+    std::string strResult = strIndent + "XA2SoundEngine: \n";
 
     // Walk the list of active sounds and dump each one
     VirtualSoundList::iterator iterSound;

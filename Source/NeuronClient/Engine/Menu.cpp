@@ -198,7 +198,7 @@ public:
         ISubmenuEventSink* psubmenuEventSink,
         char chAccelerator,
         int id,
-        const ZString& str,
+        const std::string& str,
         IEngineFont* pfont
     ) :
         m_pmenu(pmenu),
@@ -234,7 +234,7 @@ public:
         }
                       
         m_pstringPane            = new StringPane(str, pfont);
-        m_pstringPaneAccelerator = new StringPane(ZString(), pfont);
+        m_pstringPaneAccelerator = new StringPane(std::string(), pfont);
 
         TRef<Pane> ppaneSpace = new Pane();
         ppaneSpace->SetSize(WinPoint(2, 0));
@@ -325,12 +325,12 @@ public:
         return m_id;
     }
 
-    const ZString& GetString() override
+    const std::string& GetString() override
     {
         return m_pstringPane->GetString();
     }
 
-    void SetString(const ZString& str) override
+    void SetString(const std::string& str) override
     {
         m_pstringPane->SetString(str);
     }
@@ -576,7 +576,7 @@ public:
 
     TRef<IMenuItem> AddMenuItem(
         int                id,
-        const ZString&     str,
+        const std::string&     str,
         char               chAccelerator     = 0,
         ISubmenuEventSink* psubmenuEventSink = nullptr
     ) override {

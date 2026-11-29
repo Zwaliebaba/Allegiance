@@ -27,15 +27,15 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 
 int main( int argc, char *argv[ ])
 {
-    ZString strCommandLine;
+    std::string strCommandLine;
 
     for(int index = 1; index < argc; index++) {
-        ZString str = argv[index];
+        std::string str = argv[index];
 
         if (StrFind(str, ' ') == -1) {
-            strCommandLine += ZString(argv[index]);
+            strCommandLine += std::string(argv[index]);
         } else {
-            strCommandLine += "\"" + ZString(argv[index]) + "\"";
+            strCommandLine += "\"" + std::string(argv[index]) + "\"";
         }
 
         if (index < argc - 1) {

@@ -29,7 +29,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    MMLPopup(Modeler* pmodeler, const ZString& strTopic, bool bText)
+    MMLPopup(Modeler* pmodeler, const std::string& strTopic, bool bText)
     {
         //
         // Exports
@@ -158,7 +158,7 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
-TRef<IPopup> CreateMMLPopup(Modeler* pmodeler, const ZString& strTopic, bool bText)
+TRef<IPopup> CreateMMLPopup(Modeler* pmodeler, const std::string& strTopic, bool bText)
 {
     return new MMLPopup(pmodeler, strTopic, bText);
 }     

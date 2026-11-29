@@ -160,7 +160,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    ZString GetFunctionName() override { return "DebrisGeo"; }
+    std::string GetFunctionName() override { return "DebrisGeo"; }
 };
 
 TRef<Geo> CreateDebrisGeo(Modeler* pmodeler, Number* ptime, Viewport* pviewport)

@@ -149,7 +149,7 @@ public:
         );
 
 #ifdef _DEBUG
-    ZString DebugDump(const ZString& strIndent = "");
+    std::string DebugDump(const std::string& strIndent = "");
 #endif
 };
 

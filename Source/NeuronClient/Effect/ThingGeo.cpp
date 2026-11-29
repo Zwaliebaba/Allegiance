@@ -953,7 +953,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    TRef<INameSpace> LoadMDL(short options, const ZString& strName, Image* pimageTexture)
+    TRef<INameSpace> LoadMDL(short options, const std::string& strName, Image* pimageTexture)
     {
         TRef<INameSpace> pns = m_pmodeler->GetNameSpace(strName);
 
@@ -1075,7 +1075,7 @@ public:
         return vec * m_orientation;
     }
 
-    bool GetChildModelOffset(const ZString& str, Vector& vec) override
+    bool GetChildModelOffset(const std::string& str, Vector& vec) override
     {
         if (m_pframes) {
             FrameDataListValue::FrameList::Iterator iter(m_pframes->GetList());
@@ -1102,7 +1102,7 @@ public:
         return false;
     }
 
-    bool GetChildOffset(const ZString& str, Vector& vec) override
+    bool GetChildOffset(const std::string& str, Vector& vec) override
     {
         if (GetChildModelOffset(str, vec))
         {
@@ -1632,7 +1632,7 @@ public:
         AddFireAndSmoke ();
     }
 
-    ZString GetFunctionName() { return "ThingGeo"; }
+    std::string GetFunctionName() { return "ThingGeo"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////

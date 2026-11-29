@@ -9,8 +9,8 @@
 
 class NavPane : public Pane {
 public:
-    virtual void                     SetTopic(const ZString& str)     = 0;
-    virtual const ZString&           GetSecondary(const ZString& str) = 0;
+    virtual void                     SetTopic(const std::string& str)     = 0;
+    virtual const std::string&           GetSecondary(const std::string& str) = 0;
     virtual TRef<IStringEventSource> GetEventSource()                 = 0;
 };
 
@@ -24,7 +24,7 @@ void AddNavPaneFactory(INameSpace* pns);
 
 class PagePaneIncluder : public IObject {
 public:
-    virtual TRef<ZFile> Include(const ZString& str) = 0;
+    virtual TRef<ZFile> Include(const std::string& str) = 0;
 };
 
 class PagePane : public Pane {
@@ -37,8 +37,8 @@ public:
         const Color& colorHighlight
     ) = 0;
 
-    virtual void                     SetTopic(INameSpace* pns, const ZString& str)  = 0;
-    virtual void                     SetTopicText(INameSpace* pns, const ZString& str) = 0;
+    virtual void                     SetTopic(INameSpace* pns, const std::string& str)  = 0;
+    virtual void                     SetTopicText(INameSpace* pns, const std::string& str) = 0;
     virtual TRef<IStringEventSource> GetMainLinkEventSource()      = 0;
     virtual TRef<IStringEventSource> GetSecondaryLinkEventSource() = 0;
     virtual void                     SetPagePaneIncluder(PagePaneIncluder* ppagePaneIncluder) = 0;
@@ -54,8 +54,8 @@ void AddPagePaneFactory(INameSpace* pns, Modeler* pmodeler);
 
 class HelpPane : public Pane {
 public:
-    virtual void          SetTopic(const ZString& str)                                     = 0;
-    virtual void          SetString(const ZString& strIdentifier, const ZString& strValue) = 0;
+    virtual void          SetTopic(const std::string& str)                                     = 0;
+    virtual void          SetString(const std::string& strIdentifier, const std::string& strValue) = 0;
     virtual IEventSource* GetEventSourceClose()                                            = 0;
 };
 
@@ -65,7 +65,7 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
-TRef<HelpPane> CreateHelpPane(Modeler* pmodeler, const ZString& strTopic, PagePaneIncluder* ppagePaneIncluder);
-TRef<IPopup>   CreateMMLPopup(Modeler* pmodeler, const ZString& strTopic, bool bText);
+TRef<HelpPane> CreateHelpPane(Modeler* pmodeler, const std::string& strTopic, PagePaneIncluder* ppagePaneIncluder);
+TRef<IPopup>   CreateMMLPopup(Modeler* pmodeler, const std::string& strTopic, bool bText);
 
 #endif

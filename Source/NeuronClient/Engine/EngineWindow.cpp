@@ -7,7 +7,7 @@
 //
 
 static D3D11Stats g_statsLast = {};
-static ZString    g_strGpu;
+static std::string    g_strGpu;
 
 //////////////////////////////////////////////////////////////////////////////
 //
@@ -111,14 +111,14 @@ public:
 
 EngineWindow::EngineWindow(
           EngineApp*   papp,
-    const ZString&     strCommandLine,
-    const ZString&     strTitle,
+    const std::string&     strCommandLine,
+    const std::string&     strTitle,
           bool         bStartFullscreen,
     const WinRect&     rect,
     const WinPoint&    sizeMin,
           HMENU        hmenu
 ) :
-    Window(nullptr, rect, strTitle, ZString(), 0, hmenu),
+    Window(nullptr, rect, strTitle, std::string(), 0, hmenu),
     m_pengine(papp->GetEngine()),
     m_pmodeler(papp->GetModeler()),
     m_sizeWindowed(rect.Size()),
@@ -298,13 +298,13 @@ void EngineWindow::OnClose()
 bool g_bMDLLog    = false;
 bool g_bWindowLog = false;
 
-void EngineWindow::ParseCommandLine(const ZString& strCommandLine, bool& bStartFullscreen)
+void EngineWindow::ParseCommandLine(const std::string& strCommandLine, bool& bStartFullscreen)
 {
     PCC pcc = strCommandLine.c_str();
     CommandLineToken token(pcc, (int)strCommandLine.size());
 
     while (token.MoreTokens()) {
-        ZString str;
+        std::string str;
 
         if (token.IsMinus(str)) {
             if (str == "windowed") {
@@ -777,26 +777,26 @@ TRef<IPopup> EngineWindow::GetEngineMenu(IEngineFont* pfont)
     return pmenu;
 }
 
-ZString EngineWindow::GetResolutionString()
+std::string EngineWindow::GetResolutionString()
 {
     Point size = GetScreenRectValue()->GetValue().Size();
 
     return "Resolution: " + StrFromFloat(size.X()) + " x " + StrFromFloat(size.Y());
 }
 
-ZString EngineWindow::GetRenderingString()
+std::string EngineWindow::GetRenderingString()
 {
     Point size = GetRenderRectValue()->GetValue().Size();
 
     return "Rendering: " + StrFromFloat(size.X()) + " x " + StrFromFloat(size.Y());
 }
 
-ZString EngineWindow::GetRendererString()
+std::string EngineWindow::GetRendererString()
 {
     return "Using Direct3D 11 rendering";
 }
 
-ZString EngineWindow::GetDeviceString()
+std::string EngineWindow::GetDeviceString()
 {
     return "Device: " + GetEngine()->GetDeviceName();
 }
@@ -836,9 +836,9 @@ void EngineWindow::OnEngineWindowMenuCommand(IMenuItem* pitem)
     }
 }
 
-ZString EngineWindow::GetFPSString(float fps, float mspf, Context* pcontext)
+std::string EngineWindow::GetFPSString(float fps, float mspf, Context* pcontext)
 {
-    return ZString();
+    return std::string();
 }
 
 void EngineWindow::UpdatePerformanceCounters(Context* pcontext, Time timeCurrent)
@@ -863,11 +863,11 @@ void EngineWindow::UpdatePerformanceCounters(Context* pcontext, Time timeCurrent
             if (m_indexFPS == 0) {
                 m_strPerformance1 =
                       #ifdef ICAP
-                        ZString("ICAP ")
+                        std::string("ICAP ")
                       #elif defined(_DEBUG)
-                        ZString("Debug ")
+                        std::string("Debug ")
                       #else
-                        ZString("Retail ")
+                        std::string("Retail ")
                       #endif
                     + m_pszLabel
                     + "mspf: " + StrFromInt(MakeInt(mspf))
@@ -914,7 +914,7 @@ void EngineWindow::UpdatePerformanceCounters(Context* pcontext, Time timeCurrent
 void EngineWindow::OutputPerformanceCounters()
 {
    if (m_bFPS) {
-        ZString strOut = m_strPerformance1 + " " + m_strPerformance2 + "\r\n";
+        std::string strOut = m_strPerformance1 + " " + m_strPerformance2 + "\r\n";
         OutputDebugStringA(strOut.c_str());
     }
 }
@@ -1128,7 +1128,7 @@ bool EngineWindow::OnActivateApp(bool bActive)
 {
     if (g_bWindowLog) {
         ZDebugOutput(
-              (ZString("OnActivateApp: was ")
+              (std::string("OnActivateApp: was ")
             + (m_bActive ? "active" : "inactive")
             + ", becoming "
             + (bActive ? "active" : "inactive")

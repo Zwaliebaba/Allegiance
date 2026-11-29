@@ -11,8 +11,8 @@ class EffectWindow : public EngineWindow {
 public:
     EffectWindow(
               EffectApp* papp,
-        const ZString&   strCommandLine,
-        const ZString&   strTitle         = ZString(),
+        const std::string&   strCommandLine,
+        const std::string&   strTitle         = std::string(),
               bool       bStartFullscreen = false,
         const WinRect&   rect             = WinRect(0, 0, -1, -1),
         const WinPoint&  sizeMin          = WinPoint(1, 1),

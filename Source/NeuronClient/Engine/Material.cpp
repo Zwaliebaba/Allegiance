@@ -56,7 +56,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "Material"; }
+    std::string GetFunctionName() override { return "Material"; }
 };
 
 TRef<Material> CreateMaterial(
