@@ -96,13 +96,13 @@ public:
 protected:
 
   // initializes the ballot for a given vote proposed by a player to their team
-  void Init(CFSPlayer* pfsInitiator, const ZString& pzProposal, const ZString& strBallotText);
+  void Init(CFSPlayer* pfsInitiator, const std::string& pzProposal, const std::string& strBallotText);
 
   // initializes the ballot for a given vote proposed by a team to all other teams
-  void Init(CFSSide* pfsideInitiator, const ZString& pzProposal, const ZString& strBallotText);
+  void Init(CFSSide* pfsideInitiator, const std::string& pzProposal, const std::string& strBallotText);
 
   // gets a string describing the current tally of votes
-  ZString GetTallyString();
+  std::string GetTallyString();
 
   // performs the appropriate result when the vote passes
   virtual void OnPassed();
@@ -123,7 +123,7 @@ protected:
   CFMRecipient* m_pgroup;
 
   // the text of the proposal
-  ZString m_strProposal;
+  std::string m_strProposal;
 
   // the tallies of votes by side
   int m_cInFavor[c_cSidesMax];
@@ -378,11 +378,11 @@ public:
     return m_misdef.misparms.bSquadGame;
   }
 
-  const ZString&        GetDetailsFiles()
+  const std::string&        GetDetailsFiles()
   {
     return m_strDetailsFiles;
   }
-  void SetDetailsFiles(const ZString& strDetailsFiles)
+  void SetDetailsFiles(const std::string& strDetailsFiles)
   {
     m_strDetailsFiles = strDetailsFiles;
     SetLobbyIsDirty();
@@ -446,14 +446,14 @@ private:
   OldPlayerList         m_oldPlayers;
 
   int                   m_nInvitationListID; 
-  ZString               m_strDetailsFiles;
+  std::string               m_strDetailsFiles;
 
   BallotList            m_ballots;
 
   // Stuff for fsmon:
   float                 m_flGameDuration;
 
-  ZString               m_strStoryText;
+  std::string               m_strStoryText;
 
   bool                  m_bDraw;
 };

@@ -1090,7 +1090,7 @@ bool    BoardShip(CFSShip* pfsShip, IshipIGC*  pshipBoard)
  * Returns:
  *    whether cheat string could be successfully evaluated
  */
-bool CheatCreateDrones(CFSShip * pfsShip, ZString & strCheat)
+bool CheatCreateDrones(CFSShip * pfsShip, std::string & strCheat)
 {
   IclusterIGC*  pcluster = pfsShip->GetIGCShip()->GetCluster();
   if (!pcluster)
@@ -1099,11 +1099,11 @@ bool CheatCreateDrones(CFSShip * pfsShip, ZString & strCheat)
   CFSMission * pfsMission = pfsShip->GetMission();
   // Syntax: CreateDrones [DroneType] [[# of drones] [DroneSide] [shipTypeID]]
   bool fIsCheat = true;
-  ZString strDroneType(StrGetToken(strCheat));
-  ZString strNumDrones(StrGetToken(strCheat));
-  ZString strDroneSide(StrGetToken(strCheat));
-  ZString strMessage(StrGetToken(strCheat));
-  ZString strShipTypeID(StrGetToken(strCheat));
+  std::string strDroneType(StrGetToken(strCheat));
+  std::string strNumDrones(StrGetToken(strCheat));
+  std::string strDroneSide(StrGetToken(strCheat));
+  std::string strMessage(StrGetToken(strCheat));
+  std::string strShipTypeID(StrGetToken(strCheat));
 
   if (strDroneType.empty())
       fIsCheat = false;
@@ -1344,8 +1344,8 @@ bool DoCheatCode(CFSShip * pfsShip, const char * szMessage)
 {
   CFSMission * pfsMission = pfsShip->GetMission();
   bool fIsCheat = true;
-  ZString strCheat(StrFromNullable(szMessage));
-  ZString strToken = StrGetToken(strCheat);
+  std::string strCheat(StrFromNullable(szMessage));
+  std::string strToken = StrGetToken(strCheat);
   // debugf("!!! Cheat from %s: %s\n", pfsShip->GetName(), (PCC) strToken);
   
   if (!lstrcmpi(strToken.c_str(), "bootme"))
@@ -1376,7 +1376,7 @@ bool DoCheatCode(CFSShip * pfsShip, const char * szMessage)
   }
   else if (!lstrcmpi(strToken.c_str(), "exile"))
   {
-    ZString strPlayer(StrGetToken(strCheat));
+    std::string strPlayer(StrGetToken(strCheat));
     if (strPlayer.empty()) // must specify valid station
       fIsCheat = false;
     else
@@ -1413,7 +1413,7 @@ bool DoCheatCode(CFSShip * pfsShip, const char * szMessage)
   }
   else if (!lstrcmpi(strToken.c_str(), "IfYouBuildIt"))
   {
-    ZString strTech;
+    std::string strTech;
     if (pfsMission->GetStage() != STAGE_STARTED)
       pfsMission->GetSite()->SendChatf(nullptr, CHAT_INDIVIDUAL_NOFILTER, pfsShip->GetIGCShip()->GetObjectID(),
                                        NA, "Trying to steal a tech before the game even starts??? Sheesh--what a loser!");
@@ -1441,7 +1441,7 @@ bool DoCheatCode(CFSShip * pfsShip, const char * szMessage)
   }
   else if (!lstrcmpi(strToken.c_str(), "IfYouWishUponAStar"))
   {
-    ZString strTech;
+    std::string strTech;
     if (pfsMission->GetStage() != STAGE_STARTED)
       pfsMission->GetSite()->SendChatf(nullptr, CHAT_INDIVIDUAL_NOFILTER, pfsShip->GetIGCShip()->GetObjectID(),
                                        NA, "Trying to steal a tech before the game even starts??? Sheesh--what a loser!");
@@ -1473,7 +1473,7 @@ bool DoCheatCode(CFSShip * pfsShip, const char * szMessage)
   }
   else if (!lstrcmpi(strToken.c_str(), "gimme"))
   {
-    ZString strMoney(StrGetToken(strCheat));
+    std::string strMoney(StrGetToken(strCheat));
     if (strMoney.empty()) // must specify valid station
       fIsCheat = false;
     else
@@ -1502,7 +1502,7 @@ bool DoCheatCode(CFSShip * pfsShip, const char * szMessage)
 
   else if (!lstrcmpi(strToken.c_str(), "capture"))
   {
-    ZString strStation(StrGetToken(strCheat));
+    std::string strStation(StrGetToken(strCheat));
     if (strStation.empty()) // must specify valid station
       fIsCheat = false;
     else
@@ -5415,7 +5415,7 @@ IHTTPSession * BeginConfigDownload()
 {
   // Get the version information of the current module
   ZVersionInfo vi;
-  ZString strBuild = StrFromInt(vi.GetFileBuildNumber());
+  std::string strBuild = StrFromInt(vi.GetFileBuildNumber());
 
   char szConfig[MAX_PATH];
   Bounded::Copy(szConfig, "http://Allegiance.zone.com/Allegiance.cfg");
@@ -5426,7 +5426,7 @@ IHTTPSession * BeginConfigDownload()
     Bounded::Copy(szConfig, strConfig.c_str());
 
 
-  if (StrFind(ZString(szConfig), "http://") == -1) 
+  if (StrFind(std::string(szConfig), "http://") == -1) 
   {
     CopyFile(szConfig, ".\\temp.cfg", FALSE);    // copy to current folder
     debugf("Using local config file because the cfgfile setting has no \"http://\": %s\n", szConfig);
@@ -6085,7 +6085,7 @@ void LoadSettings()
       g.strLocalAddress = szHostName;
     }
 
-    ZString strArtPath(StrFromNullable(ZSettings::GetString("ArtPath", "").c_str()));
+    std::string strArtPath(StrFromNullable(ZSettings::GetString("ArtPath", "").c_str()));
     if (!strArtPath.empty())
     {
       if (StrRight(strArtPath, 1) != "\\")

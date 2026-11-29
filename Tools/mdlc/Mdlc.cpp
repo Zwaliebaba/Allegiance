@@ -39,7 +39,7 @@ public:
 
 class MDLCApp : public EffectApp {
 public:
-    static void Fail(const ZString& str)
+    static void Fail(const std::string& str)
     {
         printf(("mdlc: " + str + "\n").c_str());
         fflush(stdout);
@@ -58,7 +58,7 @@ public:
 
     // -fontdir <dir>: make the fonts in <dir> available to this process only,
     // so font.mdl gets the faces fontsource.mdl names without installing them.
-    static void LoadFonts(const ZString& strDir)
+    static void LoadFonts(const std::string& strDir)
     {
         int count = 0;
         const char* patterns[] = { "*.ttf", "*.otf", "*.fon" };
@@ -78,7 +78,7 @@ public:
         printf("mdlc: loaded %d fonts from %s\n", count, strDir.c_str());
     }
 
-    static void Write(INameSpace* pns, const ZString& strOutput)
+    static void Write(INameSpace* pns, const std::string& strOutput)
     {
         TRef<ZFile> pfile = new ZWriteFile(strOutput);
         if (!pfile->IsValid())
@@ -92,8 +92,8 @@ public:
         // Get the basename
         //
 
-        ZString strName       = strInput.GetName();
-        ZString strOutputName = strOutput.GetName();
+        std::string strName       = strInput.GetName();
+        std::string strOutputName = strOutput.GetName();
 
         //
         // Load an mdl file
@@ -120,7 +120,7 @@ public:
         }
     }
 
-    void DoInfo(const ZString& strInput)
+    void DoInfo(const std::string& strInput)
     {
         TRef<INameSpace> pns = GetModeler()->GetNameSpace(strInput);
 
@@ -137,7 +137,7 @@ public:
         }
     }
 
-    void DoGenHeader(const ZString& strInput, const ZString& strOutput)
+    void DoGenHeader(const std::string& strInput, const std::string& strOutput)
     {
         TRef<INameSpace> pns = GetModeler()->GetNameSpace(strInput);
 
@@ -148,9 +148,9 @@ public:
         }
     }
 
-    void DoOptimize(const ZString& strInput, const ZString& strOutput)
+    void DoOptimize(const std::string& strInput, const std::string& strOutput)
     {
-        printf((ZString("Optimizing ") + strInput + "\n").c_str());
+        printf((std::string("Optimizing ") + strInput + "\n").c_str());
 
         //
         // Load an mdl file
@@ -209,8 +209,8 @@ public:
         {
             PCC pcc = strCommandLine.c_str();
             CommandLineToken token(pcc, (int)strCommandLine.size());
-            ZString str;
-            ZString strFile;
+            std::string str;
+            std::string strFile;
 
             if (token.IsMinus(str) && str == "batch") {
                 if (!token.IsString(strFile))
@@ -228,8 +228,8 @@ public:
                         line[--length] = 0;
                     if (length == 0 || line[0] == '#')
                         continue;
-                    if (FAILED(RunCommand(ZString(line))))
-                        Fail(ZString("bad command in ") + strFile + ": " + line);
+                    if (FAILED(RunCommand(std::string(line))))
+                        Fail(std::string("bad command in ") + strFile + ": " + line);
                     count++;
                 }
                 fclose(f);
@@ -244,7 +244,7 @@ public:
         return S_FALSE;
     }
 
-    HRESULT RunCommand(const ZString& strCommandLine)
+    HRESULT RunCommand(const std::string& strCommandLine)
     {
         {
             //
@@ -255,11 +255,11 @@ public:
             CommandLineToken token(pcc, (int)strCommandLine.size());
 
             while (token.MoreTokens()) {
-                ZString str;
+                std::string str;
 
                 if (token.IsMinus(str)) {
                     if (str == "fontdir") {
-                        ZString strDir;
+                        std::string strDir;
                         if (!token.IsString(strDir))
                             return E_FAIL;
                         LoadFonts(strDir);
@@ -268,14 +268,14 @@ public:
                         // -artpath <dir>: look art up in <dir>'s folders
                         // (ArtFolders.h) instead of the working directory's;
                         // outputs are still written to the working directory
-                        ZString strDir;
+                        std::string strDir;
                         if (!token.IsString(strDir))
                             return E_FAIL;
                         GetModeler()->SetArtPath(PathString(strDir));
                         continue;   // the command itself follows
                     } else if (str == "optimize") {
-                        ZString strInput;
-                        ZString strOutput;
+                        std::string strInput;
+                        std::string strOutput;
                         if (token.IsString(strInput)) {
                             if (token.IsString(strOutput)) {
                                 DoOptimize(strInput, strOutput);
@@ -283,14 +283,14 @@ public:
                             }
                         }
                     } else if (str == "info") {
-                        ZString strInput;
+                        std::string strInput;
                         if (token.IsString(strInput)) {
                             DoInfo(strInput);
                             return S_FALSE;
                         }
                     } else if (str == "genheader") {
-                        ZString strInput;
-                        ZString strOutput;
+                        std::string strInput;
+                        std::string strOutput;
                         if (token.IsString(strInput)) {
                             if (token.IsString(strOutput)) {
                                 DoGenHeader(strInput, strOutput);
@@ -299,8 +299,8 @@ public:
                         }
                     }
                 } else {
-                    ZString strInput;
-                    ZString strOutput;
+                    std::string strInput;
+                    std::string strOutput;
                     if (token.IsString(strInput)) {
                         if (token.IsString(strOutput)) {
                             DoCompile(strInput, strOutput);

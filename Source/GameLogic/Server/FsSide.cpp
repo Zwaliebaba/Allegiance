@@ -35,7 +35,7 @@ bool CFSSide::IsInvited(CFSPlayer * pfsPlayer)
 {
   if(m_pfsmission->IsSquadGame())
   {
-    for (std::vector<ZString>::iterator i(m_Invitations.begin()); i != m_Invitations.end(); ++i)
+    for (std::vector<std::string>::iterator i(m_Invitations.begin()); i != m_Invitations.end(); ++i)
     {
       //
       // Iterate through each squad that the player is on
@@ -46,16 +46,16 @@ bool CFSSide::IsInvited(CFSPlayer * pfsPlayer)
       {
         SquadMembership* psquadmembership = (pSquadLink->data());
 
-        if (_stricmp(psquadmembership->GetName(), (static_cast<ZString>(*i)).c_str()) == 0)
+        if (_stricmp(psquadmembership->GetName(), (static_cast<std::string>(*i)).c_str()) == 0)
           return true;
       }
     }
   }
   else
   {
-    for (std::vector<ZString>::iterator i(m_Invitations.begin()); i != m_Invitations.end(); ++i)
+    for (std::vector<std::string>::iterator i(m_Invitations.begin()); i != m_Invitations.end(); ++i)
     {
-      if (_stricmp((static_cast<ZString>(*i)).c_str(), pfsPlayer->GetName()) == 0)
+      if (_stricmp((static_cast<std::string>(*i)).c_str(), pfsPlayer->GetName()) == 0)
         return true;
     }
   }

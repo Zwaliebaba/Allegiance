@@ -1339,7 +1339,7 @@ void CFSMission::SetSideName(SideID sid, const char* szName)
   if (!pside)
     return;
 
-  ZString strNameOld(m_misdef.rgszName[sid]);
+  std::string strNameOld(m_misdef.rgszName[sid]);
   if (szName != m_misdef.rgszName[sid])
   {
     Bounded::Copy(m_misdef.rgszName[sid], szName);
@@ -4563,7 +4563,7 @@ BallotID Ballot::GetBallotID()
 }
 
 // initializes the ballot for a given vote proposed by a player to their team
-void Ballot::Init(CFSPlayer* pfsInitiator, const ZString& strProposalName, const ZString& strBallotText)
+void Ballot::Init(CFSPlayer* pfsInitiator, const std::string& strProposalName, const std::string& strBallotText)
 {
   assert(pfsInitiator);
 
@@ -4621,7 +4621,7 @@ void Ballot::Init(CFSPlayer* pfsInitiator, const ZString& strProposalName, const
 }
 
 // initializes the ballot for a given vote proposed by a team to all other teams
-void Ballot::Init(CFSSide* pfsideInitiator, const ZString& strProposalName, const ZString& strBallotText)
+void Ballot::Init(CFSSide* pfsideInitiator, const std::string& strProposalName, const std::string& strBallotText)
 {
   assert(pfsideInitiator);
 
@@ -4678,9 +4678,9 @@ void Ballot::Init(CFSSide* pfsideInitiator, const ZString& strProposalName, cons
 }
 
 // gets a string describing the tally of votes
-ZString Ballot::GetTallyString()
+std::string Ballot::GetTallyString()
 {
-  ZString strMessage;
+  std::string strMessage;
 
   bool bFirst = true;
   for (SideID sideID = 0; sideID < c_cSidesMax; ++sideID)
@@ -4718,7 +4718,7 @@ ZString Ballot::GetTallyString()
 // performs the appropriate result when the vote passes
 void Ballot::OnPassed()
 {
-  ZString strMessage = m_strProposal + " has passed.  " + GetTallyString();
+  std::string strMessage = m_strProposal + " has passed.  " + GetTallyString();
 
   m_pmission->GetSite()->SendChat(nullptr, m_chattarget, m_groupID, NA, 
       strMessage.c_str(), c_cidNone, NA, NA, nullptr, true);
@@ -4727,7 +4727,7 @@ void Ballot::OnPassed()
 // performs the appropriate result when the vote passes
 void Ballot::OnFailed()
 {
-  ZString strMessage = m_strProposal + " has been defeated.  " + GetTallyString();
+  std::string strMessage = m_strProposal + " has been defeated.  " + GetTallyString();
 
   m_pmission->GetSite()->SendChat(nullptr, m_chattarget, m_groupID, NA, 
       strMessage.c_str(), c_cidNone, NA, NA, nullptr, true);
@@ -4771,7 +4771,7 @@ BallotID Ballot::s_ballotIDNext = 0;
 ResignBallot::ResignBallot(CFSPlayer* pfsInitiator)
 {
   m_pside = pfsInitiator->GetSide();
-  Init(pfsInitiator, pfsInitiator->GetName() + ZString("'s proposal to resign"), pfsInitiator->GetName() + ZString(" has proposed resigning.  "));
+  Init(pfsInitiator, pfsInitiator->GetName() + std::string("'s proposal to resign"), pfsInitiator->GetName() + std::string(" has proposed resigning.  "));
 }
 
 void ResignBallot::OnPassed()
@@ -4789,7 +4789,7 @@ void ResignBallot::OnPassed()
 OfferDrawBallot::OfferDrawBallot(CFSPlayer* pfsInitiator)
 {
   m_pfside = CFSSide::FromIGC(pfsInitiator->GetSide());
-  Init(pfsInitiator, pfsInitiator->GetName() + ZString("'s proposal to offer a draw"), pfsInitiator->GetName() + ZString(" has proposed offering a draw.  "));
+  Init(pfsInitiator, pfsInitiator->GetName() + std::string("'s proposal to offer a draw"), pfsInitiator->GetName() + std::string(" has proposed offering a draw.  "));
 }
 
 void OfferDrawBallot::OnPassed()
@@ -4803,7 +4803,7 @@ void OfferDrawBallot::OnPassed()
 // a ballot used when one team offers a draw
 AcceptDrawBallot::AcceptDrawBallot(CFSSide* pfsideInitiator)
 {
-  Init(pfsideInitiator, pfsideInitiator->GetSideIGC()->GetName() + ZString("'s offer of a draw"), pfsideInitiator->GetSideIGC()->GetName() + ZString(" has offered a draw.  "));
+  Init(pfsideInitiator, pfsideInitiator->GetSideIGC()->GetName() + std::string("'s offer of a draw"), pfsideInitiator->GetSideIGC()->GetName() + std::string(" has offered a draw.  "));
 }
 
 void AcceptDrawBallot::OnPassed()
