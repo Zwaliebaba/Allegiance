@@ -1266,7 +1266,7 @@ protected:
         TRef<ValueType> m_pvalue;
     };
 
-    typedef TList<Data, DefaultNoEquals> DataList;
+    typedef std::deque<Data> DataList;
 
     //////////////////////////////////////////////////////////////////////////////
     //
@@ -1304,9 +1304,9 @@ public:
 
     void AddValue(float number, ValueType* pvalue)
     {
-        m_list.PushFront();
-        m_list.GetFront().m_number = number;
-        m_list.GetFront().m_pvalue = pvalue;
+        m_list.emplace_front();
+        m_list.front().m_number = number;
+        m_list.front().m_pvalue = pvalue;
 
         if (m_number == number) {
             pvalue->Update();
@@ -1326,15 +1326,15 @@ public:
 
         if (m_number != number) {
             m_number = number;
-            typename DataList::Iterator iter(m_list);
+            auto iter = m_list.begin();
 
             while (true) {
-                if (iter.End()) {
+                if (iter == m_list.end()) {
                     m_pdefault->Update();
                     this->SetChild(0, m_pdefault);
                     break;
                 }
-                const Data& data = iter.Value();
+                const Data& data = *iter;
 
                 if (data.m_number == number) {
                     data.m_pvalue->Update();
@@ -1342,7 +1342,7 @@ public:
                     break;
                 }
 
-                iter.Next();
+                ++iter;
             }
         }
 

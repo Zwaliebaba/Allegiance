@@ -36,6 +36,8 @@
 #include <memory>    // std::construct_at (engine/Mdl.cpp); before Alloc.h #defines new
 #include <string>    // ZString is a std::string
 #include <map>
+#include <list>
+#include <deque>
 #include <functional> // std::greater, for maps kept in descending key order
 
 

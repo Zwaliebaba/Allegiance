@@ -683,17 +683,17 @@ public:
         std::vector<WORD> indices;
 
         if (ncount > 0) {
-            std::vector<TList<WORD>>  vertexTree(vcount);
+            std::vector<std::vector<WORD>>  vertexTree(vcount);
             int count = (int)pvi.size();
 
             for (index = 0; index < count; index++) {
                 int iVertex = pvi[index];
                 int iNormal = pni[index];
 
-                TList<WORD>::Iterator iter(vertexTree[iVertex]);
+                auto iter = vertexTree[iVertex].begin();
 
                 do {
-                    if (iter.End()) {
+                    if (iter == vertexTree[iVertex].end()) {
                         // create a new vertex
 
                         Vertex vertex;
@@ -709,22 +709,22 @@ public:
 
                         vertices.push_back(vertex);
                         indices.push_back((int)vertices.size() - 1);
-                        vertexTree[iVertex].PushFront((int)vertices.size() - 1);
+                        vertexTree[iVertex].push_back((WORD)(vertices.size() - 1));
                         break;
                     }
 
-                    Vertex& vertex = vertices[iter.Value()];
+                    Vertex& vertex = vertices[*iter];
 
                     if (
                         vertex.nx == pnormals[iNormal].X()
                      && vertex.ny == pnormals[iNormal].Y()
                      && vertex.nz == pnormals[iNormal].Z()
                     ) {
-                        indices.push_back(iter.Value());
+                        indices.push_back(*iter);
                         break;
                     }
 
-                    iter.Next();
+                    ++iter;
                 } while (true);
             }
         } else {

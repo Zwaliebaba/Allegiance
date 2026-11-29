@@ -62,7 +62,7 @@ private:
         }
     };
 
-    typedef TList<SymbolData, DefaultNoEquals> SymbolList;
+    typedef std::vector<SymbolData> SymbolList;
 
     class TypeData {
     public:
@@ -70,7 +70,7 @@ private:
         TRef<MDLType> m_ptype;
     };
     
-    typedef TList<TypeData, DefaultNoEquals> TypeList;
+    typedef std::vector<TypeData> TypeList;
 
     //////////////////////////////////////////////////////////////////////////////
     //
@@ -124,7 +124,7 @@ public:
     {
         ZAssert(FindMemberLocal(strName) == NULL);
 
-        m_listSymbols.PushEnd(SymbolData(strName, pobject));
+        m_listSymbols.push_back(SymbolData(strName, pobject));
 
         //
         // !!! this is a total hack, only do this on Debug builds since it
@@ -143,16 +143,16 @@ public:
 
     IObject* FindMemberLocal(const ZString& str) override
     {
-        SymbolList::Iterator iter(m_listSymbols);
+        auto iter = m_listSymbols.begin();
 
-        while (!iter.End()) {
-            const SymbolData& data = iter.Value();
+        while (iter != m_listSymbols.end()) {
+            const SymbolData& data = *iter;
 
             if (data.m_strName == str) {
                 return data.m_pobject;
             }
 
-            iter.Next();
+            ++iter;
         }
 
         return nullptr;
@@ -198,23 +198,23 @@ public:
     {
         ZAssert(FindTypeLocal(strName) == NULL);
 
-        m_listTypes.PushEnd();
-        m_listTypes.GetEnd().m_strName = strName;
-        m_listTypes.GetEnd().m_ptype   = ptype;
+        m_listTypes.emplace_back();
+        m_listTypes.back().m_strName = strName;
+        m_listTypes.back().m_ptype   = ptype;
     }
 
     MDLType* FindTypeLocal(const ZString& strName) override
     {
-        TypeList::Iterator iter(m_listTypes);
+        auto iter = m_listTypes.begin();
 
-        while (!iter.End()) {
-            const TypeData& data = iter.Value();
+        while (iter != m_listTypes.end()) {
+            const TypeData& data = *iter;
 
             if (data.m_strName == strName) {
                 return data.m_ptype;
             }
 
-            iter.Next();
+            ++iter;
         }
 
         return nullptr;
@@ -253,15 +253,15 @@ public:
 
     void WriteTypeHeader(ZFile* pfile) override
     {
-        TypeList::Iterator iter(m_listTypes);
+        auto iter = m_listTypes.begin();
 
-        while (!iter.End()) {
-            const TypeData& data = iter.Value();
-            iter.Next();
+        while (iter != m_listTypes.end()) {
+            const TypeData& data = *iter;
+            ++iter;
 
             if (data.m_ptype->IsStruct()) {
                 pfile->Write(GetStructHeader(data.m_ptype, data.m_strName));
-                if (!iter.End()) {
+                if (iter != m_listTypes.end()) {
                     pfile->Write(ZString("\n"));
                 }
             }
@@ -393,16 +393,16 @@ public:
 
             if (index == -1) {
                 index = 0;
-                SymbolList::Iterator iter(m_pns->m_listSymbols);
+                auto iter = m_pns->m_listSymbols.begin();
 
-                while (!iter.End()) {
-                    if (str == iter.Value().m_strName) {
+                while (iter != m_pns->m_listSymbols.end()) {
+                    if (str == iter->m_strName) {
                         m_pfile->Write(ObjectReference);
                         m_pfile->Write(index);
                         return;
                     }
                     index++;
-                    iter.Next();
+                    ++iter;
                 }
                 ZError(("WriteReference: can't find " + str).c_str());
             } else {
@@ -457,15 +457,15 @@ public:
         {
             m_importDatas.resize(0);
 
-            SymbolList::Iterator iter(m_pns->m_listSymbols);
+            auto iter = m_pns->m_listSymbols.begin();
             DWORD index = 0;
 
-            while (!iter.End()) {
-                Value* pvalue; CastTo(pvalue, iter.Value().m_pobject);
+            while (iter != m_pns->m_listSymbols.end()) {
+                Value* pvalue; CastTo(pvalue, iter->m_pobject);
 
                 pvalue->FillImportTable(this);
 
-                iter.Next();
+                ++iter;
             }
         }
 
@@ -481,7 +481,7 @@ public:
             m_pfile->Write(MDLVersion                     );
             m_pfile->Write((int)m_pnss.size()              );  // imported libraries
             m_pfile->Write((int)m_importDatas.size()       );  // imported symbols
-            m_pfile->Write(m_pns->m_listSymbols.GetCount());  // exported symbols
+            m_pfile->Write((int)m_pns->m_listSymbols.size());  // exported symbols
             m_pfile->Write(0                              );  // other defined objects
 
             //
@@ -515,12 +515,12 @@ public:
             //
 
             {
-                SymbolList::Iterator iter(m_pns->m_listSymbols);
+                auto iter = m_pns->m_listSymbols.begin();
 
-                while (!iter.End()) {
-                    const ZString& str = iter.Value().m_strName;
+                while (iter != m_pns->m_listSymbols.end()) {
+                    const ZString& str = iter->m_strName;
                     m_pfile->WriteAlignedString(str);
-                    iter.Next();
+                    ++iter;
                 }
             }
 
@@ -529,18 +529,18 @@ public:
             //
 
             {
-                SymbolList::Iterator iter(m_pns->m_listSymbols);
+                auto iter = m_pns->m_listSymbols.begin();
                 DWORD index = 0;
 
-                while (!iter.End()) {
-                    Value* pvalue; CastTo(pvalue, iter.Value().m_pobject);
+                while (iter != m_pns->m_listSymbols.end()) {
+                    Value* pvalue; CastTo(pvalue, iter->m_pobject);
 
                     m_pfile->Write(index);
                     pvalue->Write(this);
                     m_pfile->Write(ObjectEnd);
 
                     index++;
-                    iter.Next();
+                    ++iter;
                 }
             }
         }
@@ -590,10 +590,10 @@ public:
         //
 
         {
-            SymbolList::Iterator iter(m_listSymbols);
+            auto iter = m_listSymbols.begin();
 
-            while (!iter.End()) {
-                const SymbolData& data = iter.Value();
+            while (iter != m_listSymbols.end()) {
+                const SymbolData& data = *iter;
                 Value* pvalue; CastTo(pvalue, (IObject*)data.m_pobject);
 
                 pfile->Write(
@@ -601,7 +601,7 @@ public:
                     + Value::Indent(indent + 1) + pvalue->GetString(indent + 1) + ";\n\n"
                 );
 
-                iter.Next();
+                ++iter;
             }
         }
     }

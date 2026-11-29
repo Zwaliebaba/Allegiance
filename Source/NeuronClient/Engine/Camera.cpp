@@ -594,7 +594,7 @@ class SmoothPosition : public ISmoothPosition {
         }
     };
 
-    typedef TList<TRef<Data> > DataList;
+    typedef std::deque<TRef<Data> > DataList;
 
     //////////////////////////////////////////////////////////////////////////////
     //
@@ -622,11 +622,11 @@ public:
 
     void Goto(const Vector& vector, float dtime) override
     {
-		if (m_listData.IsEmpty()) {
+		if (m_listData.empty()) {
 			m_timeStart = GetTime();
 		}
 
-        m_listData.PushEnd(new Data(vector, dtime));
+        m_listData.push_back(new Data(vector, dtime));
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -642,11 +642,11 @@ public:
         Data* pdata;
 
         while (true) {
-            if (m_listData.IsEmpty()) {
+            if (m_listData.empty()) {
                 return;
             }
 
-            pdata = m_listData.GetFront();
+            pdata = m_listData.front();
 
             if (dtime <= pdata->m_dtime) {
                 break;
@@ -657,7 +657,7 @@ public:
             m_timeStart       += pdata->m_dtime;
 			dtime             -= pdata->m_dtime;
 
-            m_listData.PopFront();
+            m_listData.pop_front();
         }
 
         GetValueInternal() =
@@ -702,7 +702,7 @@ class SmoothOrientation : public ISmoothOrientation
         }
     };
 
-    typedef TList<TRef<Data> > DataList;
+    typedef std::deque<TRef<Data> > DataList;
 
     //////////////////////////////////////////////////////////////////////////////
     //
@@ -729,12 +729,12 @@ public:
 
     void Goto(const Orientation& orientation, float dtime) override
     {
-		if (m_listData.IsEmpty())
+		if (m_listData.empty())
         {
 			m_timeStart = GetTime();
 		}
 
-        m_listData.PushEnd(new Data(orientation, dtime));
+        m_listData.push_back(new Data(orientation, dtime));
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -745,7 +745,7 @@ public:
 
     void Evaluate() override
     {
-        if (m_listData.IsEmpty())
+        if (m_listData.empty())
                 return;
 
         float time  = GetTime();
@@ -755,7 +755,7 @@ public:
 
         while (true)
         {
-            pdata = m_listData.GetFront();
+            pdata = m_listData.front();
 
             if (dtime <= pdata->m_dtime)
                 break;
@@ -764,9 +764,9 @@ public:
             m_timeStart       += pdata->m_dtime;
 			dtime             -= pdata->m_dtime;
 
-            m_listData.PopFront();
+            m_listData.pop_front();
 
-            if (m_listData.IsEmpty())
+            if (m_listData.empty())
             {
                 GetValueInternal() = m_qStart;
                 return;

@@ -44,31 +44,6 @@ TRef<StringGridImage> CreateStringGridImage(int columns, int rows, IEngineFont* 
 
 //////////////////////////////////////////////////////////////////////////////
 //
-// MuzzleFlare
-//
-//////////////////////////////////////////////////////////////////////////////
-
-class MuzzleFlareImage : public Image {
-public:
-    MuzzleFlareImage(Number* ptime) :
-        Image(ptime)
-    {
-    }
-
-    virtual void AddFlare(const Point& point, float duration) = 0;
-    virtual void SetVisible(bool bVisible) = 0;
-
-    //
-    // Value methods
-    //
-
-    ZString GetFunctionName() override { return "MuzzleFlareImage"; }
-};
-
-TRef<MuzzleFlareImage> CreateMuzzleFlareImage(Modeler* pmodeler, Number* ptime);
-
-//////////////////////////////////////////////////////////////////////////////
-//
 // Poster
 //
 //////////////////////////////////////////////////////////////////////////////

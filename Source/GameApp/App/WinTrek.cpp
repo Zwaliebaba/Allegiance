@@ -1158,7 +1158,6 @@ public:
     TRef<WrapImage>        m_pwrapImageTop;
     TRef<ConsoleImage>     m_pconsoleImage;
     TRef<RadarImage>       m_pradarImage;
-    TRef<MuzzleFlareImage> m_pmuzzleFlareImage;
     TRef<WrapImage>        m_pwrapImageBackdrop;
     TRef<GroupImage>       m_pgroupImage;
     TRef<GroupImage>       m_pgroupImage3D;
@@ -2714,7 +2713,6 @@ public:
         // The muzzle flare
         //
 
-        m_pmuzzleFlareImage = CreateMuzzleFlareImage(GetModeler(), GetTime());
 
         //
         // The HUD
@@ -2766,7 +2764,6 @@ public:
         m_pgroupImage3D = new GroupImage();
 
         m_pgroupImage3D->AddImage(m_pwrapImageHudGroup   );
-        m_pgroupImage3D->AddImage(m_pmuzzleFlareImage    );
         m_pgroupImage3D->AddImage(m_pwrapImageLensFlare  );
         m_pgroupImage3D->AddImage(m_pwrapImageScene      );
         m_pgroupImage3D->AddImage(m_pwrapImagePosters    );
@@ -5368,22 +5365,11 @@ public:
 
                 pshipSource->SetVisibleF(v);
             }
-
-            m_pmuzzleFlareImage->SetVisible(!bAnimating);
         }
     }
 
     void AddMuzzleFlare(const Vector& vecDirection, float duration) override
     {
-        /*  , doesn't work
-        if (vecDirection.LengthSquared() != 0) {
-            Point pointNDC;
-
-            if (m_pcamera->TransformEyeToNDC(vecDirection, pointNDC)) {
-                m_pmuzzleFlareImage->AddFlare(pointNDC, duration);
-            }
-        }
-        */
     }
 
     //////////////////////////////////////////////////////////////////////////////
