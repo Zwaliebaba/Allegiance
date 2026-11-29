@@ -71,8 +71,9 @@ private:
     static TList<TRef<IKeyboardInput> > m_listKeyboardInputFilters;
 
     // Each window by its handle. Used on the UI thread only, from window creation, destruction and the
-    // window procedure.
-    static std::map<HWND, Window*> sm_windows;
+    // window procedure. Never destroyed: a window a global holds (g_ptrekWindow) is destroyed during static
+    // destruction, which may come after this map's, and its DestroyWindow sends messages that look it up.
+    static std::map<HWND, Window*>& sm_windows;
     static DWORD CALLBACK Win32WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
 
     void Construct();
