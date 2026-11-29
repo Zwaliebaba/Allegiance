@@ -105,25 +105,16 @@ jobs:
           }
           if ($failed.Count) { Write-Host "Failed: $($failed -join ', ')"; exit 1 }
 
-      # The IGC lifetime test (GameCommon.Tests) loads the static core; the checkout leaves Artwork/ out
-      - name: Fetch the test core
-        if: always()
-        shell: cmd
-        run: |
-          mkdir out\test-art\Data
-          git cat-file blob HEAD:Artwork/Data/static_core.igc > out\test-art\Data\static_core.igc
-
       - name: Unit tests
         id: tests
         if: always()
         continue-on-error: true
         timeout-minutes: 10
         shell: pwsh
-        env:
-          ALLEGIANCE_TEST_ART: ${{ github.workspace }}\out\test-art
         run: |
+          # The IGC lifetime test needs built art (the core's hull types load their .cvh hulls); the art job runs it
           $dlls = $env:TESTS -split '\s+' | Where-Object { $_ } | ForEach-Object { "out/bin/x64/${{ matrix.configuration }}/$_.dll" }
-          ./Tools/ci/unit-tests.ps1 -Dll $dlls -Out out/logs -Label ${{ matrix.configuration }}
+          ./Tools/ci/unit-tests.ps1 -Dll $dlls -Out out/logs -Label ${{ matrix.configuration }} -Filter "FullyQualifiedName!~LifetimeTests"
 
       # Art toolchain smoke test (Phase 4): mdlc starts the engine with its software
       # DirectDraw path. This tells us whether art can be converted on a headless
@@ -187,6 +178,7 @@ jobs:
             out/bin/x64/${{ matrix.configuration }}/xmunge.*
             out/bin/x64/${{ matrix.configuration }}/cvh.*
             out/bin/x64/${{ matrix.configuration }}/qhull.*
+            out/bin/x64/${{ matrix.configuration }}/GameCommon.Tests.*
           retention-days: 3
           if-no-files-found: error
 
@@ -337,25 +329,16 @@ jobs:
             "$f links clang_rt.asan_dynamic-x86_64.dll"
           }
 
-      # The IGC lifetime test (GameCommon.Tests) loads the static core; the checkout leaves Artwork/ out
-      - name: Fetch the test core
-        if: always()
-        shell: cmd
-        run: |
-          mkdir out\test-art\Data
-          git cat-file blob HEAD:Artwork/Data/static_core.igc > out\test-art\Data\static_core.igc
-
       - name: Unit tests under ASan
         id: tests
         if: always()
         continue-on-error: true
         timeout-minutes: 10
         shell: pwsh
-        env:
-          ALLEGIANCE_TEST_ART: ${{ github.workspace }}\out\test-art
         run: |
+          # The IGC lifetime test needs built art; the art job runs it
           $dlls = $env:TESTS -split '\s+' | Where-Object { $_ } | ForEach-Object { "out/bin/x64/$env:CONFIGURATION/$_.dll" }
-          ./Tools/ci/unit-tests.ps1 -Dll $dlls -Out out/logs -Label asan
+          ./Tools/ci/unit-tests.ps1 -Dll $dlls -Out out/logs -Label asan -Filter "FullyQualifiedName!~LifetimeTests"
 
       - name: Fetch smoke-test art
         if: always()
@@ -451,6 +434,16 @@ jobs:
           "## Art (${{ matrix.configuration }})", "", "$(@($files).Count) files, $mb MB: $($byExt -join ', ')", "", "By folder: $($byDir -join ', ')" -join "`n" |
             Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           exit $code
+
+      # The IGC lifetime test (GameCommon.Tests) builds and tears down a whole mission from the static
+      # core, whose hull types load the .cvh hulls only the art build produces, so it runs here
+      - name: IGC lifetime test against the built art
+        if: steps.art.outcome == 'success'
+        timeout-minutes: 10
+        shell: pwsh
+        env:
+          ALLEGIANCE_TEST_ART: ${{ github.workspace }}\out\Artwork
+        run: ./Tools/ci/unit-tests.ps1 -Dll out/bin/x64/${{ matrix.configuration }}/GameCommon.Tests.dll -Out out/logs -Label art -Filter "FullyQualifiedName~LifetimeTests"
 
       - name: Crash stack of a failed mdlc batch
         if: failure() && steps.art.outcome == 'failure'

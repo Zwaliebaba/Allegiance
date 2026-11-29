@@ -2,11 +2,14 @@
 # vstest.console run and writes a summary of the results.
 #
 #   pwsh Tools/ci/unit-tests.ps1 -Dll out/bin/x64/Debug/NeuronCore.Tests.dll,out/bin/x64/Debug/GameApp.Tests.dll -Out out/logs -Label Debug
+#
+# -Filter is a vstest /TestCaseFilter expression, e.g. "FullyQualifiedName!~LifetimeTests"
 
 param(
     [Parameter(Mandatory)] [string[]] $Dll,
     [Parameter(Mandatory)] [string] $Out,
-    [string] $Label = ''
+    [string] $Label = '',
+    [string] $Filter = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,7 +29,8 @@ if (-not (Test-Path $vstest)) { throw "vstest.console.exe not found at $vstest" 
 Write-Host "vstest: $vstest"
 
 $trx = "unit-tests$(if ($Label) { "-$Label" }).trx"
-& $vstest @Dll /Platform:x64 "/logger:trx;LogFileName=$trx" "/logger:console;verbosity=normal" "/ResultsDirectory:$Out"
+$filterArg = @(if ($Filter) { "/TestCaseFilter:$Filter" })
+& $vstest @Dll /Platform:x64 @filterArg "/logger:trx;LogFileName=$trx" "/logger:console;verbosity=normal" "/ResultsDirectory:$Out"
 $code = $LASTEXITCODE
 
 # The summary: counts, and each failed test with its message

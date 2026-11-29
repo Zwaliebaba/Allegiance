@@ -10,12 +10,12 @@
 // asteroids and alephs, a ship with a weapon, and a missile from it at a
 // station. Then it is torn down, Terminate and delete, and every object the
 // test kept a reference to is released. Each release must be the last, so
-// nothing in the simulation still holds the object. Under CI's
-// AddressSanitizer job, a teardown that touches freed memory fails too.
+// nothing in the simulation still holds the object.
 //
-// The core is Artwork/Data/static_core.igc, found through
-// ALLEGIANCE_TEST_ART (CI fetches the file there) or else through this
-// source file's place in the repository.
+// It needs built art: the core's hull types load their .cvh collision hulls,
+// which the art build makes from the models. CI runs it in the art job,
+// against out/Artwork, through ALLEGIANCE_TEST_ART; locally it looks in
+// out/Artwork too (the repository's Artwork/ has the core but no hulls).
 //
 //////////////////////////////////////////////////////////////////////////////
 
@@ -35,7 +35,25 @@ namespace LifetimeTests
       return std::filesystem::path(path);
     }
 
-    return std::filesystem::path(__FILE__).parent_path().parent_path().parent_path() / "Artwork";
+    // The art build's output, next to the build's
+    return std::filesystem::path(__FILE__).parent_path().parent_path().parent_path() / "out" / "Artwork";
+  }
+
+  bool HasCollisionHulls(const std::filesystem::path& _art)
+  {
+    std::error_code error;
+    for (auto it = std::filesystem::recursive_directory_iterator(_art, error); it != std::filesystem::recursive_directory_iterator(); it.increment(error))
+    {
+      if (error)
+      {
+        return false;
+      }
+      if (it->path().extension() == ".cvh")
+      {
+        return true;
+      }
+    }
+    return false;
   }
 
   // The test's own references, released at the end
@@ -83,7 +101,8 @@ namespace LifetimeTests
     {
       std::filesystem::path art = ArtFolder();
       Assert::IsTrue(std::filesystem::exists(art / "Data" / "static_core.igc"),
-                     Wide("no static core under " + art.string() + " (set ALLEGIANCE_TEST_ART)").c_str());
+                     Wide("no static core under " + art.string() + " (set ALLEGIANCE_TEST_ART to built art)").c_str());
+      Assert::IsTrue(HasCollisionHulls(art), Wide("no .cvh collision hulls under " + art.string() + ": build the art first").c_str());
       UTL::SetArtPath(art.string().c_str());
 
       TRef<TestSite> site = new TestSite();
