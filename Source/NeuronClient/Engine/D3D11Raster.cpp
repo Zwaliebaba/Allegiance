@@ -1020,7 +1020,7 @@ void D3D11BoundRasterizerChanged()
 //
 //////////////////////////////////////////////////////////////////////////////
 
-class D3D11RasterizerImpl : public Rasterizer {
+class D3D11Rasterizer : public Rasterizer {
 private:
     //
     // The surface owns the context that owns this rasterizer, so plain
@@ -1097,7 +1097,7 @@ private:
     float                          m_sceneDepth[2];   // the scene's depth to view distance, from its model draws
 
 public:
-    D3D11RasterizerImpl(PrivateSurface* psurface) :
+    D3D11Rasterizer(PrivateSurface* psurface) :
         m_psurface(psurface),
         m_prtvBound(nullptr),
         m_sizeTarget(0, 0),
@@ -1124,7 +1124,7 @@ public:
         m_rectClip = Rect(0, 0, (float)size.X(), (float)size.Y());
     }
 
-    ~D3D11RasterizerImpl()
+    ~D3D11Rasterizer()
     {
         Terminate();
     }
@@ -2452,7 +2452,7 @@ public:
 
 TRef<Rasterizer> CreateD3D11Rasterizer(PrivateSurface* psurface)
 {
-    TRef<Rasterizer> prasterizer = new D3D11RasterizerImpl(psurface);
+    TRef<Rasterizer> prasterizer = new D3D11Rasterizer(psurface);
 
     if (prasterizer->IsValid()) {
         return prasterizer;
