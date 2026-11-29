@@ -1727,12 +1727,6 @@ public:
         }
     }
 
-    void DrawTriangles(const D3DVertex* pvertex, int vcount, const MeshIndex* pindex, int icount) override
-    {
-        Mode3D();
-        m_pdevice3D->DrawTriangles(pvertex, vcount, pindex, icount);
-    }
-
     void DrawLineStrip(const Vertex* pvertex, int vcount) override
     {
         int icount = (vcount - 1) * 2;
@@ -1772,19 +1766,6 @@ public:
         DrawLines(pvertex, vcount, pindex, icount);
     }
 
-    void DrawLineStrip(const D3DVertex* pvertex, int vcount) override
-    {
-        int icount = (vcount - 1) * 2;
-        MeshIndex* pindex = GetIndexBuffer(icount);
-
-        for (int index = 0; index < vcount - 1; index++) {
-            pindex[index * 2    ] = index;
-            pindex[index * 2 + 1] = index + 1;
-        }
-
-        DrawLines(pvertex, vcount, pindex, icount);
-    }
-
     void DrawLines(const Vertex* pvertex, int vcount, const MeshIndex* pindex, int icount) override
     {
         if (icount != 0) {
@@ -1809,12 +1790,6 @@ public:
         }
     }
 
-    void DrawLines(const D3DVertex*  pvertex, int vcount, const MeshIndex* pindex, int icount) override
-    {
-        Mode3D();
-        m_pdevice3D->DrawLines(pvertex, vcount, pindex, icount);
-    }
-
     void DrawPoints(const VertexScreen* pvertex, int vcount) override
     {
         if (vcount != 0) {
@@ -1835,11 +1810,6 @@ public:
     }
 
     void DrawTriangles(const std::vector<VertexL>& vertices, const std::vector<MeshIndex>& indices) override
-    {
-        DrawTriangles(&(vertices[0]), (int)vertices.size(), &(indices[0]), (int)indices.size());
-    }
-
-    void DrawTriangles(const std::vector<D3DVertex>& vertices, const std::vector<MeshIndex>& indices) override
     {
         DrawTriangles(&(vertices[0]), (int)vertices.size(), &(indices[0]), (int)indices.size());
     }
@@ -1870,10 +1840,6 @@ public:
         DrawLines(&(vertices[0]), (int)vertices.size(), &(indices[0]), (int)indices.size());
     }
 
-    void DrawLines(const std::vector<D3DVertex>& vertices, const std::vector<MeshIndex>& indices) override
-    {
-        DrawLines(&(vertices[0]), (int)vertices.size(), &(indices[0]), (int)indices.size());
-    }
     
     //////////////////////////////////////////////////////////////////////////////
     //

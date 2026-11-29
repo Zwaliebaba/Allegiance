@@ -258,8 +258,6 @@ public:
     // Rendering
     //
 
-    virtual void DrawTriangles(const D3DVertex* pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;
-    virtual void     DrawLines(const D3DVertex* pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;
 
     virtual void DrawTriangles(const Vertex* psource, int count, const MeshIndex* pindex, int icount) = 0;
     virtual void     DrawLines(const Vertex* psource, int count, const MeshIndex* pindex, int icount) = 0;

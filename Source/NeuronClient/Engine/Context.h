@@ -305,284 +305,6 @@ inline Color MakeColor(D3DCOLOR color)
         );
 }
 
-class D3DVector : public D3DVECTOR {
-public:
-    D3DVector() {}
-    D3DVector(float xArg, float yArg, float zArg)
-    {
-        x = xArg;
-        y = yArg;
-        z = zArg;
-    }
-    D3DVector(const Vector& vec)
-    {
-        x = vec.X();
-        y = vec.Y();
-        z = vec.Z();
-    }
-
-};
-
-class D3DVertex : public D3DVERTEX {
-public:
-    D3DVertex() {}
-    D3DVertex(
-        const Vector& vec,
-        const Vector& vecNormal,
-        const Point& pointTexture = Point(0, 0)
-    ) {
-        x = vec.X();
-        y = vec.Y();
-        z = vec.Z();
-        nx = vecNormal.X();
-        ny = vecNormal.Y();
-        nz = vecNormal.Z();
-        tu = pointTexture.X();
-        tv = pointTexture.Y();
-    }
-
-    D3DVertex(
-        float xArg,
-        float yArg,
-        float zArg,
-        float nxArg,
-        float nyArg,
-        float nzArg,
-        float uArg = 0,
-        float vArg = 0
-    ) {
-        x = xArg;
-        y = yArg;
-        z = zArg;
-        nx = nxArg;
-        ny = nyArg;
-        nz = nzArg;
-        tu = uArg;
-        tv = vArg;
-    }
-
-    float  X()                    const { return x;                  }
-    float  Y()                    const { return y;                  }
-    float  Z()                    const { return z;                  }
-    Vector GetPosition()          const { return Vector(x, y, z);    }
-    Vector GetNormal()            const { return Vector(nx, ny, nz); }
-    Point  GetTextureCoordinate() const { return Point(tu, tv);      }
-
-    void SetPosition(const Vector& vec)
-    {
-        x = vec.X();
-        y = vec.Y();
-        z = vec.Z();
-    }
-
-    void SetNormal(const Vector& vec)
-    {
-        nx = vec.X();
-        ny = vec.Y();
-        nz = vec.Z();
-    }
-
-    void SetTextureCoordinate(const Point& point)
-    {
-        tu = point.X();
-        tv = point.Y();
-    }
-
-    friend bool operator==(const D3DVertex& v1, const D3DVertex& v2)
-    {
-        return
-              v1.x  == v2.x
-           && v1.y  == v2.y
-           && v1.z  == v2.z
-           && v1.nx == v2.nx
-           && v1.ny == v2.ny
-           && v1.nz == v2.nz
-           && v1.tu == v2.tu
-           && v1.tv == v2.tv;
-    }
-};
-
-class D3DLVertex : public D3DLVERTEX {
-public:
-    D3DLVertex() {}
-    D3DLVertex(
-        const Vector& vec,
-        const Color& colorArg,
-        const Color& colorSpecular = Color(0, 0, 0),
-        const Point& pointTexture = Point(0, 0)
-    ) {
-        dwReserved = 0;
-        x          = vec.X();
-        y          = vec.Y();
-        z          = vec.Z();
-        color      = MakeD3DCOLOR(colorArg);
-        specular   = MakeD3DCOLOR(colorSpecular);
-        tu         = pointTexture.X();
-        tv         = pointTexture.Y();
-    }
-
-    float  X()                    const { return x;                   }
-    float  Y()                    const { return y;                   }
-    float  Z()                    const { return z;                   }
-    Vector GetPosition()          const { return Vector(x, y, z);     }
-    Point  GetTextureCoordinate() const { return Point(tu, tv);       }
-    Color  GetColor()             const { return MakeColor(color);    }
-    Color  GetSpecularColor()     const { return MakeColor(specular); }
-
-    void SetPosition(const Vector& vec)
-    {
-        x = vec.X();
-        y = vec.Y();
-        z = vec.Z();
-    }
-
-    void SetNormal(const Vector& vec)
-    {
-    }
-
-    Vector GetNormal() const
-    {
-        return Vector(1, 0, 0);
-    }
-
-
-    void SetTextureCoordinate(const Point& point)
-    {
-        tu = point.X();
-        tv = point.Y();
-    }
-
-    void SetColor(const Color& colorArg)
-    {
-        color = MakeD3DCOLOR(colorArg);
-    }
-
-    void SetSpecularColor(const Color& colorArg)
-    {
-        specular = MakeD3DCOLOR(colorArg);
-    }
-
-    friend bool operator==(const D3DLVertex& v1, const D3DLVertex& v2)
-    {
-        return
-              v1.x        == v2.x
-           && v1.y        == v2.y
-           && v1.z        == v2.z
-           && v1.color    == v2.color
-           && v1.specular == v2.specular
-           && v1.tu       == v2.tu
-           && v1.tv       == v2.tv;
-    }
-};
-
-
-class D3DTLVertex : public D3DTLVERTEX {
-public:
-    D3DTLVertex() {}
-    D3DTLVertex(
-        const Point& point,
-        float z,
-        float rhwArg,
-        const Color& colorArg,
-        const Color& colorSpecular = Color::Black(),
-        const Point& pointTexture = Point(0, 0)
-    ) {
-        sx         = point.X();
-        sy         = point.Y();
-        sz         = z;
-        rhw        = rhwArg;
-        color      = MakeD3DCOLOR(colorArg);
-        specular   = MakeD3DCOLOR(colorSpecular);
-        tu         = pointTexture.X();
-        tv         = pointTexture.Y();
-    }
-
-    float  X()                    const { return sx;                  }
-    float  Y()                    const { return sy;                  }
-    float  Z()                    const { return sz;                  }
-    float  RHW()                  const { return rhw;                 }
-    Point  GetPosition()          const { return Point(sx, sy);       }
-    Point  GetTextureCoordinate() const { return Point(tu, tv);       }
-    Color  GetColor()             const { return MakeColor(color);    }
-    Color  GetSpecularColor()     const { return MakeColor(specular); }
-
-    void SetPosition(const Point& point)
-    {
-        sx = point.X();
-        sy = point.Y();
-    }
-
-    void SetX(float xArg)
-    {
-        sx = xArg;
-    }
-
-    void SetY(float yArg)
-    {
-        sy = yArg;
-    }
-
-    void SetZ(float zArg)
-    {
-        sz = zArg;
-    }
-
-    void SetRHW(float rhwArg)
-    {
-        rhw = rhwArg;
-    }
-
-    void SetTextureCoordinate(const Point& point)
-    {
-        tu = point.X();
-        tv = point.Y();
-    }
-
-    void SetColor(const Color& colorArg)
-    {
-        color = MakeD3DCOLOR(colorArg);
-    }
-   
-    void SetSpecularColor(const Color& colorArg)
-    {
-        specular = MakeD3DCOLOR(colorArg);
-    }
-
-    friend bool operator==(const D3DTLVertex& v1, const D3DTLVertex& v2)
-    {
-        return
-              v1.sx       == v2.sx
-           && v1.sy       == v2.sy
-           && v1.sz       == v2.sz
-           && v1.rhw      == v2.rhw
-           && v1.color    == v2.color
-           && v1.specular == v2.specular
-           && v1.tu       == v2.tu
-           && v1.tv       == v2.tv;
-    }
-};
-
-
-inline std::string GetString(const D3DLVertex& v)
-{
-    return
-          StrFromFloat(v.x) + ", "
-        + StrFromFloat(v.y) + ", "
-        + StrFromFloat(v.z) + ", "
-        + StrFromFloat(v.tu) + ", "
-        + StrFromFloat(v.tv);
-}
-
-inline std::string GetString(const D3DVertex& v)
-{
-    return
-          StrFromFloat(v.x) + ", "
-        + StrFromFloat(v.y) + ", "
-        + StrFromFloat(v.z) + ", "
-        + StrFromFloat(v.tu) + ", "
-        + StrFromFloat(v.tv);
-}
-
 struct VertexScreen {
     float    x;
     float    y;
@@ -788,17 +510,14 @@ public:
 
     virtual void DrawPoints(const VertexScreen* pvertex, int vcount) = 0;
 
-    virtual void DrawLineStrip(const D3DVertex*    pvertex, int vcount) = 0;
     virtual void DrawLineStrip(const Vertex*       pvertex, int vcount) = 0;
     virtual void DrawLineStrip(const VertexL*      pvertex, int vcount) = 0;
     virtual void DrawLineStrip(const VertexScreen* pvertex, int vcount) = 0;
 
-    virtual void DrawLines(const D3DVertex*    pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;
     virtual void DrawLines(const Vertex*       pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;
     virtual void DrawLines(const VertexL*      pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;
     virtual void DrawLines(const VertexScreen* pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;
 
-    virtual void DrawTriangles(const D3DVertex*    pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;
     virtual void DrawTriangles(const Vertex*       pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;
     virtual void DrawTriangles(const VertexL*      pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;
     virtual void DrawTriangles(const VertexScreen* pvertex, int vcount, const MeshIndex* pindex, int icount) = 0;
@@ -808,11 +527,9 @@ public:
     //
 
 
-    virtual void DrawLines(const std::vector<D3DVertex>& vertices, const std::vector<MeshIndex>& indices) = 0;
     virtual void DrawLines(const std::vector<Vertex>&    vertices, const std::vector<MeshIndex>& indices) = 0;
     virtual void DrawLines(const std::vector<VertexL>&   vertices, const std::vector<MeshIndex>& indices) = 0;
 
-    virtual void DrawTriangles(const std::vector<D3DVertex>& vertices, const std::vector<MeshIndex>& indices) = 0;
     virtual void DrawTriangles(const std::vector<Vertex>&    vertices, const std::vector<MeshIndex>& indices) = 0;
     virtual void DrawTriangles(const std::vector<VertexL>&   vertices, const std::vector<MeshIndex>& indices) = 0;
 

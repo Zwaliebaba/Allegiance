@@ -36,8 +36,6 @@ public:
     virtual TRef<Geo> Execute(const Matrix& mat, GroupGeo* pgroup) = 0;
     virtual void ReportTriangles(const Matrix& mat, const std::vector<Vertex>&  vertices, const std::vector<MeshIndex>& indices) = 0;
     virtual void ReportTriangles(const Matrix& mat, const std::vector<VertexL>& vertices, const std::vector<MeshIndex>& indices) = 0;
-    virtual void ReportTriangles(const Matrix& mat, const std::vector<D3DVertex>& vertices, const std::vector<MeshIndex>& indices) = 0;
-    virtual void ReportTriangles(const Matrix& mat, const std::vector<D3DLVertex>& vertices, const std::vector<MeshIndex>& indices) = 0;
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -71,15 +69,6 @@ public:
         IObject* pobjectMemory
     );
 
-    static TRef<Geo> CreateMesh(
-        D3DVertex* pvertices,
-        int vcount,
-        MeshIndex* pindices,
-        int icount,
-        IObject* pobjectMemory
-    );
-
-    static TRef<Geo> CreateMesh(const std::vector<D3DVertex>& vertices, const std::vector<MeshIndex>& indices);
     static TRef<Geo> CreateMesh(const std::vector<Vertex>& vertices, const std::vector<MeshIndex>& indices);
     static TRef<Geo> CreateMesh(const std::vector<VertexL>& vertices, const std::vector<MeshIndex>& indices);
 
