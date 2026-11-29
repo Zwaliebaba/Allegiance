@@ -581,14 +581,6 @@ MissionInfo::MissionInfo(DWORD dwCookie) :
     m_nNumPlayers = 0;
 }
 
-MissionInfo::~MissionInfo()
-{
-    for (const auto& entry : m_mapSideInfo.Items())
-        {
-        delete entry.second;
-        }
-}
-
 void MissionInfo::Update(FMD_S_MISSIONDEF* pfmMissionDef)
 {
     int numSidesOld = NumSides();
@@ -741,11 +733,6 @@ int MissionInfo::GuaranteedPositions()
 
 void MissionInfo::PurgePlayers()
 {
-    for (const auto& entry : m_mapSideInfo.Items())
-        {
-        delete entry.second;
-        }
-
     m_mapSideInfo.SetEmpty();
 
     for (SideID id = 0; id < NumSides(); id++)
@@ -877,8 +864,9 @@ SideInfo* MissionInfo::GetSideInfo(SideID sideID)
     }
     else if (!m_mapSideInfo.Find(sideID, pSideInfo) && sideID != SIDE_TEAMLOBBY)
     {
-        pSideInfo = new SideInfo(sideID);
-        m_mapSideInfo.Set(sideID, pSideInfo);
+        auto sideInfo = std::make_unique<SideInfo>(sideID);
+        pSideInfo = sideInfo.get();
+        m_mapSideInfo.Set(sideID, std::move(sideInfo));
     }
     else if (sideID == SIDE_TEAMLOBBY)
     {
@@ -1039,10 +1027,6 @@ BaseClient::BaseClient(void)
 BaseClient::~BaseClient(void)
 {
     CoUninitialize();
-    for (const auto& entry : m_mapMissions.Items())
-    {
-        delete entry.second;
-    }
 
     if (m_pMissionInfo)
         delete m_pMissionInfo;
@@ -1231,10 +1215,6 @@ HRESULT BaseClient::ConnectToLobby(ConnectInfo * pci) // pci is NULL if reloggin
 
     assert(m_fLoggedOnToLobby == false);
     
-    for (const auto& entry : m_mapMissions.Items())
-    {
-        delete entry.second;
-    }
     m_mapMissions.SetEmpty();
     hr = m_fmLobby.JoinSession(c_appLobbyClients, m_ci.strServer.c_str(), m_ci.szName);
     assert(IFF(m_fmLobby.IsConnected(), SUCCEEDED(hr)));
@@ -2199,8 +2179,9 @@ MissionInfo* BaseClient::GetLobbyMission(DWORD dwCookie)
     MissionInfo* pMissionInfo = nullptr;
     if (!m_mapMissions.Find(dwCookie, pMissionInfo))
     {
-        pMissionInfo = new MissionInfo(dwCookie);
-        m_mapMissions.Set(dwCookie, pMissionInfo);
+        auto missionInfo = std::make_unique<MissionInfo>(dwCookie);
+        pMissionInfo = missionInfo.get();
+        m_mapMissions.Set(dwCookie, std::move(missionInfo));
     }
     return pMissionInfo;
 }
@@ -2362,7 +2343,7 @@ void BaseClient::SendAllMissions(IClientEventSink* pSink)
 {
     for (const auto& entry : m_mapMissions.Items())
         {
-        pSink->OnAddMission(entry.second);
+        pSink->OnAddMission(entry.second.get());
         }
 }
 

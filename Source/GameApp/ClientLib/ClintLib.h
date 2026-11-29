@@ -433,7 +433,7 @@ class MissionInfo
 protected: 
  
     std::unique_ptr<FMD_S_MISSIONDEF> m_pfmMissionDef;
-    TMapListWrapper<SideID, SideInfo*> m_mapSideInfo;
+    TMapListWrapper<SideID, std::unique_ptr<SideInfo>> m_mapSideInfo;
     SideInfo m_sideLobby;
     int m_nNumPlayers;
     std::string m_strGameDetailsFiles;
@@ -444,7 +444,6 @@ protected:
 
 public:
     MissionInfo(DWORD dwCookie);
-    ~MissionInfo();
 
     // Operations
     void            Update(FMD_S_MISSIONDEF* pfmMissionDef);
@@ -701,7 +700,7 @@ public: //todo: make protected
     Time                m_now;
 
     // missions
-    TMapListWrapper<DWORD, MissionInfo*> m_mapMissions;
+    TMapListWrapper<DWORD, std::unique_ptr<MissionInfo>> m_mapMissions;
     TRef<ListDelegate> m_plistMissions;
 
     // players
