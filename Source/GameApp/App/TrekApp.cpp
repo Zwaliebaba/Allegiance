@@ -55,7 +55,7 @@ public:
         AddRef();
     }
 
-    HRESULT Initialize(const ZString& strCommandLine) override
+    HRESULT Initialize(const std::string& strCommandLine) override
     {
         //
         // Run from the directory Allegiance.exe is in: the lobby config file

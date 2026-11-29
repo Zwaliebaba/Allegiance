@@ -9,35 +9,35 @@
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString StrFromInt(int value)
+std::string StrFromInt(int value)
 {
     char buf[32];
     _itoa(value, buf, 10);
     return buf;
 }
 
-ZString StrFromFloat(float value)
+std::string StrFromFloat(float value)
 {
     char buf[32];
     Bounded::Format(buf, "%g", value);
     return buf;
 }
 
-ZString StrFromFloat(float value, int total, int precision)
+std::string StrFromFloat(float value, int total, int precision)
 {
     char buf[64];
     Bounded::Format(buf, "%*.*f", total, precision, value);
     return buf;
 }
 
-ZString StrFromBool(bool value)
+std::string StrFromBool(bool value)
 {
     return value ? "true" : "false";
 }
 
-ZString StrRepeat(char ch, int length)
+std::string StrRepeat(char ch, int length)
 {
-    return length > 0 ? ZString(std::string((size_t)length, ch)) : ZString();
+    return length > 0 ? std::string(std::string((size_t)length, ch)) : std::string();
 }
 
 static int ToIndex(size_t pos)
@@ -45,22 +45,22 @@ static int ToIndex(size_t pos)
     return pos == std::string::npos ? -1 : (int)pos;
 }
 
-int StrFind(const ZString& str, char ch, int index)
+int StrFind(const std::string& str, char ch, int index)
 {
     return index < 0 || index >= (int)str.size() ? -1 : ToIndex(str.find(ch, (size_t)index));
 }
 
-int StrFind(const ZString& str, const ZString& strFind)
+int StrFind(const std::string& str, const std::string& strFind)
 {
     return ToIndex(str.find(strFind));
 }
 
-int StrFindAny(const ZString& str, const ZString& strChars, int index)
+int StrFindAny(const std::string& str, const std::string& strChars, int index)
 {
     return index < 0 || index >= (int)str.size() ? -1 : ToIndex(str.find_first_of(strChars, (size_t)index));
 }
 
-int StrReverseFind(const ZString& str, char ch, int index)
+int StrReverseFind(const std::string& str, char ch, int index)
 {
     //
     // From `index` characters before the end; at the end itself the
@@ -78,7 +78,7 @@ int StrReverseFind(const ZString& str, char ch, int index)
     return -1;
 }
 
-int StrReverseFindAny(const ZString& str, const ZString& strChars, int index)
+int StrReverseFindAny(const std::string& str, const std::string& strChars, int index)
 {
     for (int i = (int)str.size() - index; i >= 0; i--) {
         if (i < (int)str.size() && strChars.find(str[i]) != std::string::npos) {
@@ -89,22 +89,22 @@ int StrReverseFindAny(const ZString& str, const ZString& strChars, int index)
     return -1;
 }
 
-int StrReverseFind(const ZString& str, const ZString& strFind)
+int StrReverseFind(const std::string& str, const std::string& strFind)
 {
     return StrFind(str, strFind);   // forwards, as ZString::ReverseFind did
 }
 
-ZString StrLeft(const ZString& str, int count)
+std::string StrLeft(const std::string& str, int count)
 {
-    return count <= 0 ? ZString() : ZString(str.substr(0, (size_t)count));
+    return count <= 0 ? std::string() : std::string(str.substr(0, (size_t)count));
 }
 
-ZString StrRight(const ZString& str, int count)
+std::string StrRight(const std::string& str, int count)
 {
     int length = (int)str.size();
 
     if (count <= 0) {
-        return ZString();
+        return std::string();
     } else if (count >= length) {
         return str;
     }
@@ -112,42 +112,42 @@ ZString StrRight(const ZString& str, int count)
     return str.substr((size_t)(length - count));
 }
 
-ZString StrMiddle(const ZString& str, int index, int count)
+std::string StrMiddle(const std::string& str, int index, int count)
 {
     if (index < 0 || index >= (int)str.size() || count <= 0) {
-        return ZString();
+        return std::string();
     }
 
     return str.substr((size_t)index, (size_t)count);
 }
 
-ZString StrLeftOf(const ZString& str, int count)
+std::string StrLeftOf(const std::string& str, int count)
 {
     return StrLeft(str, (int)str.size() - count);
 }
 
-ZString StrRightOf(const ZString& str, int count)
+std::string StrRightOf(const std::string& str, int count)
 {
     return StrRight(str, (int)str.size() - count);
 }
 
-ZString StrLeftOf(const ZString& str, const ZString& strChars)
+std::string StrLeftOf(const std::string& str, const std::string& strChars)
 {
     int index = StrFindAny(str, strChars);
 
     return index == -1 ? strChars : StrLeft(str, index);
 }
 
-ZString StrRightOf(const ZString& str, const ZString& strChars)
+std::string StrRightOf(const std::string& str, const std::string& strChars)
 {
     int index = StrFindAny(str, strChars);
 
-    return index == -1 ? ZString() : StrRight(str, (int)str.size() - index - 1);
+    return index == -1 ? std::string() : StrRight(str, (int)str.size() - index - 1);
 }
 
-ZString StrToLower(const ZString& str)
+std::string StrToLower(const std::string& str)
 {
-    ZString result = str;
+    std::string result = str;
 
     for (char& ch : result) {
         if (ch >= 'A' && ch <= 'Z') {
@@ -158,9 +158,9 @@ ZString StrToLower(const ZString& str)
     return result;
 }
 
-ZString StrToUpper(const ZString& str)
+std::string StrToUpper(const std::string& str)
 {
-    ZString result = str;
+    std::string result = str;
 
     for (char& ch : result) {
         if (ch >= 'a' && ch <= 'z') {
@@ -171,7 +171,7 @@ ZString StrToUpper(const ZString& str)
     return result;
 }
 
-ZString StrScramble(const ZString& str, const ZString& strKey)
+std::string StrScramble(const std::string& str, const std::string& strKey)
 {
     std::string result(str.size() + 1, '\0');
     ZScramble(result.data(), str.c_str(), strKey.c_str());
@@ -179,7 +179,7 @@ ZString StrScramble(const ZString& str, const ZString& strKey)
     return result;
 }
 
-ZString StrUnscramble(const ZString& str, const ZString& strKey)
+std::string StrUnscramble(const std::string& str, const std::string& strKey)
 {
     std::string result(str.size() + 1, '\0');
     ZUnscramble(result.data(), str.c_str(), strKey.c_str());
@@ -187,7 +187,7 @@ ZString StrUnscramble(const ZString& str, const ZString& strKey)
     return result;
 }
 
-void StrReplaceAll(ZString& str, const ZString& strChars, char ch)
+void StrReplaceAll(std::string& str, const std::string& strChars, char ch)
 {
     for (char& c : str) {
         if (strChars.find(c) != std::string::npos) {
@@ -196,21 +196,21 @@ void StrReplaceAll(ZString& str, const ZString& strChars, char ch)
     }
 }
 
-void StrRemoveAll(ZString& str, char ch)
+void StrRemoveAll(std::string& str, char ch)
 {
     str.erase(std::remove(str.begin(), str.end(), ch), str.end());
 }
 
-void StrSetChar(ZString& str, int index, char ch)
+void StrSetChar(std::string& str, int index, char ch)
 {
     if (index >= 0 && index < (int)str.size()) {
         str[index] = ch;
     }
 }
 
-ZString StrGetToken(ZString& str)
+std::string StrGetToken(std::string& str)
 {
-    ZString strToken;
+    std::string strToken;
     int     length = (int)str.size();
     int     index;
 
@@ -392,7 +392,7 @@ PathString PathString::GetDrive() const
 PathString PathString::operator+(const PathString& strRelativeArg) const
 {
     PathString strAbsolute = *this;
-    ZString strRelative = strRelativeArg;
+    std::string strRelative = strRelativeArg;
 
     int length = (int)strRelative.size();
     char ch0 = strRelative[0];
@@ -407,7 +407,7 @@ PathString PathString::operator+(const PathString& strRelativeArg) const
         } else {
             // Just use the drive from strAbsolute;
 
-            return ZString(strAbsolute.GetDrive()) + g_szDirSep + strRelative;
+            return std::string(strAbsolute.GetDrive()) + g_szDirSep + strRelative;
         }
     } else if (ch1 == ':') {
         // The relative path has a drive letter
@@ -443,9 +443,9 @@ PathString PathString::operator+(const PathString& strRelativeArg) const
                 char chLast = strAbsolute.empty() ? 0 : strAbsolute[strAbsolute.size() - 1];
 
                 if (chLast == '/' || chLast == '\\') {
-                    strAbsolute = ZString(strAbsolute) + StrLeft(strRelative, index);
+                    strAbsolute = std::string(strAbsolute) + StrLeft(strRelative, index);
                 } else {
-                    strAbsolute = ZString(strAbsolute) + g_szDirSep + StrLeft(strRelative, index);
+                    strAbsolute = std::string(strAbsolute) + g_szDirSep + StrLeft(strRelative, index);
                 }
 
                 strRelative = StrRight(strRelative, (int)strRelative.size() - index);

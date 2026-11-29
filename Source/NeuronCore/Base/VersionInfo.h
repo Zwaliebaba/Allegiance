@@ -40,14 +40,14 @@ public:
 // Attributes
 public:
   // File Version
-  ZString GetFileVersionString   () const;
+  std::string GetFileVersionString   () const;
   WORD    GetFileVersionMSHigh   () const;
   WORD    GetFileVersionMSLow    () const;
   WORD    GetFileVersionLSHigh   () const;
   WORD    GetFileVersionLSLow    () const;
   WORD    GetFileBuildNumber     () const;
   // Product Version
-  ZString GetProductVersionString() const;
+  std::string GetProductVersionString() const;
   WORD    GetProductVersionMSHigh() const;
   WORD    GetProductVersionMSLow () const;
   WORD    GetProductVersionLSHigh() const;
@@ -111,19 +111,19 @@ public:
   LANGID GetLanguageID    () const;
   void   SetCodePage      (WORD wCodePage = -1);
   WORD   GetCodePage      () const;
-  ZString GetStringValue(LPCTSTR pszKey, bool* pbExists = nullptr) const;
+  std::string GetStringValue(LPCTSTR pszKey, bool* pbExists = nullptr) const;
 
   // Common String Values
-  ZString GetCompanyName     (bool* pbExists = nullptr) const;
-  ZString GetFileDescription (bool* pbExists = nullptr) const;
-  ZString GetFileVersion     (bool* pbExists = nullptr) const;
-  ZString GetInternalName    (bool* pbExists = nullptr) const;
-  ZString GetLegalCopyright  (bool* pbExists = nullptr) const;
-  ZString GetOriginalFilename(bool* pbExists = nullptr) const;
-  ZString GetProductName     (bool* pbExists = nullptr) const;
-  ZString GetProductVersion  (bool* pbExists = nullptr) const;
-  ZString GetSpecialBuild    (bool* pbExists = nullptr) const;
-  ZString GetOLESelfRegister (bool* pbExists = nullptr) const;
+  std::string GetCompanyName     (bool* pbExists = nullptr) const;
+  std::string GetFileDescription (bool* pbExists = nullptr) const;
+  std::string GetFileVersion     (bool* pbExists = nullptr) const;
+  std::string GetInternalName    (bool* pbExists = nullptr) const;
+  std::string GetLegalCopyright  (bool* pbExists = nullptr) const;
+  std::string GetOriginalFilename(bool* pbExists = nullptr) const;
+  std::string GetProductName     (bool* pbExists = nullptr) const;
+  std::string GetProductVersion  (bool* pbExists = nullptr) const;
+  std::string GetSpecialBuild    (bool* pbExists = nullptr) const;
+  std::string GetOLESelfRegister (bool* pbExists = nullptr) const;
 
   // Raw Data Access
   const BYTE*             GetVerInfo    () const;
@@ -147,14 +147,14 @@ protected:
 /////////////////////////////////////////////////////////////////////////////
 // Versions
 
-inline ZString ZVersionInfo::GetFileVersionString() const
+inline std::string ZVersionInfo::GetFileVersionString() const
 {
   assert(m_pFixed);
   TCHAR szText[32];
   _stprintf(szText, TEXT("%hu.%02hu.%02hu.%04hu"),
     GetFileVersionMSHigh(), GetFileVersionMSLow(),
     GetFileVersionLSHigh(), GetFileVersionLSLow());
-  return ZString(szText);
+  return std::string(szText);
 }
 
 inline WORD ZVersionInfo::GetFileVersionMSHigh() const
@@ -186,14 +186,14 @@ inline WORD ZVersionInfo::GetFileBuildNumber() const
   return GetFileVersionLSLow();
 }
 
-inline ZString ZVersionInfo::GetProductVersionString() const
+inline std::string ZVersionInfo::GetProductVersionString() const
 {
   assert(m_pFixed);
   TCHAR szText[32];
   _stprintf(szText, TEXT("%hd.%02hd.%02hd.%04hd"),
     GetProductVersionMSHigh(), GetProductVersionMSLow(),
     GetProductVersionLSHigh(), GetProductVersionLSLow());
-  return ZString(szText);
+  return std::string(szText);
 }
 
 inline WORD ZVersionInfo::GetProductVersionMSHigh() const
@@ -525,52 +525,52 @@ inline WORD ZVersionInfo::GetCodePage() const
 /////////////////////////////////////////////////////////////////////////////
 // Common String Values
 
-inline ZString ZVersionInfo::GetCompanyName(bool* pbExists) const
+inline std::string ZVersionInfo::GetCompanyName(bool* pbExists) const
 {
   return GetStringValue(TEXT("CompanyName"), pbExists);
 }
 
-inline ZString ZVersionInfo::GetFileDescription(bool* pbExists) const
+inline std::string ZVersionInfo::GetFileDescription(bool* pbExists) const
 {
   return GetStringValue(TEXT("FileDescription"), pbExists);
 }
 
-inline ZString ZVersionInfo::GetFileVersion(bool* pbExists) const
+inline std::string ZVersionInfo::GetFileVersion(bool* pbExists) const
 {
   return GetStringValue(TEXT("FileVersion"), pbExists);
 }
 
-inline ZString ZVersionInfo::GetInternalName(bool* pbExists) const
+inline std::string ZVersionInfo::GetInternalName(bool* pbExists) const
 {
   return GetStringValue(TEXT("InternalName"), pbExists);
 }
 
-inline ZString ZVersionInfo::GetLegalCopyright(bool* pbExists) const
+inline std::string ZVersionInfo::GetLegalCopyright(bool* pbExists) const
 {
   return GetStringValue(TEXT("LegalCopyright"), pbExists);
 }
 
-inline ZString ZVersionInfo::GetOriginalFilename(bool* pbExists) const
+inline std::string ZVersionInfo::GetOriginalFilename(bool* pbExists) const
 {
   return GetStringValue(TEXT("OriginalFilename"), pbExists);
 }
 
-inline ZString ZVersionInfo::GetProductName(bool* pbExists) const
+inline std::string ZVersionInfo::GetProductName(bool* pbExists) const
 {
   return GetStringValue(TEXT("ProductName"), pbExists);
 }
 
-inline ZString ZVersionInfo::GetProductVersion(bool* pbExists) const
+inline std::string ZVersionInfo::GetProductVersion(bool* pbExists) const
 {
   return GetStringValue(TEXT("ProductVersion"), pbExists);
 }
 
-inline ZString ZVersionInfo::GetSpecialBuild(bool* pbExists) const
+inline std::string ZVersionInfo::GetSpecialBuild(bool* pbExists) const
 {
   return GetStringValue(TEXT("SpecialBuild"), pbExists);
 }
 
-inline ZString ZVersionInfo::GetOLESelfRegister(bool* pbExists) const
+inline std::string ZVersionInfo::GetOLESelfRegister(bool* pbExists) const
 {
   return GetStringValue(TEXT("OLESelfRegister"), pbExists);
 }

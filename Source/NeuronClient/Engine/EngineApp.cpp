@@ -6,7 +6,7 @@
 //
 //////////////////////////////////////////////////////////////////////////////
 
-HRESULT EngineApp::Initialize(const ZString& strCommandLine)
+HRESULT EngineApp::Initialize(const std::string& strCommandLine)
 {
     //
     // Initialize the pane code

@@ -188,7 +188,7 @@ public:
   int     GetMaxPlayers() {return m_nMaxPlayers;}
 private:
   GUID    m_guidInstance;       // ID for the session instance
-  ZString m_strGameName; 
+  std::string m_strGameName; 
   short   m_nNumPlayers;
   short   m_nMaxPlayers;
 };

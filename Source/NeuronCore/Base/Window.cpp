@@ -49,8 +49,8 @@ Window::Window():
 Window::Window(
           Window*  pwindowParent,
     const WinRect& rect,
-    const ZString& strTitle,
-    const ZString& strClass,
+    const std::string& strTitle,
+    const std::string& strClass,
           Style    style,
           HMENU    hmenu,
           StyleEX  styleEX
@@ -582,16 +582,16 @@ void Window::SetCursorPos(const WinPoint& point)
     ::SetCursorPos(pointScreen.X(), pointScreen.Y());
 }
 
-ZString Window::GetText() const
+std::string Window::GetText() const
 {
     int length = GetWindowTextLength(m_hwnd) + 1;
 
     if (length == 0) {
-        return ZString();
+        return std::string();
     } else {
         char* pch = new char[length];
         GetWindowText(m_hwnd, pch, length);
-        ZString str(StrFromNullable(pch));
+        std::string str(StrFromNullable(pch));
         delete[] pch;
         return str;
     }

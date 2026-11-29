@@ -167,8 +167,8 @@ public:
     Window(
               Window*  pwindowParent,
         const WinRect& rect          = WinRect(0, 0, -1, -1),
-        const ZString& strTitle      = ZString(),
-        const ZString& strClass      = ZString(),
+        const std::string& strTitle      = std::string(),
+        const std::string& strClass      = std::string(),
               Style    style         = Style(),
               HMENU    hmenu         = nullptr,
               StyleEX  styleEX       = StyleEX()
@@ -198,7 +198,7 @@ public:
     const WinRect& GetClientRect() const { return m_rectClient; }
           HMENU    GetMenu()       const { return m_hmenu;      }
           HCURSOR  GetCursor()     const;
-          ZString  GetText()       const;
+          std::string  GetText()       const;
 
           bool     IsSizeable()    const { return m_bSizeable;     }
           bool     HasMinimize()   const { return m_bHasMinimize; }
@@ -256,7 +256,7 @@ public:
         return ::RedrawWindow(m_hwnd, &rc, nullptr, flags);
     }
 
-    int MessageBox(const ZString& strText, const ZString& strCaption, UINT nType)
+    int MessageBox(const std::string& strText, const std::string& strCaption, UINT nType)
     {
         return ::MessageBox(m_hwnd, strText.c_str(), strCaption.c_str(), nType);
     }

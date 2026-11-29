@@ -628,7 +628,7 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
-HRESULT EffectApp::Initialize(const ZString& strCommandLine)
+HRESULT EffectApp::Initialize(const std::string& strCommandLine)
 {
     if (SUCCEEDED(EngineApp::Initialize(strCommandLine))) {
         TRef<INameSpace> pnsModel = GetModeler()->GetNameSpace("model");
