@@ -70,7 +70,9 @@ private:
     static PFNTrackMouseEvent s_pfnTrackMouseEvent;
     static TList<TRef<IKeyboardInput> > m_listKeyboardInputFilters;
 
-    static TMap<HWND, Window* > s_mapWindow;
+    // Each window by its handle. Used on the UI thread only, from window creation, destruction and the
+    // window procedure.
+    static std::map<HWND, Window*> sm_windows;
     static DWORD CALLBACK Win32WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
 
     void Construct();

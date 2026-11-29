@@ -24,7 +24,7 @@ void TextTokenImpl::SetErrorUnexpected()
         SetError("Unexpected end of file");
     } else {
         ZString str;
-        m_tokenMap.Find(m_type, str);
+        MapLookup::Find(m_tokenMap, m_type, str);
 
         SetError("Unexpected symbol " + str);
     }
@@ -309,7 +309,7 @@ bool TextTokenImpl::ReadSymbol()
 
     int type;
 
-    if (m_symbolMap.Find(m_string, type)) {
+    if (MapLookup::Find(m_symbolMap, m_string, type)) {
         m_type = type;
     } else {
         m_type = Symbol;
@@ -368,13 +368,13 @@ void TextTokenImpl::Next()
 
 int TextTokenImpl::AddSymbol(const ZString& str)
 {
-    m_symbolMap.Set(str, m_idFree);
+    m_symbolMap[str] = m_idFree;
     return m_idFree++;
 }
 
 int TextTokenImpl::AddToken(const ZString& str)
 {
-    m_tokenMap.Set(m_idFree, str);
+    m_tokenMap[m_idFree] = str;
     return m_idFree++;
 }
 
@@ -475,7 +475,7 @@ bool TextTokenImpl::Is(int id, bool bError)
         return true;
     } else if (bError) {
         ZString str;
-        m_tokenMap.Find(m_type, str);
+        MapLookup::Find(m_tokenMap, m_type, str);
 
         SetError("Unexpected " + str);
     }

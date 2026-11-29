@@ -42,7 +42,7 @@ namespace {
                 { return !((*this) < desc); }
         };
 
-        typedef TMap<InventorySlotDesc, TRef<Pane> > LineMDLCache;
+        typedef std::map<InventorySlotDesc, TRef<Pane> > LineMDLCache;
         LineMDLCache cache1, cache2;
         LineMDLCache *pcacheCurrent, *pcachePrevious;
 
@@ -116,7 +116,7 @@ namespace {
 
                     InventorySlotDesc desc(et, mount, ppart, gunner, szKey);
 
-                    if (pcachePrevious->Find(desc, ppane))
+                    if (MapLookup::Find(*pcachePrevious, desc, ppane))
                     {
                         // reuse the existing pane
                     }
@@ -132,7 +132,7 @@ namespace {
                         ppane = CreatePartPane(strNamespace, ppart, szKey, gunner, szLocation);
                     }
 
-                    pcacheCurrent->Set(desc, ppane);
+                    (*pcacheCurrent)[desc] = ppane;
                     paneParent->InsertAtBottom(ppane);
                 }
             };
@@ -158,14 +158,14 @@ namespace {
                 TRef<Pane> ppane;
                 InventorySlotDesc desc(NA, NA, nullptr, pship, szKey);
 
-                if (!pcachePrevious->Find(desc, ppane))
+                if (!MapLookup::Find(*pcachePrevious, desc, ppane))
                 {
                     TRef<INameSpace> pns = GetModeler()->GetNameSpace("invObserver");
                     CastTo(ppane, pns->FindMember("InventoryLine"));
                     GetModeler()->UnloadNameSpace("invObserver");
                 }
         
-                pcacheCurrent->Set(desc, ppane);
+                (*pcacheCurrent)[desc] = ppane;
                 paneParent->InsertAtBottom(ppane);
             }
         };
@@ -210,7 +210,7 @@ namespace {
                 TRef<Pane> ppane;
                 InventorySlotDesc desc(NA, NA, ppart, nullptr, szKey);
 
-                if (pcachePrevious->Find(desc, ppane))
+                if (MapLookup::Find(*pcachePrevious, desc, ppane))
                 {
                     // reuse the existing pane
                 }
@@ -226,7 +226,7 @@ namespace {
                     ppane = CreatePartPane("invEmptyCargo", ppart, szKey, nullptr, "Cargo");
                 }
 
-                pcacheCurrent->Set(desc, ppane);
+                (*pcacheCurrent)[desc] = ppane;
                 paneParent->InsertAtBottom(ppane);
             }
         };
@@ -238,7 +238,7 @@ namespace {
             TRef<Pane> ppane;
             InventorySlotDesc desc(NA, NA, ppart, NULL);
 
-            if (pcachePrevious->Find(desc, ppane))
+            if (MapLookup::Find(*pcachePrevious, desc, ppane))
             {
                 // reuse the existing pane
             }
@@ -254,7 +254,7 @@ namespace {
                 ppane = CreatePartPane("invEmptyCargo", ppart, szKey, NULL, "Cargo");
             }
 
-            pcacheCurrent->Set(desc, ppane);
+            (*pcacheCurrent)[desc] = ppane;
             paneParent->InsertAtBottom(ppane);
         };
         */
@@ -273,14 +273,14 @@ namespace {
                 TRef<Pane> ppaneTurret;
                 InventorySlotDesc desc(NA, mount, ppart, pshipGunner, szKey);
 
-                if (!pcachePrevious->Find(desc, ppaneTurret))
+                if (!MapLookup::Find(*pcachePrevious, desc, ppaneTurret))
                 {
                     ppaneTurret = CreatePartPane(pshipGunner ? "invturret" : "invemptyturret",
                         ppart, "", pshipGunner,
                         pht->GetHardpointData(mount).locationAbreviation);
                 }
 
-                pcacheCurrent->Set(desc, ppaneTurret);
+                (*pcacheCurrent)[desc] = ppaneTurret;
                 ppaneParent->InsertAtBottom(ppaneTurret);
             }
         }
@@ -351,7 +351,7 @@ namespace {
             SetImage(CreatePaneImage(GetEngine(), SurfaceType3D(), true, pColumnPane));
 			pColumnPane->InsertAtBottom(pBottom);
 			//pRowPane->InsertAtBottom(pColumnPane);
-            pcachePrevious->SetEmpty();
+            pcachePrevious->clear();
         }
 
         void OnLoadoutChanged(IpartIGC* ppart, LoadoutChange lc) override
@@ -378,7 +378,7 @@ namespace {
                     // we do need to make sure we don't hang on to parts that 
                     // have changed, however, so destroy the inventory pane.
                     SetImage(Image::GetEmpty());
-                    pcacheCurrent->SetEmpty();
+                    pcacheCurrent->clear();
                 }
 
                 break;

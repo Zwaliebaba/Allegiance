@@ -117,7 +117,7 @@ Window::Window(
             this
         );
 
-        s_mapWindow.Set(m_hwnd, this);
+        sm_windows[m_hwnd] = this;
 
         m_pfnWndProc = (WNDPROC)::GetWindowLongPtr(m_hwnd, GWLP_WNDPROC);
         ::SetWindowLongPtr(m_hwnd, GWLP_WNDPROC, (LONG_PTR)Win32WndProc);
@@ -168,7 +168,7 @@ BOOL Window::Create(
             GetModuleHandle(nullptr),
             this);
     
-    s_mapWindow.Set(m_hwnd, this);
+    sm_windows[m_hwnd] = this;
     m_pfnWndProc = (WNDPROC)::GetWindowLongPtr(m_hwnd, GWLP_WNDPROC);
 
     if ((WNDPROC)m_pfnWndProc != (WNDPROC)Win32WndProc) {
@@ -186,7 +186,7 @@ BOOL Window::Create(
 Window::~Window()
 {
     DestroyWindow(m_hwnd);
-    s_mapWindow.Remove(m_hwnd);
+    sm_windows.erase(m_hwnd);
     EnableIdleFunction(false);
 }
 
@@ -958,7 +958,7 @@ void CallIdleFunctions()
 //
 //////////////////////////////////////////////////////////////////////////////
 
-TMap<HWND, Window* > Window::s_mapWindow;
+std::map<HWND, Window*> Window::sm_windows;
 
 DWORD CALLBACK Window::Win32WndProc(
     HWND hwnd,
@@ -971,9 +971,9 @@ DWORD CALLBACK Window::Win32WndProc(
     if (message == WM_CREATE && 
             nullptr != (pwindow = (Window*)(((CREATESTRUCT *)lParam)->lpCreateParams))) {
         pwindow->m_hwnd = hwnd;
-        s_mapWindow.Set(hwnd, pwindow);
+        sm_windows[hwnd] = pwindow;
     } else {
-        if (!s_mapWindow.Find(hwnd, pwindow)) {
+        if (!MapLookup::Find(sm_windows, hwnd, pwindow)) {
             pwindow = nullptr;
         }
     }
@@ -1025,7 +1025,7 @@ HRESULT Window::StaticTerminate()
 Window* Window::WindowFromHWND(HWND hwnd)
 {
     Window* pwindow = nullptr;
-    if (!s_mapWindow.Find(hwnd, pwindow))
+    if (!MapLookup::Find(sm_windows, hwnd, pwindow))
         pwindow = nullptr;
     return pwindow;
 }
@@ -1110,7 +1110,7 @@ HRESULT Window::MessageLoop()
         if (bAnyMessage) {
             do {
                 if (msg.message == WM_QUIT) {
-                    s_mapWindow.SetEmpty();
+                    sm_windows.clear();
                     return S_OK;
                 }
 

@@ -583,12 +583,9 @@ MissionInfo::MissionInfo(DWORD dwCookie) :
 
 MissionInfo::~MissionInfo()
 {
-    TMapListWrapper<SideID, SideInfo*>::Iterator iterSideInfo(m_mapSideInfo);
-
-    while (!iterSideInfo.End())
+    for (const auto& entry : m_mapSideInfo.Items())
         {
-        delete iterSideInfo.Value();
-        iterSideInfo.Next();
+        delete entry.second;
         }
 }
 
@@ -744,12 +741,9 @@ int MissionInfo::GuaranteedPositions()
 
 void MissionInfo::PurgePlayers()
 {
-    TMapListWrapper<SideID, SideInfo*>::Iterator iterSideInfo(m_mapSideInfo);
-
-    while (!iterSideInfo.End())
+    for (const auto& entry : m_mapSideInfo.Items())
         {
-        delete iterSideInfo.Value();
-        iterSideInfo.Next();
+        delete entry.second;
         }
 
     m_mapSideInfo.SetEmpty();
@@ -1045,12 +1039,9 @@ BaseClient::BaseClient(void)
 BaseClient::~BaseClient(void)
 {
     CoUninitialize();
-    TMapListWrapper<DWORD, MissionInfo*>::Iterator iterMissions(m_mapMissions);
-
-    while (!iterMissions.End())
+    for (const auto& entry : m_mapMissions.Items())
     {
-        delete iterMissions.Value();
-        iterMissions.Next();
+        delete entry.second;
     }
 
     if (m_pMissionInfo)
@@ -1106,7 +1097,7 @@ void    BaseClient::Reinitialize(Time timeNow)
     m_pshipLastSender = nullptr;
     m_moneyLastRequest = 0;
 
-    m_mapBucketStatusArray.SetEmpty();
+    m_mapBucketStatusArray.clear();
     m_listPlayers.purge(true);
     m_chatList.purge(true);
 
@@ -1236,11 +1227,9 @@ HRESULT BaseClient::ConnectToLobby(ConnectInfo * pci) // pci is NULL if reloggin
 
     assert(m_fLoggedOnToLobby == false);
     
-    TMapListWrapper<DWORD, MissionInfo*>::Iterator iterMissions(m_mapMissions);
-    while (!iterMissions.End())
+    for (const auto& entry : m_mapMissions.Items())
     {
-        delete iterMissions.Value();
-        iterMissions.Next();
+        delete entry.second;
     }
     m_mapMissions.SetEmpty();
     hr = m_fmLobby.JoinSession(c_appLobbyClients, m_ci.strServer.c_str(), m_ci.szName);
@@ -2154,7 +2143,7 @@ void BaseClient::SkipCurrentBallot()
 Money BaseClient::GetBucketStatus(StationID stationID, short iBucket)
 {
     TRef<BucketStatusArray> prgStatus;
-    if (m_mapBucketStatusArray.Find(stationID, prgStatus))
+    if (MapLookup::Find(m_mapBucketStatusArray, stationID, prgStatus))
         return (*prgStatus)[iBucket];
     else
         return 0;
@@ -2368,13 +2357,9 @@ bool BaseClient::HasPlayerSquad(MissionInfo* pMission)
 
 void BaseClient::SendAllMissions(IClientEventSink* pSink)
 {
-    TMapListWrapper<DWORD, MissionInfo*>::Iterator iterMissions(m_mapMissions);
-    MissionInfo* pMissionInfo;
-    while (!iterMissions.End())
+    for (const auto& entry : m_mapMissions.Items())
         {
-        pMissionInfo = iterMissions.Value();
-        pSink->OnAddMission(pMissionInfo);
-        iterMissions.Next();
+        pSink->OnAddMission(entry.second);
         }
 }
 
