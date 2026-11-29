@@ -108,6 +108,11 @@ Run it before you push, from a Developer PowerShell (it needs clang-tidy 19 or n
 python Tools/ci/check-naming.py --base origin/main --clang-tidy "<VS>\VC\Tools\Llvm\x64\bin\clang-tidy.exe"
 ```
 
+**Strings.** The game's strings are `std::string` (the old `ZString` class is gone). Two things it guarded:
+
+- A `const char*` that can be null (a network field read with `FM_VAR_REF`, an optional name, a Win32 result) becomes a string through `StrFromNullable`, never `std::string(p)`: a null pointer there is undefined behaviour, and nothing checks it but review.
+- `str += n` with an integer appends one char, not the number. The gate also runs clang-tidy's `bugprone-string-integer-assignment` on the added lines and fails on it; format numbers with `StrFromInt` / `StrFromFloat`.
+
 Two rules the config cannot express, and that review therefore has to carry:
 
 - **R2 (type prefixes)**: clang-tidy cannot ban a present prefix or suffix. Grep your declarations for `\b(class|struct|using)\s+[ICSE][A-Z]` and for a trailing `Base`, `Abstract` or `Impl`.

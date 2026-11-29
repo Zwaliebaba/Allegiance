@@ -15,9 +15,10 @@
 # rules (m_pThing, c_cMaxThings, fFlag, szName) and are grandfathered, not renamed (AGENTS.md
 # section 1). A whole-tree run reports tens of thousands of findings and says nothing about a
 # change. So CI (.github/workflows/windows-build.yml, job `naming`) runs only
-# readability-identifier-naming, only on the lines a change adds, through
-# Tools/ci/check-naming.py. A declaration on a line you write or change is held to the rules;
-# a legacy name you merely use is not, because the check reports declarations, not uses.
+# readability-identifier-naming and bugprone-string-integer-assignment (a std::string given an
+# int as one char, the guard ZString's deleted += int was), only on the lines a change adds,
+# through Tools/ci/check-naming.py. A declaration on a line you write or change is held to the
+# rules; a legacy name you merely use is not, because the check reports declarations, not uses.
 #
 # The other checks below are not gated. They are here for a run on new files, and they need the
 # CheckOptions only for the naming check:

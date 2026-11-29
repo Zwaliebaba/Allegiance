@@ -275,12 +275,12 @@ void ZToUpper(char* szDest, PCC szSource)
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString FilenameString::GetExtension() const
+std::string FilenameString::GetExtension() const
 {
     return StrRightOf(*this, ".");
 }
 
-ZString FilenameString::GetName() const
+std::string FilenameString::GetName() const
 {
     int index = StrFind(*this, '.', 0);
 
@@ -312,7 +312,7 @@ ZString FilenameString::GetName() const
     const char* g_szDirSep = "/";
 
 PathString::PathString(PCC pcc) :
-    ZString(pcc)
+    std::string(StrFromNullable(pcc))
 {
     //  : make sure str is valid
 
@@ -344,16 +344,16 @@ FilenameString PathString::GetFilename() const
     if (index == -1) {
         return *this;
     } else {
-        return ZString(StrRight(*this, (int)size() - index - 1));
+        return FilenameString(StrRight(*this, (int)size() - index - 1));
     }
 }
 
-ZString PathString::GetExtension() const
+std::string PathString::GetExtension() const
 {
     return GetFilename().GetExtension();
 }
 
-ZString PathString::GetName() const
+std::string PathString::GetName() const
 {
     return GetFilename().GetName();
 }

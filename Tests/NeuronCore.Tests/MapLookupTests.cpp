@@ -16,8 +16,8 @@ namespace MapLookupTests
   public:
     TEST_METHOD(CopiesTheValueOut)
     {
-      std::map<int, ZString> map{{1, "one"}, {2, "two"}};
-      ZString value;
+      std::map<int, std::string> map{{1, "one"}, {2, "two"}};
+      std::string value;
       Assert::IsTrue(MapLookup::Find(map, 2, value));
       AreEqualStr("two", value);
     }
@@ -32,7 +32,7 @@ namespace MapLookupTests
 
     TEST_METHOD(TakesAKeyThatConvertsToTheKeyType)
     {
-      std::map<ZString, int> map{{"abc", 7}};
+      std::map<std::string, int> map{{"abc", 7}};
       int value = 0;
       Assert::IsTrue(MapLookup::Find(map, "abc", value));
       Assert::AreEqual(7, value);

@@ -1115,7 +1115,7 @@ uses libstdc++, so the MSVC STL's C++20 removals (negators, `result_of`, allocat
 No identifier is a new keyword (`concept`, `requires`, `char8_t`, the coroutine keywords), and no
 `u8` literals are used.
 
-#### Library cleanup: containers and ZString (ZString's last step in progress)
+#### Library cleanup: containers and ZString (done)
 
 Decided scope:
 
@@ -1127,7 +1127,7 @@ Decided scope:
 | `TMap` | `std::map`. Done. It was a sorted singly linked list (O(n) lookups, descending key order). Lookups that test and fetch in one expression use `MapLookup::Find` (`Base/MapLookup.h`), which copies the value out as `TMap::Find` did. `TMapListWrapper`, which shows the team and game lists, now holds a `std::map` with `std::greater`, so they keep the descending order, and raises its changed event as before. The asteroid-icon tally in the sector map keeps that order too; elsewhere the order was not visible (lookups only, or keyed by pointer) |
 | `TList` | Done for the value lists; the rest stay, by design. `TList`'s nodes are reference-counted, so an iterator stays valid when something else removes the node it is on, and its sink parameter is how UI list panes get change notifications. The lists that rely on neither took the std container that keeps their order and their removal semantics, with each loop keeping its shape (`iter = list.erase(iter)` for `iter.Remove()`): `std::vector` for lists appended and walked (a namespace's symbols and types, a struct type's members, the X-file loader's per-position vertices, the help pane's topic history and the help topics, game types, chat channels, squad memberships, server-search results); `std::deque` for queues and for lists added to at the front and walked in that order (the camera's smoothing targets, the Modeler and Image switch tables, posters, the lights written to binary MDL, a model's last hit sounds, radar labels); `std::list` for lists removed from while walked (explosions, shockwaves, debris, pulses, hull hits, key and button mappings, the client's ballots, the no-audio engine's playing sounds). What stays on `TList` is what a walk can change from inside: a model's registered sound sources (destroyed while walked), the loadout's slots (a part change can rebuild them), the server's ballots (a passing ballot can end the game), the context's render-callback lists (a callback can queue another), the window, timer and idle lists, the event-sink lists, the network connection and group lists, `Value`'s parent and child lists, and the sink-bearing UI wrappers (`TListListWrapper`, `SortedList`) with the menus that step back through their items. Two lists found dead on the way were deleted: `MuzzleFlareImage`, whose only caller and whose drawing were both commented out, and the engine's two surface lists, appended to on every surface's creation and searched on its release, and never read. `Win32App`'s debug-output ring, inside an `#ifdef MemoryOutput` nothing defined, was deleted with it |
 | `Slist_utl` / `Slink_utl` (IGC) | Kept. Intrusive lists whose members unlink themselves on destruction; game-object lifetime depends on them |
-| `ZString` | To `std::string`, in the five steps below: steps 1 to 4 (done) made it a `std::string` with a null-safe `const char*` constructor; step 5, dropping the name one library at a time, is in progress |
+| `ZString` | `std::string`, in the five steps below. Done: the class is gone, and what it guarded has other guards (`StrFromNullable` for a pointer that can be null; the gate's `bugprone-string-integer-assignment` for `+=` an int) |
 
 How the container change was made: `TVector` was first replaced by a shim deriving from
 `std::vector` whose every old member was `[[deprecated]]`, so a clang sweep of all projects listed
@@ -1194,7 +1194,7 @@ switch would need conversions at every interface, since `ZString` is in all of t
    - Two `_TRACE`-only uses of the old constructors (`zlib/Win32app.cpp`) that no build compiles were
      converted too.
 
-5. The name goes, one library per PR (in progress): `ZString` becomes `std::string` in code, by a
+5. The name goes, one library per PR (done): `ZString` becomes `std::string` in code, by a
    script that leaves comments and literals alone, in a commit marked `Mechanical:`. What the two
    types do differently is handled first, in a hand-written commit:
    - A null `const char*` gives the empty string as a `ZString` and is undefined as a `std::string`.
@@ -1210,8 +1210,12 @@ switch would need conversions at every interface, since `ZString` is in all of t
    `TEvent<std::string>`, and the 25 GameApp overrides and sinks whose signatures followed NeuronClient's
    virtuals, found by recompiling the tree until nothing mismatched). GameApp and GameCommon: done
    (447 sites, together, since GameApp overrides GameCommon's `ThingSite` and `IIgcSite`). GameLogic and the
-   tools: done (76 sites). Kept until the last library: the
-   `ZString` class itself and the classes derived from it (`PathString`, `FilenameString`, `URLString`).
+   tools: done (76 sites). Then the class itself: `ZString` is deleted, `PathString`, `FilenameString`
+   and `URLString` derive from `std::string` (`PathString` from a null `const char*` is still the empty
+   path), and the tests of ZString's guarantees test what replaced them: `StrFromNullable`, and that a
+   string plus an int still does not compile while `+=` an int does, which the gate catches
+   (`bugprone-string-integer-assignment` on the added lines, with its own canary). The header keeps its
+   name, `ZString.h`, for the `Str*` helpers.
 
 #### override everywhere (done)
 
