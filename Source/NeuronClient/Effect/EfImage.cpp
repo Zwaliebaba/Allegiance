@@ -335,95 +335,6 @@ TRef<StringGridImage> CreateStringGridImage(int columns, int rows, IEngineFont* 
 
 //////////////////////////////////////////////////////////////////////////////
 //
-// Muzzle Flare
-//
-//////////////////////////////////////////////////////////////////////////////
-
-class MuzzleFlareImageImpl : public MuzzleFlareImage {
-    class FlareData {
-    public:
-        float m_time;
-        Point m_point;
-        bool  m_bRendered;
-    };
-
-    TList<FlareData, DefaultNoEquals> m_list;
-    TRef<Image>      m_pimage;
-    bool             m_bVisible;
-
-    Number* GetTime() { return Number::Cast(GetChild(0)); }
-
-public:
-    MuzzleFlareImageImpl(Modeler* pmodeler, Number* ptime) :
-        MuzzleFlareImage(ptime),
-        m_bVisible(true)
-    {
-        m_pimage = pmodeler->LoadImage(AWF_EFFECT_MUZZLE_FLARE, true);
-    }
-
-    void AddFlare(const Point& point, float duration) override
-    {
-        m_list.PushFront();
-
-        m_list.GetFront().m_point     = point;
-        m_list.GetFront().m_time      = GetTime()->GetValue() + duration;
-        m_list.GetFront().m_bRendered = false;
-    }
-
-    void SetVisible(bool bVisible) override
-    {
-        m_bVisible = bVisible;
-    }
-
-    void Evaluate() override
-    {
-        float time = GetTime()->GetValue();
-
-        TList<FlareData, DefaultNoEquals>::Iterator iter(m_list);
-
-        while (!iter.End()) {
-            if (iter.Value().m_bRendered && time > iter.Value().m_time) {
-                iter.Remove();
-            } else {
-                iter.Next();
-            }
-        }
-
-        MuzzleFlareImage::Evaluate();
-    }
-
-    void Render(Context* pcontext) override
-    {
-        /*
-        if (m_bVisible) {
-            pcontext->SetBlendMode(BlendModeAdd);
-            pcontext->SetShadeMode(ShadeModeGouraud);
-
-            TList<FlareData, DefaultNoEquals>::Iterator iter(m_list);
-
-            while (!iter.End()) {
-                iter.Value().m_bRendered = true;
-
-                pcontext->PushState();
-                pcontext->PreTranslate(pcontext->TransformNDCToImage(iter.Value().m_point));
-                pcontext->PreScale(10);
-                pcontext->DrawImage(m_pimage->GetSurface(), true);
-                pcontext->PopState();
-
-                iter.Next();
-            }
-        }
-        */
-    }
-};
-
-TRef<MuzzleFlareImage> CreateMuzzleFlareImage(Modeler* pmodeler, Number* ptime)
-{
-    return new MuzzleFlareImageImpl(pmodeler, ptime);
-}
-
-//////////////////////////////////////////////////////////////////////////////
-//
 // PosterImage
 //
 //////////////////////////////////////////////////////////////////////////////
@@ -437,7 +348,7 @@ class PosterImageImpl : public PosterImage {
         Matrix      m_mat;
     };
 
-    TList<PosterData, DefaultNoEquals> m_list;
+    std::deque<PosterData> m_list;
 
     Viewport*  GetViewport() { return Viewport::Cast(GetChild(0));  }
     Camera*    GetCamera()   { return GetViewport()->GetCamera();   }
@@ -451,14 +362,14 @@ public:
 
     void AddPoster(Image* pimage, const Vector& vec, float scale) override
     {
-        m_list.PushFront();
+        m_list.emplace_front();
 
-        m_list.GetFront().m_pimage   = pimage;
-        m_list.GetFront().m_vec      = vec;
-        m_list.GetFront().m_scale    = scale;
+        m_list.front().m_pimage   = pimage;
+        m_list.front().m_vec      = vec;
+        m_list.front().m_scale    = scale;
 
-        m_list.GetFront().m_mat.SetScale(scale);
-        m_list.GetFront().m_mat.LookAtFrom(Vector(0, 0, 0), vec * 400.0f, Vector(0, 1, 0));
+        m_list.front().m_mat.SetScale(scale);
+        m_list.front().m_mat.LookAtFrom(Vector(0, 0, 0), vec * 400.0f, Vector(0, 1, 0));
     }
 
     void Render(Context* pcontext) override
@@ -472,10 +383,10 @@ public:
             pcontext->SetShadeMode(ShadeModeCopy);
         #endif
 
-        TList<PosterData, DefaultNoEquals>::Iterator iter(m_list);
+        auto iter = m_list.begin();
 
-        while (!iter.End()) {
-            PosterData& data = iter.Value();
+        while (iter != m_list.end()) {
+            PosterData& data = *iter;
 
             Point point;
             if (pcontext->TransformDirectionToImage(data.m_vec, point)) {
@@ -490,7 +401,7 @@ public:
                 pcontext->PopState();
             }
 
-            iter.Next();
+            ++iter;
         }
 
         pcontext->End3DLayer();
