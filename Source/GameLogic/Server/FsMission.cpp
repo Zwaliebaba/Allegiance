@@ -308,8 +308,7 @@ CFSMission::~CFSMission()
       PostThreadMessage(g.idReceiveThread, WM_QUIT, 0, 0);
 
   // kill any pending ballots
-  while (!m_ballots.IsEmpty())
-    delete m_ballots.PopFront();
+  m_ballots.clear();
 }
 
 
@@ -1069,9 +1068,9 @@ bool CFSMission::IsInvited(CFSPlayer * pPlayer)
  * AddBallot
  *-------------------------------------------------------------------------
  */
-void CFSMission::AddBallot(Ballot * pBallot)
+void CFSMission::AddBallot(std::unique_ptr<Ballot> _ballot)
 {
-  m_ballots.PushEnd(pBallot);
+  m_ballots.push_back(std::move(_ballot));
 }
 
 
@@ -1081,11 +1080,11 @@ void CFSMission::AddBallot(Ballot * pBallot)
  */
 void CFSMission::TallyVote(CFSPlayer* pfsPlayer, BallotID ballotID, bool bVote)
 {
-  for (BallotList::Iterator iter(m_ballots); !iter.End(); iter.Next())
+  for (const std::unique_ptr<Ballot>& ballot : m_ballots)
   {
-    if (iter.Value()->GetBallotID() == ballotID)
+    if (ballot->GetBallotID() == ballotID)
     {
-      iter.Value()->CastVote(pfsPlayer, bVote);
+      ballot->CastVote(pfsPlayer, bVote);
       break;
     }
   }
@@ -2309,13 +2308,13 @@ void CFSMission::DoTick(Time timeNow)
         }
     }
 
-    // update any pending ballots
-    for (BallotList::Iterator iter(m_ballots); !iter.End();)
+    // update any pending ballots, freeing each that is done (they were unlinked and leaked before)
+    for (BallotList::iterator iter = m_ballots.begin(); iter != m_ballots.end();)
     {
-      if (iter.Value()->Update(timeNow))
-        iter.Remove();
+      if ((*iter)->Update(timeNow))
+        iter = m_ballots.erase(iter);
       else
-        iter.Next();
+        ++iter;
     }
 }
 
@@ -2814,8 +2813,7 @@ void CFSMission::ProcessGameOver()
   Vacate();
 
   // kill any pending votes
-  while (!m_ballots.IsEmpty())
-    delete m_ballots.PopFront();
+  m_ballots.clear();
 
   /*GetSite()->SendChatf(NULL, CHAT_EVERYONE, NA,
                        NA, "The game is over. %s are victorious!.",
@@ -4783,7 +4781,7 @@ void OfferDrawBallot::OnPassed()
   Ballot::OnPassed();
   m_pmission->GetSite()->SendChat(nullptr, m_chattarget, m_groupID, NA, 
       "A draw is being offered to the other teams.", c_cidNone, NA, NA, nullptr, true);
-  m_pmission->AddBallot(new AcceptDrawBallot(m_pfside));
+  m_pmission->AddBallot(std::make_unique<AcceptDrawBallot>(m_pfside));
 }
 
 // a ballot used when one team offers a draw

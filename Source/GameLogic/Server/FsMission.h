@@ -145,7 +145,9 @@ protected:
   bool m_bCanceled;
 };
 
-typedef TList<Ballot*> BallotList;
+// A ballot's outcome may add another (an offer of a draw adds the vote to accept it) while the list is
+// walked, which a std::list allows
+typedef std::list<std::unique_ptr<Ballot>> BallotList;
 
 // a ballot used when a player suggests resigning
 class ResignBallot : public Ballot
@@ -380,7 +382,7 @@ public:
     SetLobbyIsDirty();
   }
 
-  void                  AddBallot(Ballot * pBallot);
+  void                  AddBallot(std::unique_ptr<Ballot> _ballot);
   void                  TallyVote(CFSPlayer* pfsPlayer, BallotID ballotID, bool bVote);
 
   void                  MakeOverrideTechBits(); // alloc memory for overriding tech bits as needed
