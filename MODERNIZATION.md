@@ -1302,7 +1302,24 @@ who owns what; that redesign reaches into the simulation and can only be proven 
   leader vote count, DirectInput's data format and state buffer (since removed with the joysticks), a font's glyph data, and the frame image's
   XOR buffer.
 
-Not converted: `SuspendedSoundFinishedCondition` (owns its sound action only when told to), `g_pMission`
+- **IGC's helper objects and the server's wrappers.** The second pass, after the lifetime test existed:
+  each type's imported data blob (hull, part and treasure-set types, `unique_ptr<char[]>`, with the data
+  pointer kept as a view so the `.igc` layout is unchanged; the part type freed its blob through the wrong
+  type), a ship's `DamageTrack`, the KD tree's children and its one block of hit-test and endpoint arrays
+  (the root's growth path freed the old block with a scalar `delete`), the collision queue's entries (its
+  unused constructor that borrowed a caller's buffer, which growth would have freed, is gone), and on the
+  server the mission's `CFSSide`s, `CFSCluster`s and ballots, and join requests kept by value. The client's
+  side and lobby-mission maps own their entries: `TMapListWrapper` takes a `unique_ptr` value type. Leaks
+  this closed: every finished ballot, every join request, and the side infos a mission definition drops
+  when its team count shrinks. The bad-word table is a `std::vector`, and the decoded list it points into,
+  leaked on purpose before, is owned. The collision hulls (`SingleHull`, `MultiHull`, `BoundingHull`) keep
+  their one-block layout, an object with its arrays after it, but now declare the `operator delete` that
+  matches their `::new char[]`: every hull, and every `BoundingHull`'s last `Release`, went back through
+  the scalar delete.
+
+Not converted: `DamageBucket` (each sits in its track's list and its model's at once, and whichever goes
+first frees it: no single owner), `CFSShip` (its deletion is the point the IGC ship is terminated, from
+several game events), `SuspendedSoundFinishedCondition` (owns its sound action only when told to), `g_pMission`
 (nulled before its `delete` on purpose), `CmissionIGC::m_pStatic` (owned only in some missions) and
 `CFSMission::m_pMission` (terminated, in order, before it is freed).
 
