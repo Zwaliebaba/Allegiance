@@ -67,11 +67,7 @@ public:
     static TRef<TrekWindow> Create(
         EffectApp*     papp, 
         const ZString& strCommandLine, 
-        bool           bMovies,
-        bool           bSoftware,
-        bool           bHardware,
-        bool           bPrimary,
-        bool           bSecondary
+        bool           _movies
     );
 
     static LPCTSTR          GetWindowTitle() { return TEXT("Allegiance"); };

@@ -699,11 +699,6 @@ void EngineWindow::SetWindowedSize(const WinPoint& size)
     }
 }
 
-void EngineWindow::Set3DAccelerationImportant(bool b3DAccelerationImportant)
-{
-    m_pengine->Set3DAccelerationImportant(b3DAccelerationImportant);
-}
-
 void EngineWindow::SetFullscreenSize(const WinPoint& size)
 {
     m_pengine->SetFullscreenSize(size);
@@ -752,8 +747,6 @@ void EngineWindow::SetImage(Image* pimage)
 
 #define idmHigherResolution    1
 #define idmLowerResolution     2
-#define idmAllow3DAcceleration 3
-#define idmAllowSecondary      4
 #define idmBrightnessUp        5
 #define idmBrightnessDown      6
 
@@ -773,8 +766,6 @@ TRef<IPopup> EngineWindow::GetEngineMenu(IEngineFont* pfont)
                                  pmenu->AddMenuItem(0                     , "------------------------------------------------"     );
     m_pitemHigherResolution    = pmenu->AddMenuItem(idmHigherResolution   , "Higher Resolution"                               , 'H');
     m_pitemLowerResolution     = pmenu->AddMenuItem(idmLowerResolution    , "Lower Resolution"                                , 'L');
-    m_pitemAllow3DAcceleration = pmenu->AddMenuItem(idmAllow3DAcceleration, GetAllow3DAccelerationString()                    , 'A');
-    m_pitemAllowSecondary      = pmenu->AddMenuItem(idmAllowSecondary     , GetAllowSecondaryString()                         , 'S');
                                  pmenu->AddMenuItem(0                     , "------------------------------------------------"     );
                                  pmenu->AddMenuItem(0                     , "Current device state"                                 );
                                  pmenu->AddMenuItem(0                     , "------------------------------------------------"     );
@@ -810,27 +801,9 @@ ZString EngineWindow::GetDeviceString()
     return "Device: " + GetEngine()->GetDeviceName();
 }
 
-ZString EngineWindow::GetAllow3DAccelerationString()
-{
-    return 
-          GetEngine()->GetAllow3DAcceleration()
-        ? "Use 3D acceleration when needed"
-        : "Never use 3D acceleration";
-}
-
-ZString EngineWindow::GetAllowSecondaryString()
-{
-    return 
-          GetEngine()->GetAllowSecondary()
-        ? "Use secondary device for 3D acceleration when needed"
-        : "Never use secondary device";
-}
-
 void EngineWindow::UpdateMenuStrings()
 {
     if (m_pitemDevice) {
-        m_pitemAllow3DAcceleration->SetString(GetAllow3DAccelerationString());
-        m_pitemAllowSecondary     ->SetString(GetAllowSecondaryString()     );
         m_pitemDevice             ->SetString(GetDeviceString()             );
         m_pitemRenderer           ->SetString(GetRendererString()           );
         m_pitemResolution         ->SetString(GetResolutionString()         );
@@ -841,18 +814,6 @@ void EngineWindow::UpdateMenuStrings()
 void EngineWindow::OnEngineWindowMenuCommand(IMenuItem* pitem)
 {
     switch (pitem->GetID()) {
-        case idmAllowSecondary:
-            GetEngine()->SetAllowSecondary(
-                !GetEngine()->GetAllowSecondary()
-            );
-            break;
-
-        case idmAllow3DAcceleration:
-            GetEngine()->SetAllow3DAcceleration(
-                !GetEngine()->GetAllow3DAcceleration()
-            );
-            break;
-
         case idmHigherResolution:
             ChangeFullscreenSize(true);
             break;

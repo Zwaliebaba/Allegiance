@@ -147,7 +147,7 @@ topics =
      	(
             "INDEX", "hlp9", "hlp9main",
             [
-                 ("3, A - C", "hlp9a", "hlp9adef", []),
+                 ("A - C", "hlp9a", "hlp9adef", []),
                  ("D - H", "hlp9b", "hlp9adef", []),
                  ("I - L", "hlp9c", "hlp9adef", []),
                  ("M - Q", "hlp9d", "hlp9adef", []),

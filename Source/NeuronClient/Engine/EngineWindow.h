@@ -136,8 +136,6 @@ protected:
     TRef<IMenuItem>            m_pitemRenderer;
     TRef<IMenuItem>            m_pitemResolution;
     TRef<IMenuItem>            m_pitemRendering;
-    TRef<IMenuItem>            m_pitemAllowSecondary;
-    TRef<IMenuItem>            m_pitemAllow3DAcceleration;
     TRef<IMenuItem>            m_pitemHigherResolution;
     TRef<IMenuItem>            m_pitemLowerResolution;
 
@@ -202,8 +200,6 @@ protected:
     ZString GetDeviceString();
     ZString GetResolutionString();
     ZString GetRenderingString();
-    ZString GetAllow3DAccelerationString();
-    ZString GetAllowSecondaryString();
     void    UpdateMenuStrings();
 
 public:
@@ -249,7 +245,6 @@ public:
     void SetWindowedSize(const WinPoint& point);
     void SetFullscreenSize(const WinPoint& point);
     void ChangeFullscreenSize(bool bLarger);
-    void Set3DAccelerationImportant(bool b3DAccelerationImportant);
     void SetMouseEnabled(bool bEnable);
 
     WinPoint GetSize();

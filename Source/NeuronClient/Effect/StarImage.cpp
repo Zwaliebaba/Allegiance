@@ -182,9 +182,7 @@ public:
             pcontext->DrawPoints(pvertex + indexPoint, count * 2 - indexPoint);
 
             if (index != 0) {
-                if (pcontext->Has3DAcceleration()) {
-                    pcontext->SetBlendMode(BlendModeAdd);
-                }
+                pcontext->SetBlendMode(BlendModeAdd);
                 pcontext->DrawLines(pvertex, index * 2, pindex, index * 2);
             }
         }

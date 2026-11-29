@@ -142,13 +142,10 @@ public:
     virtual void  SetShadeMode(ShadeMode shadeMode)                     = 0;
     virtual void  SetBlendMode(BlendMode blendMode)                     = 0;
     virtual void  SetTexture(Surface* psurfaceTexture)                  = 0;
-    virtual void  SetWrapMode(WrapMode wrapMode)                        = 0;
     virtual void  SetCullMode(CullMode cullMode)                        = 0;
     virtual void  SetZTest(bool bZTest)                                 = 0;
     virtual void  SetZWrite(bool bZWrite)                               = 0;
     virtual void  SetLinearFilter(bool bLinearFilter)                   = 0;
-    virtual void  SetPerspectiveCorrection(bool bPerspectiveCorrection) = 0;
-    virtual void  SetDither(bool bDither)                               = 0;
     virtual void  SetColorKey(bool bColorKey)                           = 0;
 
     virtual void  BeginScene()                                          = 0;
@@ -170,7 +167,6 @@ public:
     //
 
     virtual Point GetSurfaceSize()                                      = 0;
-    virtual bool  Has3DAcceleration()                                   = 0;
 
     //
     // Rendering
@@ -201,12 +197,6 @@ TRef<Rasterizer> CreateD3D11Rasterizer(PrivateSurface* psurface);
 class IDevice3D : public IObject {
 public:
     //
-    // Capabilities
-    //
-
-    virtual bool Has3DAcceleration() = 0;
-
-    //
     // State
     //
 
@@ -224,13 +214,10 @@ public:
     virtual void SetBlendMode(BlendMode blendMode)                     = 0;
     virtual void SetTexture(Surface* psurfaceTexture)                  = 0;
     virtual void SetMaterial(Material* pmaterial)                      = 0;
-    virtual void SetWrapMode(WrapMode wrapMode)                        = 0;
     virtual void SetCullMode(CullMode cullMode)                        = 0;
     virtual void SetZTest(bool bZTest)                                 = 0;
     virtual void SetZWrite(bool bZWrite)                               = 0;
     virtual void SetLinearFilter(bool bLinearFilter)                   = 0;
-    virtual void SetPerspectiveCorrection(bool bPerspectiveCorrection) = 0;
-    virtual void SetDither(bool bDither)                               = 0;
     virtual void SetColorKey(bool bColorKey)                           = 0;
     virtual void SetLineWidth(float width)                             = 0;
     virtual void SetDeformation(Deformation* pdeform)                  = 0;

@@ -614,13 +614,6 @@ enum BlendMode {
     BlendModeSourceAlpha
 };
 
-enum WrapMode {
-    WrapModeNone,
-    WrapModeUCylinder,
-    WrapModeVCylinder,
-    WrapModeTorus
-};
-
 enum CullMode {
     CullModeNone,
     CullModeCW,
@@ -671,12 +664,6 @@ public:
 class Context : public IObject {
 public:
     //
-    // Capabilities
-    //
-
-    virtual bool Has3DAcceleration() = 0;
-
-    //
     // 3D Layers
     //
 
@@ -700,13 +687,10 @@ public:
     virtual void SetGlobalColor(const Color& color, bool bOverride = false)   = 0;
     virtual void SetZTest(bool b, bool bOverride = false)                     = 0;
     virtual void SetZWrite(bool b, bool bOverride = false)                    = 0;
-    virtual void SetPerspectiveCorrection(bool b, bool bOverride = false)     = 0;
-    virtual void SetDither(bool b, bool bOverride = false)                    = 0;
     virtual void SetColorKey(bool b, bool bOverride = false)                  = 0;
     virtual void SetLinearFilter(bool b, bool bOverride = false)              = 0;
     virtual void SetShadeMode(ShadeMode shadeMode, bool bOverride = false)    = 0;
     virtual void SetBlendMode(BlendMode blendMode, bool bOverride = false)    = 0;
-    virtual void SetWrapMode(WrapMode wrapMode, bool bOverride = false)       = 0;
     virtual void SetCullMode(CullMode cullMode, bool bOverride = false)       = 0;
     virtual void SetMaterial(Material* pmaterial, bool bOverride = false)     = 0;
     virtual void SetTexture(Surface* psurface, bool bOverride = false)        = 0;
@@ -716,8 +700,6 @@ public:
     virtual const Color& GetGlobalColor()           const = 0;
     virtual bool         GetZTest()                 const = 0;
     virtual bool         GetZWrite()                const = 0;
-    virtual bool         GetPerspectiveCorrection() const = 0;
-    virtual bool         GetDither()                const = 0;
     virtual bool         GetColorKey()              const = 0;
     virtual bool         GetLinearFilter()          const = 0;
     virtual ShadeMode    GetShadeMode()             const = 0;

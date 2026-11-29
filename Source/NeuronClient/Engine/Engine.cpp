@@ -21,9 +21,6 @@ private:
 
     bool                      m_bValid;
     bool                      m_bFullscreen;
-    bool                      m_bAllowSecondary;
-    bool                      m_bAllow3DAcceleration;
-    bool                      m_b3DAccelerationImportant;
 
     TRef<PixelFormat>         m_ppf;
     HWND                      m_hwndFocus;
@@ -36,12 +33,9 @@ private:
     std::vector<TRef<PixelFormat>>  m_ppfs;
 
 public:
-    EngineImpl(bool bAllow3DAcceleration, bool bAllowSecondary) :
+    EngineImpl() :
         m_bValid(false),
         m_bFullscreen(false),
-        m_bAllowSecondary(bAllowSecondary),
-        m_bAllow3DAcceleration(bAllow3DAcceleration),
-        m_b3DAccelerationImportant(false),
         m_hwndFocus(nullptr),
         m_pointFullscreen(640, 480),
         m_gamma(1.0f),
@@ -146,37 +140,6 @@ public:
     // Set Attributes
     //
     //////////////////////////////////////////////////////////////////////////////
-
-    void SetAllowSecondary(bool bAllowSecondary) override
-    {
-        //
-        // Secondary (3dfx-style add-on) adapters no longer exist as a
-        // separate path; kept so preferences and menus still work.
-        //
-
-        if (m_bAllowSecondary != bAllowSecondary) {
-            m_bAllowSecondary = bAllowSecondary;
-            m_bValid          = false;
-        }
-    }
-
-    void SetAllow3DAcceleration(bool bAllow3DAcceleration) override
-    {
-        //
-        // Rendering always goes through D3D11 (hardware, or WARP when there
-        // is no usable GPU). The flag is kept for the preferences and menus.
-        //
-
-        if (m_bAllow3DAcceleration != bAllow3DAcceleration) {
-            m_bAllow3DAcceleration = bAllow3DAcceleration;
-            m_bValid               = false;
-        }
-    }
-
-    void Set3DAccelerationImportant(bool b3DAccelerationImportant) override
-    {
-        m_b3DAccelerationImportant = b3DAccelerationImportant;
-    }
 
     void SetFullscreen(bool bFullscreen) override
     {
@@ -325,12 +288,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    bool GetAllowSecondary() override          { return m_bAllowSecondary;          }
-    bool GetAllow3DAcceleration() override     { return m_bAllow3DAcceleration;     }
-    bool Get3DAccelerationImportant() override { return m_b3DAccelerationImportant; }
     bool IsFullscreen() override               { return m_bFullscreen;              }
-    bool PrimaryHas3DAcceleration() override   { return true;                       }
-    bool GetUsing3DAcceleration() override     { return true;                       }
 
     const WinPoint& GetFullscreenSize() override
     {
@@ -540,7 +498,7 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
-TRef<Engine> CreateEngine(bool bAllow3DAcceleration, bool bAllowSecondary)
+TRef<Engine> CreateEngine()
 {
-    return new EngineImpl(bAllow3DAcceleration, bAllowSecondary);
+    return new EngineImpl();
 }

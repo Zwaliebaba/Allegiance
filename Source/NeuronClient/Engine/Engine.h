@@ -88,20 +88,12 @@ public:
     // Attributes
     //
 
-    virtual void SetAllowSecondary(bool bAllowSecondary)                   = 0;
-    virtual void SetAllow3DAcceleration(bool bAllow3DAcceleration)         = 0;
-    virtual void Set3DAccelerationImportant(bool b3DAccelerationImportant) = 0;
     virtual void SetFullscreen(bool bFullscreen)                           = 0;
     virtual void SetFullscreenSize(const WinPoint& point)                  = 0;
     virtual void ChangeFullscreenSize(bool bLarger)                        = 0;
     virtual void SetGammaLevel(float value)                                = 0;
 
     virtual bool            IsFullscreen()                                 = 0;
-    virtual bool            PrimaryHas3DAcceleration()                     = 0;
-    virtual bool            GetAllowSecondary()                            = 0;
-    virtual bool            GetAllow3DAcceleration()                       = 0;
-    virtual bool            Get3DAccelerationImportant()                   = 0;
-    virtual bool            GetUsing3DAcceleration()                       = 0;
     virtual ZString         GetDeviceName()                                = 0;
     virtual const WinPoint& GetFullscreenSize()                            = 0;
     virtual float           GetGammaLevel()                                = 0;
@@ -156,7 +148,7 @@ public:
     virtual int GetAvailableVideoMemory()   = 0;
 };
 
-TRef<Engine> CreateEngine(bool bAllow3DAcceleration, bool bAllowSecondary);
+TRef<Engine> CreateEngine();
 
 //////////////////////////////////////////////////////////////////////////////
 //

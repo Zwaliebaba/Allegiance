@@ -117,10 +117,7 @@ class Device3D : public IDevice3D {
     Rect                 m_rectClipScreen;
     bool                 m_bClip;
 
-    bool                 m_bZTest;
-    bool                 m_bZWrite;
     ShadeMode            m_shadeMode;
-    BlendMode            m_blendMode;
 
     PFNVertexL           m_pfnTransform;
     PFNVertex            m_pfnLightVertex;
@@ -327,17 +324,6 @@ public:
         if (m_pindexBuffer) {
             free(m_pindexBuffer);
         }
-    }
-
-    //////////////////////////////////////////////////////////////////////////////
-    //
-    // Capabilities
-    //
-    //////////////////////////////////////////////////////////////////////////////
-
-    bool Has3DAcceleration() override
-    {
-        return m_prasterizer->Has3DAcceleration();
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -559,19 +545,7 @@ public:
             // Lines
             //
 
-            if (
-                   (m_lineWidth == 0.5f)
-                && (
-                       m_prasterizer->Has3DAcceleration()
-                    || (
-                           (m_lineWidth == 0.5f)
-                        && (!m_bZTest)
-                        && (!m_bZWrite)
-                        && (m_shadeMode == ShadeModeFlat)
-                        && (m_blendMode == BlendModeSource)
-                       )
-                   )
-            ) {
+            if (m_lineWidth == 0.5f) {
                 m_pfnDrawLines = &Device3D::DrawLinesRasterizer;
             } else {
                 m_pfnDrawLines = &Device3D::DrawLinesWithPolygons;
@@ -680,19 +654,12 @@ public:
 
     void SetBlendMode(BlendMode blendMode) override
     {
-        m_blendMode = blendMode;
-        m_bUpdatePointers = true;
         m_prasterizer->SetBlendMode(blendMode);
     }
 
     void SetTexture(Surface* psurfaceTexture) override
     {
         m_prasterizer->SetTexture(psurfaceTexture);
-    }
-
-    void SetWrapMode(WrapMode wrapMode) override
-    {
-        m_prasterizer->SetWrapMode(wrapMode);
     }
 
     void SetCullMode(CullMode cullMode) override
@@ -702,31 +669,17 @@ public:
 
     void SetZTest(bool bZTest) override
     {
-        m_bZTest = bZTest;
-        m_bUpdatePointers = true;
         m_prasterizer->SetZTest(bZTest);
     }
 
     void SetZWrite(bool bZWrite) override
     {
-        m_bZWrite = bZWrite;
-        m_bUpdatePointers = true;
         m_prasterizer->SetZWrite(bZWrite);
     }
 
     void SetLinearFilter(bool bLinearFilter) override
     {
         m_prasterizer->SetLinearFilter(bLinearFilter);
-    }
-
-    void SetPerspectiveCorrection(bool bPerspectiveCorrection) override
-    {
-        m_prasterizer->SetPerspectiveCorrection(bPerspectiveCorrection);
-    }
-
-    void SetDither(bool bDither) override
-    {
-        m_prasterizer->SetDither(bDither);
     }
 
     void SetColorKey(bool bColorKey) override

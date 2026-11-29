@@ -2082,7 +2082,6 @@ public:
             //
 
             if (m_screen == ScreenIDCombat) {
-                Set3DAccelerationImportant(false);
                 SaveCombatSize();
                 GetConsoleImage()->OnSwitchViewMode();
             }
@@ -2337,11 +2336,7 @@ public:
     TrekWindowImpl(
         EffectApp*     papp, 
         const ZString& strCommandLine, 
-        bool           bMovies,
-        bool           bSoftware,
-        bool           bHardware,
-        bool           bPrimary,
-        bool           bSecondary
+        bool           _movies
     ) :
         TrekWindow(
             papp,
@@ -2855,28 +2850,6 @@ public:
         if (LoadPreference("SoftwareHUD", FALSE))  //All we need with two styles
             CycleStyleHUD();
 
-        bool bAllow3DAcceleration;
-
-        if (bSoftware || bHardware) {
-            bAllow3DAcceleration = bHardware;
-            SavePreference("Allow3DAcceleration", bAllow3DAcceleration);
-        } else {
-            bAllow3DAcceleration = LoadPreference("Allow3DAcceleration", TRUE) != 0;
-        }
-
-        GetEngine()->SetAllow3DAcceleration(bAllow3DAcceleration);
-
-        bool bAllowSecondary;
-
-        if (bSecondary || bPrimary) {
-            bAllowSecondary = bSecondary;
-            SavePreference("AllowSecondary", bAllowSecondary);
-        } else {
-            bAllowSecondary = LoadPreference("AllowSecondary" , TRUE) != 0;
-        }
-
-        GetEngine()->SetAllowSecondary(bAllowSecondary);
-
         //
         // Help
         //
@@ -2892,7 +2865,7 @@ public:
         // Show the intro videos
         //
 
-        if (!g_bQuickstart && bMovies) {
+        if (!g_bQuickstart && _movies) {
             SetScreen(CreateVideoScreen(GetModeler()));
         } else {
             SetScreen(CreateIntroScreen(GetModeler()));
@@ -2979,9 +2952,6 @@ public:
 
         SavePreference("CombatFullscreenXSize", m_sizeCombatFullscreen.X());
         SavePreference("CombatFullscreenYSize", m_sizeCombatFullscreen.Y());
-        
-        SavePreference("Allow3DAcceleration", GetEngine()->GetAllow3DAcceleration());
-        SavePreference("AllowSecondary"     , GetEngine()->GetAllowSecondary     ());
 
         //
         // Terminate VT.
@@ -4671,7 +4641,6 @@ public:
             // Hangar or loadout switch to 8x6
             //
 
-            Set3DAccelerationImportant(false);
             SetWindowedSize(WinPoint(800, 600));
             SetFullscreenSize(WinPoint(800, 600));
             SetSizeable(false);
@@ -4684,7 +4653,6 @@ public:
 
             SetWindowedSize(m_sizeCombat);
             SetFullscreenSize(m_sizeCombatFullscreen);
-            Set3DAccelerationImportant(true);
             SetSizeable(true);
             m_bCombatSize = true;
         }
@@ -8986,21 +8954,13 @@ TrekWindowImpl::FlagsWinConditionInfo          TrekWindowImpl::s_flagsWinConditi
 TRef<TrekWindow> TrekWindow::Create(
     EffectApp*     papp, 
     const ZString& strCommandLine, 
-    bool           bMovies,
-    bool           bSoftware,
-    bool           bHardware,
-    bool           bPrimary,
-    bool           bSecondary
+    bool           _movies
 ) {
     return 
         new TrekWindowImpl(
             papp, 
             strCommandLine, 
-            bMovies,
-            bSoftware,
-            bHardware,
-            bPrimary,
-            bSecondary
+            _movies
         );
 }
 
