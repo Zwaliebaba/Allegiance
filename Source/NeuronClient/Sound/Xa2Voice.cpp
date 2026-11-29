@@ -75,10 +75,12 @@ HRESULT XA2Device::Init()
     // Windows Spatial Sound, if the player has turned it on (Windows Sonic
     // for Headphones, Dolby Atmos, DTS:X): positioned sounds become its
     // audio objects. The mastering voice then runs at the objects' rate, so
-    // the voices' effects hand over samples at that rate.
+    // the voices' effects hand over samples at that rate. Opt-in
+    // ("WindowsSpatialSound": 1) until its objects are heard: on the first
+    // machine it ran on, every positioned sound was silent.
     //
 
-    if (ZSettings::GetDWORD("WindowsSpatialSound", 1) != 0) {
+    if (ZSettings::GetDWORD("WindowsSpatialSound", 0) != 0) {
         m_pobjects = SpatialObjects::Create();
     }
 

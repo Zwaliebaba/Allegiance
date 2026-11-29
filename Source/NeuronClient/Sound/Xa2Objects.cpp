@@ -21,6 +21,7 @@
 #include <spatialaudioclient.h>
 
 #include <atomic>
+#include <cmath>
 #include <condition_variable>
 #include <mutex>
 #include <thread>
@@ -38,6 +39,22 @@ enum SlotState {
     SlotDenied,         // Windows had none to give
     SlotReleasing       // released by the game, the object to be ended
 };
+
+// What the periodic diagnostic line reports (render thread only)
+struct RenderStats
+{
+    UINT32  passes;
+    UINT64  objectBuffers;      // object buffers filled, summed over the passes
+    UINT64  framesWanted;
+    UINT64  framesRead;         // of those, the frames that came from the voices
+    float   peakSample;         // the loudest sample handed to Windows
+    float   peakGain;           // the highest object volume set
+    UINT32  denied;             // objects Windows refused
+    HRESULT lastDenial;
+};
+
+// About five seconds at the usual 10 ms pass
+const UINT32 STATS_PASSES = 500;
 
 template<class T> void SafeRelease(T*& p)
 {
@@ -74,6 +91,7 @@ class SpatialObjectsImpl : public SpatialObjects
 
     Slot                     m_slots[c_nMaxSlots];
     UINT32                   m_nSlots;
+    RenderStats              m_stats = {};
     UINT32                   m_nSampleRate;
 
     std::thread              m_thread;
@@ -254,6 +272,18 @@ class SpatialObjectsImpl : public SpatialObjects
             }
 
             pstream->EndUpdatingAudioObjects();
+
+            if (++m_stats.passes >= STATS_PASSES) {
+                if (m_stats.objectBuffers > 0 || m_stats.denied > 0) {
+                    double fromVoices = m_stats.framesWanted > 0 ? 100.0 * m_stats.framesRead / m_stats.framesWanted : 0;
+                    debugf("Windows Spatial Sound: %llu object buffers, %.0f%% of their frames from the voices, "
+                           "peak sample %.3f, volume up to %.3f, %u objects denied (last %X)\n",
+                        m_stats.objectBuffers, fromVoices, m_stats.peakSample, m_stats.peakGain,
+                        m_stats.denied, (unsigned)m_stats.lastDenial);
+                }
+
+                m_stats = {};
+            }
         }
 
         m_bFailed = true;
@@ -271,6 +301,8 @@ class SpatialObjectsImpl : public SpatialObjects
             } else {
                 slot.m_pobject = nullptr;
                 state = SlotDenied;
+                m_stats.denied++;
+                m_stats.lastDenial = hr;
             }
 
             // the game may have released it meanwhile: then it stays released
@@ -301,11 +333,23 @@ class SpatialObjectsImpl : public SpatialObjects
 
             if (SUCCEEDED(slot.m_pobject->GetBuffer(&pbuffer, &cb)) && pbuffer) {
                 UINT32 nBufferFrames = cb / sizeof(float);
-                slot.m_stream.Read((float*)pbuffer, nBufferFrames < nFrames ? nBufferFrames : nFrames);
+                UINT32 framesWanted  = nBufferFrames < nFrames ? nBufferFrames : nFrames;
+                UINT32 framesRead    = slot.m_stream.Read((float*)pbuffer, framesWanted);
 
-                ObjectPose pose = slot.m_stream.GetPose();
+                ObjectPose pose   = slot.m_stream.GetPose();
+                float      volume = pose.fGain < 0 ? 0 : (pose.fGain > 1 ? 1 : pose.fGain);
                 slot.m_pobject->SetPosition(pose.x, pose.y, pose.z);
-                slot.m_pobject->SetVolume(pose.fGain < 0 ? 0 : (pose.fGain > 1 ? 1 : pose.fGain));
+                slot.m_pobject->SetVolume(volume);
+
+                const float* samples = (const float*)pbuffer;
+                for (UINT32 frame = 0; frame < framesRead; frame++) {
+                    m_stats.peakSample = std::fmax(m_stats.peakSample, std::fabs(samples[frame]));
+                }
+
+                m_stats.objectBuffers++;
+                m_stats.framesWanted += framesWanted;
+                m_stats.framesRead   += framesRead;
+                m_stats.peakGain      = std::fmax(m_stats.peakGain, volume);
             }
         }
     }
