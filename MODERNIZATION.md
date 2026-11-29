@@ -1208,7 +1208,8 @@ switch would need conversions at every interface, since `ZString` is in all of t
      `Win32App::Initialize` went with NeuronCore.
    NeuronCore: done (205 sites). NeuronClient: done (730 sites, with the `StringEvent` typedef, now
    `TEvent<std::string>`, and the 25 GameApp overrides and sinks whose signatures followed NeuronClient's
-   virtuals, found by recompiling the tree until nothing mismatched). Kept until the last library: the
+   virtuals, found by recompiling the tree until nothing mismatched). GameApp and GameCommon: done
+   (447 sites, together, since GameApp overrides GameCommon's `ThingSite` and `IIgcSite`). Kept until the last library: the
    `ZString` class itself and the classes derived from it (`PathString`, `FilenameString`, `URLString`).
 
 #### override everywhere (done)
