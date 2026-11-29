@@ -248,6 +248,18 @@
     <FxCompile Include="Engine\shaders\SceneVs.hlsl">
       <ShaderType>Vertex</ShaderType>
     </FxCompile>
+    <FxCompile Include="Engine\shaders\TlGs.hlsl">
+      <ShaderType>Geometry</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Engine\shaders\TlGsFlat.hlsl">
+      <ShaderType>Geometry</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Engine\shaders\TlGsL.hlsl">
+      <ShaderType>Geometry</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Engine\shaders\TlGsLFlat.hlsl">
+      <ShaderType>Geometry</ShaderType>
+    </FxCompile>
     <FxCompile Include="Engine\shaders\TlPs.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
@@ -279,6 +291,7 @@
     <None Include="Engine\shaders\Raster.hlsli" />
     <None Include="Engine\shaders\Scene.hlsli" />
     <None Include="Engine\shaders\Tl.hlsli" />
+    <None Include="Engine\shaders\TlGs.hlsli" />
     <None Include="Engine\shaders\TlPixel.hlsli" />
   </ItemGroup>
   <ItemGroup>

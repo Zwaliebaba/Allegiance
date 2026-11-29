@@ -110,6 +110,21 @@ int CountDrawnRows(Surface* _surface, const WinPoint& _pixel, int _rows)
   return count;
 }
 
+int CountDrawnColumns(Surface* _surface, const WinPoint& _pixel, int _columns)
+{
+  int count = 0;
+
+  for (int column = _pixel.X() - _columns; column <= _pixel.X() + _columns; column++)
+  {
+    if (!IsColor(_surface, WinPoint(column, _pixel.Y()), BACKGROUND_COLOR))
+    {
+      count++;
+    }
+  }
+
+  return count;
+}
+
 int CountRows(Surface* _surface, const WinPoint& _pixel, int _rows, const Color& _expected)
 {
   int count = 0;
@@ -199,6 +214,29 @@ template <typename Fn> TRef<Surface> RenderLayer(Fn _draw)
   _draw(context);
 
   context->End3DLayer();
+  surface->ReleaseContext(context);
+
+  return surface;
+}
+
+//
+// One frame drawn in 2D: the surface filled with the background, then drawn
+// into in its own pixels (y up), without a 3D layer
+//
+
+template <typename Fn> TRef<Surface> Render2D(Fn _draw)
+{
+  TRef<Surface> surface =
+    g_engine->CreateSurface(WinPoint(SURFACE_PIXELS, SURFACE_PIXELS), SurfaceType2D() | SurfaceType3D() | SurfaceTypeZBuffer());
+  Assert::IsNotNull(static_cast<Surface*>(surface), L"CreateSurface");
+
+  surface->FillSurface(BACKGROUND_COLOR);
+
+  Context* context = surface->GetContext();
+  Assert::IsNotNull(context, L"no 3D context: the Direct3D 11 device or the rasterizer failed");
+
+  _draw(context);
+
   surface->ReleaseContext(context);
 
   return surface;
@@ -374,14 +412,43 @@ public:
     Assert::IsTrue(solidRows >= 2, (L"wide line rows in its own colour: " + std::to_wstring(solidRows)).c_str());
   }
 
-  // A point (transformed on the CPU) is plotted where it projects
+  // A model-space line that runs behind the eye: the geometry shader that
+  // widens it cuts it off at the eye first, so only the part in front is
+  // drawn. Left uncut, the part behind would project, upside down, onto the
+  // same column below the axis.
+  TEST_METHOD(WideLineBehindTheEyeIsCut)
+  {
+    // x / -z is -0.5 all along it; y / -z runs from 0.1 up to 0.4 at the
+    // near plane (0.5), and would be negative behind the eye
+    const VertexL ends[] = {VertexL(-1.0f, 0.2f, -2.0f, LINE_COLOR.R(), LINE_COLOR.G(), LINE_COLOR.B(), 1.0f, 0.0f, 0.0f),
+                            VertexL(1.0f, 0.2f, 2.0f, LINE_COLOR.R(), LINE_COLOR.G(), LINE_COLOR.B(), 1.0f, 0.0f, 0.0f)};
+    const MeshIndex indices[] = {0, 1};
+
+    TRef<Surface> surface = RenderLayer(
+      [&](Context* _context)
+      {
+        _context->SetLineWidth(4.0f);
+        _context->DrawLines(ends, 2, indices, 2);
+      });
+
+    Assert::IsTrue(CountDrawnColumns(surface, ImageToPixel(-0.5f, 0.25f), 5) >= 3, L"the part in front of the eye");
+    Assert::AreEqual(0, CountDrawnColumns(surface, ImageToPixel(-0.5f, -0.25f), 5), L"where the part behind would land");
+  }
+
+  // A point in screen vertices, as the star field draws them, is plotted
+  // where it is
   TEST_METHOD(PointIsPlotted)
   {
-    const VertexL point[] = {VertexL(0.0f, 0.0f, NEAR_Z, LINE_COLOR.R(), LINE_COLOR.G(), LINE_COLOR.B(), 1.0f, 0.0f, 0.0f)};
+    VertexScreen point = {};
+    point.x = HALF_PIXELS;
+    point.y = HALF_PIXELS;
+    point.z = 0.5f;
+    point.qw = 1.0f;
+    point.color = MakeD3DCOLOR(LINE_COLOR);
 
-    TRef<Surface> surface = RenderLayer([&](Context* _context) { _context->DrawPoints(point, 1); });
+    TRef<Surface> surface = RenderLayer([&](Context* _context) { _context->DrawPoints(&point, 1); });
 
-    WinPoint centre = WorldToPixel(0.0f, 0.0f, NEAR_Z);
+    WinPoint centre(static_cast<int>(HALF_PIXELS), static_cast<int>(HALF_PIXELS));
     int pixels = 0;
 
     for (int dx = -1; dx <= 1; dx++)
@@ -390,6 +457,29 @@ public:
     }
 
     Assert::IsTrue(pixels >= 1 && pixels <= 4, (L"point pixels: " + std::to_wstring(pixels)).c_str());
+  }
+
+  // A wide line drawn in 2D, outside any 3D layer (the training overlay's
+  // pointers): in surface pixels, y up, through the same geometry shader
+  TEST_METHOD(WideLineIn2D)
+  {
+    const VertexL ends[] = {VertexL(8.0f, HALF_PIXELS, 0.0f, LINE_COLOR.R(), LINE_COLOR.G(), LINE_COLOR.B(), 1.0f, 0.0f, 0.0f),
+                            VertexL(56.0f, HALF_PIXELS, 0.0f, LINE_COLOR.R(), LINE_COLOR.G(), LINE_COLOR.B(), 1.0f, 0.0f, 0.0f)};
+    const MeshIndex indices[] = {0, 1};
+
+    TRef<Surface> surface = Render2D(
+      [&](Context* _context)
+      {
+        _context->SetLineWidth(3.0f);
+        _context->DrawLines(ends, 2, indices, 2);
+      });
+
+    WinPoint centre(static_cast<int>(HALF_PIXELS), static_cast<int>(HALF_PIXELS));
+    int rows = CountDrawnRows(surface, centre, 4);
+
+    Assert::IsTrue(rows >= 2 && rows <= 4, (L"2D wide line rows: " + std::to_wstring(rows)).c_str());
+    Assert::IsTrue(CountRows(surface, centre, 4, LINE_COLOR) >= 1, L"2D wide line rows in its own colour");
+    Assert::AreEqual(0, CountDrawnRows(surface, WinPoint(4, centre.Y()), 4), L"2D wide line rows past its end");
   }
 };
 

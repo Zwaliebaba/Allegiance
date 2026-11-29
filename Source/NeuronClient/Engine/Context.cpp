@@ -1815,34 +1815,12 @@ public:
         m_pdevice3D->DrawLines(pvertex, vcount, pindex, icount);
     }
 
-    void DrawPoints(const Vertex* pvertex, int vcount) override
-    {
-        if (vcount != 0) {
-            Mode3D();
-            m_pdevice3D->DrawPoints(pvertex, vcount);
-        }
-    }
-
-    void DrawPoints(const VertexL* pvertex, int vcount) override
-    {
-        if (vcount != 0) {
-            Mode3D();
-            m_pdevice3D->DrawPoints(pvertex, vcount);
-        }
-    }
-
     void DrawPoints(const VertexScreen* pvertex, int vcount) override
     {
         if (vcount != 0) {
             Mode3D();
             m_pdevice3D->DrawPoints(pvertex, vcount);
         }
-    }
-
-    void DrawPoints(const D3DVertex* pvertex, int vcount) override
-    {
-        Mode3D();
-        m_pdevice3D->DrawPoints(pvertex, vcount);
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -1879,21 +1857,6 @@ public:
     void DrawLines(const std::vector<D3DVertex>& vertices, const std::vector<MeshIndex>& indices) override
     {
         DrawLines(&(vertices[0]), (int)vertices.size(), &(indices[0]), (int)indices.size());
-    }
-
-    void DrawPoints(const std::vector<Vertex>& vertices)
-    {
-        DrawPoints(&(vertices[0]), (int)vertices.size());
-    }
-
-    void DrawPoints(const std::vector<VertexL>& vertices) override
-    {
-        DrawPoints(&(vertices[0]), (int)vertices.size());
-    }
-
-    void DrawPoints(const std::vector<D3DVertex>& vertices)
-    {
-        DrawPoints(&(vertices[0]), (int)vertices.size());
     }
     
     //////////////////////////////////////////////////////////////////////////////

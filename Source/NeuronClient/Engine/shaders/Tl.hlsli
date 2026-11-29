@@ -17,7 +17,9 @@
 // Vertex input is lit per pixel (TlPs.hlsl): the vertex shader passes the
 // model-space normal and the direction to the eye, and the pixel shader
 // evaluates the same lighting formulas there, with a specular highlight in
-// linear light. Define TL_PIXEL to include only what the pixel shader needs.
+// linear light. Define TL_PIXEL to include only what the pixel shader needs,
+// and TL_GEOMETRY for the wide-line geometry shader (TlGs.hlsli): the
+// vertex shader's output, without its main.
 //
 //////////////////////////////////////////////////////////////////////////////
 
@@ -114,7 +116,7 @@ float4 Light(float3 normal)
 
 #endif
 
-#ifndef TL_PIXEL
+#if !defined(TL_PIXEL) && !defined(TL_GEOMETRY)
 
 struct VertexIn
 {
