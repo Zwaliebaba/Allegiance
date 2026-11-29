@@ -23,7 +23,7 @@ private:
 
     // A map between open files and filenames, so that we only have one open 
     // copy of a given file.  
-    typedef std::map<ZString, ISoundPCMData* > SoundFileCache;
+    typedef std::map<std::string, ISoundPCMData* > SoundFileCache;
     static SoundFileCache m_mapOpenFiles;
 
     // the number of channels (mono = 1, stereo = 2, etc.)
@@ -45,7 +45,7 @@ private:
     void* m_pvFileContents;
 
     // the file from which this is mapped
-    ZString m_strFilename;
+    std::string m_strFilename;
 
     SoundFile()
         : m_pvData(nullptr), m_pvFileContents(nullptr) {};
@@ -66,7 +66,7 @@ private:
     }
 
     // Open a file and map the contents into memory
-    HRESULT OpenFile(const ZString& strFilename)
+    HRESULT OpenFile(const std::string& strFilename)
     {
         ZAssert(m_pvFileContents == NULL);
 
@@ -219,7 +219,7 @@ private:
     }
 
     // initialize the data object with the contents of strFilename
-    HRESULT Init(const ZString& strFilename)
+    HRESULT Init(const std::string& strFilename)
     {
         HRESULT hr;
             
@@ -230,14 +230,14 @@ private:
         if (FAILED(hr)) return hr;
 
         m_strFilename = strFilename;
-        m_mapOpenFiles.insert(std::pair<ZString, ISoundPCMData*>(m_strFilename, this));
+        m_mapOpenFiles.insert(std::pair<std::string, ISoundPCMData*>(m_strFilename, this));
         return S_OK;
     }
 
 public:
 
     // returns a PCM data object for the specified file.
-    static HRESULT LoadWaveFile(TRef<ISoundPCMData>& pdata, const ZString& strFilename)
+    static HRESULT LoadWaveFile(TRef<ISoundPCMData>& pdata, const std::string& strFilename)
     {
         // first, check the cache.
         SoundFileCache::iterator iterfile;
@@ -311,9 +311,9 @@ public:
 #ifdef _DEBUG
     // return a human-readable description of the object, prepending
     // strIndent to the beginning of each line.  
-    ZString DebugDump(const ZString& strIndent = "")
+    std::string DebugDump(const std::string& strIndent = "")
     {
-        return strIndent + ZString("SoundFile \"") + m_strFilename 
+        return strIndent + std::string("SoundFile \"") + m_strFilename 
             + "\" \n" + strIndent + "  ("  + StrFromInt((int)GetSampleRate())
             + " Hz x " + StrFromInt((int)GetBitsPerSample()) 
             + " bits x " + StrFromInt((int)GetNumberOfChannels()) 
@@ -327,7 +327,7 @@ SoundFile::SoundFileCache SoundFile::m_mapOpenFiles;
 
 
 // returns a PCM data object for a given wave file.
-HRESULT LoadWaveFile(TRef<ISoundPCMData>& data, const ZString& strFilename)
+HRESULT LoadWaveFile(TRef<ISoundPCMData>& data, const std::string& strFilename)
 {
     return SoundFile::LoadWaveFile(data, strFilename);
 }

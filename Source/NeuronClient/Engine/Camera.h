@@ -62,7 +62,7 @@ public:
     //
 
     void Evaluate() override;
-    ZString GetFunctionName() override { return "Camera"; }
+    std::string GetFunctionName() override { return "Camera"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////

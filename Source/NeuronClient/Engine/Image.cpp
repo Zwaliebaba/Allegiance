@@ -16,12 +16,12 @@ public:
     // Value members
     //
 
-	ZString GetString(int indent) override 
+	std::string GetString(int indent) override 
     { 
         return "emptyImage"; 
     }
 
-    ZString GetFunctionName() override 
+    std::string GetFunctionName() override 
     { 
         return "emptyImage"; 
     }
@@ -94,7 +94,7 @@ MouseResult Image::HitTest(IInputProvider* pprovider, const Point& point, bool b
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ConstantImage::ConstantImage(Surface* psurface, const ZString& str) :
+ConstantImage::ConstantImage(Surface* psurface, const std::string& str) :
     m_psurface(psurface),
     m_str(str)
 {
@@ -126,7 +126,7 @@ void ConstantImage::Render(Context* pcontext)
     pcontext->DrawImage(m_psurface);
 }
 
-ZString ConstantImage::GetString(int indent)
+std::string ConstantImage::GetString(int indent)
 {
     return
           "ImportImage(\""
@@ -134,7 +134,7 @@ ZString ConstantImage::GetString(int indent)
         + GetString(m_psurface->HasColorKey()) + ")";
 }
 
-ZString ConstantImage::GetFunctionName()
+std::string ConstantImage::GetFunctionName()
 {
     return "ImportImage";
 }
@@ -226,7 +226,7 @@ public:
         pcontext->DrawImage3D(m_psurface, GetColor()->GetValue());
     }
 
-    ZString GetFunctionName() override
+    std::string GetFunctionName() override
     {
         return "ImportImage3D";
     }
@@ -283,9 +283,9 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    ZString BreakLine(ZString& str, int width)
+    std::string BreakLine(std::string& str, int width)
     {
-        ZString strSave = str;
+        std::string strSave = str;
 
         //
         // Search forward for any new lines
@@ -362,13 +362,13 @@ public:
 
     void CalcBounds() override
     {
-        ZString str    = GetString()->GetValue();
+        std::string str    = GetString()->GetValue();
         int     xsize  = 0;
         int     ysize  = 0;
         int     indent = 0;
 
         while (!str.empty()) {
-            ZString strLine = BreakLine(str, m_width - indent);
+            std::string strLine = BreakLine(str, m_width - indent);
             WinPoint size   = m_pfont->GetTextExtent(strLine);
 
             xsize  = max(xsize, size.X());
@@ -381,7 +381,7 @@ public:
 
     void Render(Context* pcontext) override
     {
-        ZString     str    = GetString()->GetValue();
+        std::string     str    = GetString()->GetValue();
         const Rect& rect   = m_bounds.GetRect();
         int         y      = 0;
         int         indent = 0;
@@ -389,7 +389,7 @@ public:
         const Color& color = GetColor()->GetValue();
 
         while (!str.empty()) {
-            ZString  strLine = BreakLine(str, m_width - indent);
+            std::string  strLine = BreakLine(str, m_width - indent);
             WinPoint size    = m_pfont->GetTextExtent(strLine);
             int      x{};
 
@@ -425,7 +425,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    ZString GetFunctionName() override { return "StringImage"; }
+    std::string GetFunctionName() override { return "StringImage"; }
 };
 
 TRef<Image> CreateStringImage(
@@ -555,7 +555,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    ZString GetFunctionName() override { return "GaugeImage"; }
+    std::string GetFunctionName() override { return "GaugeImage"; }
 };
 
 TRef<Image> CreateGaugeImage(Justification justification, Image* pimage, bool b3D, Number* pnumber)
@@ -781,7 +781,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    ZString GetFunctionName() override { return "UndetectableImage"; }
+    std::string GetFunctionName() override { return "UndetectableImage"; }
 };
 
 TRef<Image> CreateUndetectableImage(Image* pimage)
@@ -1352,7 +1352,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "GeoImage2D"; }
+    std::string GetFunctionName() override { return "GeoImage2D"; }
 
     //
     // IMouseInput methods
@@ -1403,7 +1403,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "ClipImage"; }
+    std::string GetFunctionName() override { return "ClipImage"; }
 
 };
 
@@ -1455,7 +1455,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "PickImage"; }
+    std::string GetFunctionName() override { return "PickImage"; }
 };
 
 TRef<PickImage> CreatePickImage(Image* pimage)
@@ -1494,7 +1494,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "BlendImage"; }
+    std::string GetFunctionName() override { return "BlendImage"; }
 
 };
 
@@ -1536,7 +1536,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "ColorImage"; }
+    std::string GetFunctionName() override { return "ColorImage"; }
 
 };
 
@@ -1579,7 +1579,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "ExtentImage"; }
+    std::string GetFunctionName() override { return "ExtentImage"; }
 
 };
 
@@ -1617,7 +1617,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "TransparentImage"; }
+    std::string GetFunctionName() override { return "TransparentImage"; }
 };
 
 TRef<Image> CreateTransparentImage()
@@ -1660,7 +1660,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    ZString GetFunctionName() override { return "VisibleImage"; }
+    std::string GetFunctionName() override { return "VisibleImage"; }
 
     //////////////////////////////////////////////////////////////////////////////
     //
@@ -1785,7 +1785,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    ZString GetFunctionName() override { return "JustifyImage"; }
+    std::string GetFunctionName() override { return "JustifyImage"; }
 };
 
 TRef<Image> CreateJustifyImage(Image* pimage, Justification justification)
@@ -1802,10 +1802,10 @@ TRef<Image> CreateJustifyImage(Image* pimage, Justification justification)
 class MDLFileImageImpl : public MDLFileImage {
 protected:
     TRef<Modeler> m_pmodeler;
-    ZString       m_str;
+    std::string       m_str;
 
 public:
-    MDLFileImageImpl(Modeler* pmodeler, const ZString& str) :
+    MDLFileImageImpl(Modeler* pmodeler, const std::string& str) :
         m_pmodeler(pmodeler),
         m_str(str)
     {
@@ -1818,7 +1818,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    void Load(const ZString& str) override
+    void Load(const std::string& str) override
     {
         TRef<INameSpace> pns = m_pmodeler->GetNameSpace(str, false);
 
@@ -1844,10 +1844,10 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    ZString GetFunctionName() override { return "MDLFileImage"; }
+    std::string GetFunctionName() override { return "MDLFileImage"; }
 };
 
-TRef<MDLFileImage> CreateMDLFileImage(Modeler* pmodeler, const ZString& str)
+TRef<MDLFileImage> CreateMDLFileImage(Modeler* pmodeler, const std::string& str)
 {
     return new MDLFileImageImpl(pmodeler, str);
 }

@@ -55,19 +55,19 @@ const DIDATAFORMAT* g_pdfDIMouse;
 
 class DDInputObject : public IObject {
 private:
-    ZString m_strName;
+    std::string m_strName;
     DWORD   m_dwType;
     GUID    m_guidType;
 
 public:
-    DDInputObject(const ZString& strName, DWORD dwType, const GUID& guidType) :
+    DDInputObject(const std::string& strName, DWORD dwType, const GUID& guidType) :
         m_strName(strName),
         m_dwType(dwType),
         m_guidType(guidType)
     {
     }
 
-    const ZString& GetName() const
+    const std::string& GetName() const
     {
         return m_strName;
     }
@@ -88,7 +88,7 @@ private:
     TRef<ModifiableNumber> m_pnumber;
 
 public:
-    ValueDDInputObject(const ZString& strName, DWORD dwID, const GUID& guidType) :
+    ValueDDInputObject(const std::string& strName, DWORD dwID, const GUID& guidType) :
         DDInputObject(strName, dwID, guidType),
         m_pnumber(new ModifiableNumber(0))
     {                        
@@ -105,7 +105,7 @@ private:
     TRef<ModifiableBoolean> m_pbool;
 
 public:
-    ButtonDDInputObject(const ZString& strName, DWORD dwID, const GUID& guidType) :
+    ButtonDDInputObject(const std::string& strName, DWORD dwID, const GUID& guidType) :
         DDInputObject(strName, dwID, guidType),
         m_pbool(new ModifiableBoolean(false))
     {

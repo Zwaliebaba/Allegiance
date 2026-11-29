@@ -329,7 +329,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "WireSphereGeo"; }
+    std::string GetFunctionName() override { return "WireSphereGeo"; }
 };
 const int WireSphereGeo::vSegments = 3;
 

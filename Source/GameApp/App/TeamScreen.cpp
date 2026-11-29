@@ -15,7 +15,7 @@ class TeamScreen :
     public Screen,
     public IItemEvent::Sink,
     public IEventSink,
-    public TEvent<ZString>::Sink,
+    public TEvent<std::string>::Sink,
     public EventTargetContainer<TeamScreen>,
     public TrekClientEventSink
 {
@@ -36,7 +36,7 @@ private:
     TRef<IKeyboardInput>        m_pkeyboardInputOldFocus;
     TRef<IItemEvent::Sink>      m_psinkTeams;
     TRef<IItemEvent::Sink>      m_psinkPlayers;
-    TRef<TEvent<ZString>::Sink> m_psinkChatEdit;
+    TRef<TEvent<std::string>::Sink> m_psinkChatEdit;
     TRef<IEventSink>            m_peventSinkTimer;
 
     TRef<ComboPane> m_pcomboWing;
@@ -78,7 +78,7 @@ private:
 
     TRef<IItemEvent::Source> m_peventPlayers;
     TRef<IItemEvent::Source> m_peventTeams;
-    TRef<TEvent<ZString>::Source> m_peventChatEdit;
+    TRef<TEvent<std::string>::Source> m_peventChatEdit;
 
     TRef<IMessageBox> m_pmsgBox;
 
@@ -970,7 +970,7 @@ public:
         //
 
         m_peventChatEdit = m_peditPane->GetChangeEvent();
-        m_peventChatEdit->AddSink(m_psinkChatEdit = new TEvent<ZString>::Delegate(this));
+        m_peventChatEdit->AddSink(m_psinkChatEdit = new TEvent<std::string>::Delegate(this));
         m_pkeyboardInputOldFocus = GetWindow()->GetFocus();
         GetWindow()->SetFocus();
         GetWindow()->SetFocus(m_peditPane);
@@ -1768,7 +1768,7 @@ public:
         return true;
     }
 
-    bool OnEvent(TEvent<ZString>::Source* pevent, ZString str) override
+    bool OnEvent(TEvent<std::string>::Source* pevent, std::string str) override
     {
         if (!str.empty())
             SendChat(str);

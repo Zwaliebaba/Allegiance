@@ -65,7 +65,7 @@ public:
     // Value members
     //
 
-            ZString     GetFunctionName() override { return "RadarImage"; }
+            std::string     GetFunctionName() override { return "RadarImage"; }
 };
 
 

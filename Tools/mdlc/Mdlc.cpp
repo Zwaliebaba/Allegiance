@@ -22,7 +22,7 @@
 
 class ModelerSiteImpl : public ModelerSite {
 public:
-    void Error(const ZString& str) override
+    void Error(const std::string& str) override
     {
         printf(str.c_str());
         printf("\n");

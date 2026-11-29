@@ -50,7 +50,7 @@ public:
     // Debug Info
     //
 
-    ZString                   m_strName;
+    std::string                   m_strName;
     bool                      m_bDeviceFormat;
     bool                      m_bInContext;
 
@@ -390,12 +390,12 @@ public:
         return nullptr;
     }
 
-    void SetName(const ZString& str) override
+    void SetName(const std::string& str) override
     {
         m_strName = str;
     }
 
-    const ZString& GetName()
+    const std::string& GetName()
     {
         return m_strName;
     }
@@ -882,7 +882,7 @@ public:
         IEngineFont* pfont, 
         const Color& color, 
         const WinPoint& point, 
-        const ZString& str
+        const std::string& str
     ) override {
         pfont->DrawString(
             this, 
@@ -898,7 +898,7 @@ public:
         const Color& color, 
         const Color& colorShadow,
         const WinPoint& point, 
-        const ZString& str
+        const std::string& str
     ) override {
         DrawString(pfont, colorShadow, point + WinPoint(1, 1), str);
         DrawString(pfont, color      , point                 , str);

@@ -472,7 +472,7 @@ void RowPane::Paint(Surface* psurface)
 //
 /////////////////////////////////////////////////////////////////////////////
 
-StringPane::StringPane(const ZString& str, IEngineFont* pfont) :
+StringPane::StringPane(const std::string& str, IEngineFont* pfont) :
     m_str(str),
     m_textColor(GetSystemColor(SystemColorWindowText)),
     m_textColorSelected(GetSystemColor(SystemColorHighLightText)),
@@ -483,7 +483,7 @@ StringPane::StringPane(const ZString& str, IEngineFont* pfont) :
 }
 
 StringPane::StringPane(
-    const ZString& str,
+    const std::string& str,
     IEngineFont*   pfont,
     WinPoint       ptSize, 
     Justification  justification
@@ -527,7 +527,7 @@ void StringPane::SetTextColorSelected(const Color& color)
 
 void StringPane::Paint(Surface* psurface)
 {
-    ZString strClipped;
+    std::string strClipped;
 
     if (m_bClipped) {
         if (m_justification == JustifyRight() || m_justification == JustifyLeftClipRight())
@@ -559,7 +559,7 @@ void StringPane::Paint(Surface* psurface)
     );
 }
 
-void StringPane::SetString(const ZString& str)
+void StringPane::SetString(const std::string& str)
 {
     if (str != m_str) {
         m_str = str;
@@ -594,9 +594,9 @@ class EditPaneImpl :
     public Value 
 {
 protected:
-    ZString            m_str;
-    ZString            m_strDisplay;
-    ZString            m_strClipped;
+    std::string            m_str;
+    std::string            m_strDisplay;
+    std::string            m_strClipped;
     Color              m_textColor;
     TRef<IEngineFont>  m_pfont;
     int                m_xsizeCursor;
@@ -613,7 +613,7 @@ protected:
     Number* GetTime() { return (Number*)GetChild(0); }
 
 public:
-    EditPaneImpl(const ZString& str, IEngineFont* pfont, Number* ptime) :
+    EditPaneImpl(const std::string& str, IEngineFont* pfont, Number* ptime) :
         Value(ptime),
         m_pfont(pfont),
         m_textColor(Color::White()),
@@ -671,7 +671,7 @@ public:
         return m_peventSourceZString;
     }
 
-    const ZString& GetString() override
+    const std::string& GetString() override
     {
         return m_str;
     }
@@ -699,7 +699,7 @@ public:
         return m_bReadOnly;
     }
 
-    void SetString(const ZString& str) override
+    void SetString(const std::string& str) override
     {
         if (str != m_str) {
             m_str = str;
@@ -863,7 +863,7 @@ public:
     }
 };
 
-TRef<EditPane> CreateEditPane(const ZString& str, IEngineFont* pfont, Number* ptime)
+TRef<EditPane> CreateEditPane(const std::string& str, IEngineFont* pfont, Number* ptime)
 {
     return new EditPaneImpl(str, pfont, ptime);
 }

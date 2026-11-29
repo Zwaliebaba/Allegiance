@@ -145,7 +145,7 @@ public:
 
 class StringPane : public Pane {
 protected:
-    ZString m_str;
+    std::string m_str;
     Color m_textColor;
     Color m_textColorSelected;
     IEngineFont* m_pfont;
@@ -157,9 +157,9 @@ protected:
     void Paint(Surface* psurface) override;
 
 public:
-    StringPane(const ZString& str, IEngineFont* pfont);
+    StringPane(const std::string& str, IEngineFont* pfont);
     StringPane(
-        const ZString& str, 
+        const std::string& str, 
         IEngineFont*   pfont, 
         WinPoint       ptSize, 
         Justification  justification = JustifyLeft()
@@ -167,7 +167,7 @@ public:
 
     // StringPane methods
 
-    const ZString& GetString() { return m_str; }
+    const std::string& GetString() { return m_str; }
     IEngineFont* GetFont() { return m_pfont; };
 
     void SetTextColor(const Color& color);
@@ -175,7 +175,7 @@ public:
     void SetFont(IEngineFont* pfont);
     void SetJustification(Justification justification);
 
-    virtual void SetString(const ZString& str);
+    virtual void SetString(const std::string& str);
 };
 
 /////////////////////////////////////////////////////////////////////////////
@@ -197,17 +197,17 @@ public:
 
     virtual TRef<IEventSource>       GetClickEvent()                    = 0;
     virtual TRef<IStringEventSource> GetChangeEvent()                   = 0;
-    virtual const ZString&           GetString()                        = 0;
+    virtual const std::string&           GetString()                        = 0;
     virtual bool                     IsReadOnly()                       = 0;
     virtual void                     SetTextColor(const Color& color)   = 0;
     virtual void                     SetReadOnly(bool bReadOnly = true) = 0;
     virtual void                     SetFont(IEngineFont* pfont)        = 0;
-    virtual void                     SetString(const ZString& str)      = 0;
+    virtual void                     SetString(const std::string& str)      = 0;
     virtual void                     SetType(EditPaneType type)         = 0;
     virtual void                     SetMaxLength(int length)           = 0;
 };
 
-TRef<EditPane> CreateEditPane(const ZString& str, IEngineFont* pfont, Number* ptime);
+TRef<EditPane> CreateEditPane(const std::string& str, IEngineFont* pfont, Number* ptime);
 
 /////////////////////////////////////////////////////////////////////////////
 //

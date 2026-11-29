@@ -234,7 +234,7 @@ private:
         // Value members
         //
 
-        ZString GetFunctionName() override { return "MotionCameraImage"; }
+        std::string GetFunctionName() override { return "MotionCameraImage"; }
     };
 
     class MotionVector : public VectorValue {
@@ -537,7 +537,7 @@ public:
         m_position += vecDPos * m_speed;
     }
 
-    ZString GetFunctionName() override { return "MotionCamera"; }
+    std::string GetFunctionName() override { return "MotionCamera"; }
 };
 
 //////////////////////////////////////////////////////////////////////////////

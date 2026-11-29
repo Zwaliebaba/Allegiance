@@ -32,7 +32,7 @@ public:
 class LinkPane : public StringPane {
 private:
     TRef<StringEventSourceImpl> m_peventSource;
-    ZString m_strTopic;
+    std::string m_strTopic;
     Color   m_color;
     Color   m_colorSelected;
     bool    m_bInside;
@@ -40,8 +40,8 @@ private:
 public:
     LinkPane(
         StringEventSourceImpl* peventSource,
-        const ZString&         str,
-        const ZString&         strTopic,
+        const std::string&         str,
+        const std::string&         strTopic,
         IEngineFont*           pfont,
         const Color&           color,
         const Color&           colorSelected
@@ -132,7 +132,7 @@ public:
     {
         TRef<StringPane> pstringPane = 
             new StringPane(
-                ZString(pcc, (int)(pccEnd - pcc)) + " ",
+                std::string(pcc, (int)(pccEnd - pcc)) + " ",
                 m_pfont
             );
         pstringPane->SetTextColor(m_color);
@@ -140,7 +140,7 @@ public:
         InsertAtBottom(pstringPane);
     }
 
-    void InsertString(const ZString& str)
+    void InsertString(const std::string& str)
     {
         TRef<StringPane> pstringPane = 
             new StringPane(
@@ -167,7 +167,7 @@ public:
         // topic
         //
 
-        ZString strTopic;
+        std::string strTopic;
         if (!ParseSymbol(pcc, pccEnd, '|', strTopic)) {
             return false;
         }
@@ -176,7 +176,7 @@ public:
         // text
         //
 
-        ZString strText;
+        std::string strText;
         if (!ParseSymbol(pcc, pccEnd, '>', strText)) {
             return false;
         }
@@ -200,7 +200,7 @@ public:
         return true;
     }
 
-    bool Error(const ZString& str)
+    bool Error(const std::string& str)
     {
         m_color = Color::Red();
         Parse(nullptr, "Error: " + str);
@@ -235,7 +235,7 @@ public:
 
     bool ParseBullet(INameSpace* pns, PCC& pcc, PCC pccEnd)
     {
-        ZString strImage;
+        std::string strImage;
         if (!ParseSymbol(pcc, pccEnd, '|', strImage)) {
             return false;
         }
@@ -284,7 +284,7 @@ public:
         return true;
     }
 
-    bool ParseSymbol(PCC& pcc, PCC pccEnd, char chEnd, ZString& str)
+    bool ParseSymbol(PCC& pcc, PCC pccEnd, char chEnd, std::string& str)
     {
         PCC pccSymbol = pcc;
 
@@ -299,12 +299,12 @@ public:
             return Error("Expected '>'");
         }
 
-        str = ZString(pccSymbol, (int)(pcc - pccSymbol));
+        str = std::string(pccSymbol, (int)(pcc - pccSymbol));
         pcc++;
         return true;
     }
 
-    bool Include(INameSpace* pns, const ZString& str, const ZString& strFile)
+    bool Include(INameSpace* pns, const std::string& str, const std::string& strFile)
     {
         if (m_ppagePaneIncluder) {
             TRef<ZFile> pfile = m_ppagePaneIncluder->Include(str);
@@ -386,7 +386,7 @@ public:
         // Get the tag
         //
 
-        ZString strTag;
+        std::string strTag;
 
         if (!ParseSymbol(pcc, pccEnd, '|', strTag)) {
             return false;
@@ -402,7 +402,7 @@ public:
         // <String|identifier>
         //
 
-        ZString str;
+        std::string str;
 
         if (strTag == "Color") {
             if (!ParseSymbol(pcc, pccEnd, '>', str)) {
@@ -433,7 +433,7 @@ public:
                 return false;
             }
 
-            ZString strFile;
+            std::string strFile;
 
             if (!ParseSymbol(pcc, pccEnd, '>', strFile)) {
                 return false;
@@ -545,7 +545,7 @@ public:
         }
     }
 
-    void Parse(INameSpace* pns, const ZString& str)
+    void Parse(INameSpace* pns, const std::string& str)
     {
         Parse(pns, &str[0], (&str[0]) + (int)str.size());
     }
@@ -593,7 +593,7 @@ public:
         return m_peventSourceSecondary;
     }
 
-    void SetTopic(INameSpace* pns, const ZString& str) override
+    void SetTopic(INameSpace* pns, const std::string& str) override
     {
         RemoveAllChildren();
 
@@ -608,13 +608,13 @@ public:
                 Parse(pns, pcc, pcc + pfile->GetLength());
             }
         } else {
-            ZString str("<Color|red>Error: Can't open file '" + str + "'");
+            std::string str("<Color|red>Error: Can't open file '" + str + "'");
 
             Parse(pns, str.c_str(), str.c_str() + (int)str.size());
         }
     }
 
-    void SetTopicText(INameSpace* pns, const ZString& str) override
+    void SetTopicText(INameSpace* pns, const std::string& str) override
     {
         RemoveAllChildren();
 
@@ -868,12 +868,12 @@ public:
         return m_ppagePane->GetSecondaryLinkEventSource();
     }
 
-    void SetTopic(INameSpace* pns, const ZString& str) override
+    void SetTopic(INameSpace* pns, const std::string& str) override
     {
         m_ppagePane->SetTopic(pns, str);
     }
 
-    void SetTopicText(INameSpace* pns, const ZString& str) override
+    void SetTopicText(INameSpace* pns, const std::string& str) override
     {
         m_ppagePane->SetTopicText(pns, str);
     }

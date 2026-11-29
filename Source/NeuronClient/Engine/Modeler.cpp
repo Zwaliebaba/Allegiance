@@ -22,7 +22,7 @@ public:
     // ModelerSite members
     //
 
-    void Error(const ZString& str) override
+    void Error(const std::string& str) override
     {
         ZError(str.c_str());
     }
@@ -331,10 +331,10 @@ public:
 
         TRef<ZFile> pfile = new ZFile(pstring->GetValue());
 
-        ZString str;
+        std::string str;
 
         if (pfile->IsValid()) {
-            str = ZString((PCC)pfile->GetPointer(), pfile->GetLength());
+            str = std::string((PCC)pfile->GetPointer(), pfile->GetLength());
         } else {
             str = "Unable to open file " + pstring->GetValue();
         }
@@ -573,7 +573,7 @@ public:
 
     TRef<IObject> Apply(ObjectStack& stack) override
     {
-        ZString      str     = GetString((IObject*)stack.Pop());
+        std::string      str     = GetString((IObject*)stack.Pop());
         TRef<Number> pnumber = Number::Cast((IObject*)stack.Pop());
 
         bool bAnimation;
@@ -601,7 +601,7 @@ public:
 
     TRef<IObject> Apply(ObjectStack& stack) override
     {
-        ZString str = GetString((IObject*)stack.Pop());
+        std::string str = GetString((IObject*)stack.Pop());
 
         TRef<INameSpace> pns = m_pmodeler->GetNameSpace(str);
 
@@ -633,7 +633,7 @@ public:
 
     TRef<IObject> Apply(ObjectStack& stack) override
     {
-        ZString str = GetString((IObject*)stack.Pop());
+        std::string str = GetString((IObject*)stack.Pop());
         bool      b = GetBoolean((IObject*)stack.Pop());
 
         TRef<Image> pimage = m_pmodeler->LoadImage(str, b);
@@ -671,7 +671,7 @@ public:
             psurface->SetColorKey(Color(0, 0, 0));
         }
 
-        return (Value*)new ConstantImage(psurface, ZString());
+        return (Value*)new ConstantImage(psurface, std::string());
     }
 };
 
@@ -728,7 +728,7 @@ public:
 
     TRef<IObject> Apply(ObjectStack& stack) override
     {
-        ZString str = GetString((IObject*)stack.Pop());
+        std::string str = GetString((IObject*)stack.Pop());
         bool      b = GetBoolean((IObject*)stack.Pop());
 
         TRef<Image>    pimage = m_pmodeler->LoadImage(str, b);
@@ -765,7 +765,7 @@ public:
 
     TRef<IObject> Apply(ObjectStack& stack) override
     {
-        ZString          str    = GetString((IObject*)stack.Pop());
+        std::string          str    = GetString((IObject*)stack.Pop());
         TRef<ColorValue> pcolor = ColorValue::Cast(        (IObject*)stack.Pop());
         bool             b      = GetBoolean((IObject*)stack.Pop());
 
@@ -1893,7 +1893,7 @@ public:
         GetValueInternal() = StrFromInt((int)(GetNumber()->GetValue() + 0.5));
     }
 
-    ZString GetFunctionName() override { return "NumberString"; }
+    std::string GetFunctionName() override { return "NumberString"; }
 };
 
 class NumberStringFactory : public IFunction {
@@ -1930,7 +1930,7 @@ public:
         GetValueInternal() = cbTemp;
     }
 
-    ZString GetFunctionName() override { return "RealNumberString"; }
+    std::string GetFunctionName() override { return "RealNumberString"; }
 };
 
 class RealNumberStringFactory : public IFunction {
@@ -1963,7 +1963,7 @@ public:
             + ((StringValue*)GetChild(1))->GetValue();
     }
 
-    ZString GetFunctionName() override { return "ConcatinatedString"; }
+    std::string GetFunctionName() override { return "ConcatinatedString"; }
 };
 
 class ConcatinatedStringFactory : public IFunction {
@@ -1990,7 +1990,7 @@ private:
     TRef<ModelerSite> m_psite;
     PathString        m_pathStr;
 
-    std::map<ZString, TRef<INameSpace> > m_mapNameSpace;
+    std::map<std::string, TRef<INameSpace> > m_mapNameSpace;
 
 public:
     ModelerImpl(Engine* pengine) :
@@ -2011,7 +2011,7 @@ public:
         m_pathStr = pathStr;
     }
 
-    ZString GetArtPath() override
+    std::string GetArtPath() override
     {
         return m_pathStr;
     }
@@ -2031,7 +2031,7 @@ public:
         // Types
         //
 
-        pns->AddType("Number"     , new TBaseMDLType<float      >("float"      , ZString()));
+        pns->AddType("Number"     , new TBaseMDLType<float      >("float"      , std::string()));
         pns->AddType("Boolean"    , new TBaseMDLType<bool       >("bool"       , "b"      ));
         pns->AddType("Color"      , new TBaseMDLType<Color      >("Color"      , "color"  ));
         pns->AddType("Point"      , new TBaseMDLType<Point      >("Point"      , "point"  ));
@@ -2051,7 +2051,7 @@ public:
         pns->AddMember("emptyGeo",           Geo::GetEmpty()                 );
         pns->AddMember("emptyImage",         (Value*)Image::GetEmpty()       );
         pns->AddMember("transparentImage",   (Value*)CreateTransparentImage());
-        pns->AddMember("emptyString",        new StringValue(ZString())      );
+        pns->AddMember("emptyString",        new StringValue(std::string())      );
         pns->AddMember("identityTransform",  GetIdentityTransform()          );
         pns->AddMember("time",               ptime                           );
         pns->AddMember("white",              new ColorValue(Color::White() ) );
@@ -2081,7 +2081,7 @@ public:
         // Switches
         //
 
-        pns->AddMember("SwitchString",       new TSwitchFactory<ZString>());
+        pns->AddMember("SwitchString",       new TSwitchFactory<std::string>());
 
         //
         // Data type constructors
@@ -2234,13 +2234,13 @@ public:
     // given) if the file is nowhere.
     //
 
-    ZString FindFile(const PathString& pathStr, const ZString& strExtension)
+    std::string FindFile(const PathString& pathStr, const std::string& strExtension)
     {
-        ZString strFile = pathStr.GetExtension().empty() ? ZString(ZString(pathStr) + "." + strExtension) : ZString(pathStr);
+        std::string strFile = pathStr.GetExtension().empty() ? std::string(std::string(pathStr) + "." + strExtension) : std::string(pathStr);
 
         if (StrFindAny(pathStr, "/\\:") == -1) {
             for (const char* const* pszFolder = ArtFolders(strExtension.c_str()); *pszFolder; pszFolder++) {
-                ZString strPath = (m_pathStr + *pszFolder) + strFile.c_str();
+                std::string strPath = (m_pathStr + *pszFolder) + strFile.c_str();
 
                 if (ArtFileExists(strPath.c_str())) {
                     return strPath;
@@ -2251,20 +2251,20 @@ public:
         return m_pathStr + strFile.c_str();
     }
 
-    ZString GetArtFile(const ZString& strName, const ZString& strExtension) override
+    std::string GetArtFile(const std::string& strName, const std::string& strExtension) override
     {
         return FindFile(strName, strExtension);
     }
 
-    TRef<ZFile> GetFile(const PathString& pathStr, const ZString& strExtensionArg, bool bError)
+    TRef<ZFile> GetFile(const PathString& pathStr, const std::string& strExtensionArg, bool bError)
     {
-        ZString strExtension = pathStr.GetExtension();
+        std::string strExtension = pathStr.GetExtension();
 
         if (!strExtension.empty() && strExtension != strExtensionArg) {
             return nullptr;
         }
 
-        ZString strToOpen = FindFile(pathStr, strExtensionArg);
+        std::string strToOpen = FindFile(pathStr, strExtensionArg);
 
         TRef<ZFile> pfile= new ZFile(strToOpen, OF_READ | OF_SHARE_DENY_WRITE);
 
@@ -2285,12 +2285,12 @@ public:
         return pfile->IsValid() ? pfile : nullptr;
     }
 
-    TRef<ZFile> LoadFile(const PathString& pathStr, const ZString& strExtensionArg, bool bError) override
+    TRef<ZFile> LoadFile(const PathString& pathStr, const std::string& strExtensionArg, bool bError) override
     {
         return GetFile(pathStr, strExtensionArg, bError);
     }
 
-    TRef<Surface> LoadSurface(const ZString& str, bool bColorKey, bool bError) override
+    TRef<Surface> LoadSurface(const std::string& str, bool bColorKey, bool bError) override
     {
         TRef<ConstantImage> pimage; CastTo(pimage, LoadImage(str, bColorKey, bError));
 
@@ -2301,7 +2301,7 @@ public:
         return nullptr;
     }
 
-    TRef<Image> LoadImage(const ZString& str, bool bColorKey, bool bError)
+    TRef<Image> LoadImage(const std::string& str, bool bColorKey, bool bError)
     {
         ZAssert(StrToLower(str) == str);
         ZAssert(StrRight(str, 3) == "bmp");
@@ -2351,7 +2351,7 @@ public:
         return nullptr;
     }
 
-    TRef<Geo> LoadGeo(const ZString& str, bool bError) override
+    TRef<Geo> LoadGeo(const std::string& str, bool bError) override
     {
         ZAssert(StrToLower(str) == str);
         TRef<INameSpace> pns = GetNameSpace(str, bError);
@@ -2379,7 +2379,7 @@ public:
         return nullptr;
     }
 
-    INameSpace* CreateNameSpace(const ZString& str) override
+    INameSpace* CreateNameSpace(const std::string& str) override
     {
          TRef<INameSpace> pns = ::CreateNameSpace(str);
 
@@ -2388,7 +2388,7 @@ public:
          return pns;
     }
 
-    INameSpace* CreateNameSpace(const ZString& str, INameSpace* pnsParent) override
+    INameSpace* CreateNameSpace(const std::string& str, INameSpace* pnsParent) override
     {
          TRef<INameSpace> pns = ::CreateNameSpace(str, pnsParent);
 
@@ -2397,7 +2397,7 @@ public:
          return pns;
     }
 
-    INameSpace* GetCachedNameSpace(const ZString& str)
+    INameSpace* GetCachedNameSpace(const std::string& str)
     {
         TRef<INameSpace> pns;
 
@@ -2414,7 +2414,7 @@ public:
     // every bitmap in a binary MDL file of its own; see Dds.h.
     //
 
-    TRef<INameSpace> LoadDDSNameSpace(const ZString& str)
+    TRef<INameSpace> LoadDDSNameSpace(const std::string& str)
     {
         if ((int)str.size() <= 3 || StrRight(str, 3) != "bmp") {
             return nullptr;
@@ -2475,7 +2475,7 @@ public:
         return pns;
     }
 
-    INameSpace* GetNameSpace(const ZString& str, bool bError) override
+    INameSpace* GetNameSpace(const std::string& str, bool bError) override
     {
         TRef<INameSpace> pns = GetCachedNameSpace(str);
 
@@ -2515,7 +2515,7 @@ public:
         return nullptr;
     }
 
-    void UnloadNameSpace(const ZString& str) override
+    void UnloadNameSpace(const std::string& str) override
     {
         m_mapNameSpace.erase(str);
     }

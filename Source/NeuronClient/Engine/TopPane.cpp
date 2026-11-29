@@ -114,8 +114,8 @@ void TopPane::UpdateBits()
             m_bPaintAll = true;
         }
 
-        ZTrace("after CalcPaint() m_bNeedPaint ==" + ZString(m_bNeedPaint));
-        ZTrace("after CalcPaint() m_bPaintAll  ==" + ZString(m_bPaintAll ));
+        ZTrace("after CalcPaint() m_bNeedPaint ==" + std::string(m_bNeedPaint));
+        ZTrace("after CalcPaint() m_bPaintAll  ==" + std::string(m_bPaintAll ));
         m_bPaintAll |= g_bPaintAll;
         InternalPaint(m_psurface);
         m_bNeedPaint = false;

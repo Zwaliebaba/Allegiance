@@ -74,7 +74,7 @@ public:
     // Value members
     //
 
-    ZString GetFunctionName() override { return "CommandGeo"; }
+    std::string GetFunctionName() override { return "CommandGeo"; }
 
     static const Color s_colorGrid;
     static const Color s_colorGridMajor;

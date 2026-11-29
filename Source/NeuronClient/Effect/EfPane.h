@@ -104,6 +104,6 @@ public:
 
 void ParseIntVector(IObject* pobject, std::vector<int>& vec);
 void ParseFloatVector(IObject* pobject, std::vector<int>& vec);
-void ParseStringVector(IObject* pobject, std::vector<ZString>& vec);
+void ParseStringVector(IObject* pobject, std::vector<std::string>& vec);
 
 #endif

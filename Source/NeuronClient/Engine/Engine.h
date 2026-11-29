@@ -94,7 +94,7 @@ public:
     virtual void SetGammaLevel(float value)                                = 0;
 
     virtual bool            IsFullscreen()                                 = 0;
-    virtual ZString         GetDeviceName()                                = 0;
+    virtual std::string         GetDeviceName()                                = 0;
     virtual const WinPoint& GetFullscreenSize()                            = 0;
     virtual float           GetGammaLevel()                                = 0;
 

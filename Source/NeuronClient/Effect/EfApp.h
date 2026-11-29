@@ -12,7 +12,7 @@ private:
     TRef<INameSpace> m_pns;
 
 public:
-    TRef<INameSpace> OptimizeThingGeo(const ZString& str, Geo* pgeo, Number* pnumber);
+    TRef<INameSpace> OptimizeThingGeo(const std::string& str, Geo* pgeo, Number* pnumber);
 
     //
     // Win32App methods

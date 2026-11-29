@@ -281,7 +281,7 @@ void Value::FillImportTable(IMDLBinaryFile* pfile)
         }
     }
 
-    ZString str = GetFunctionName();
+    std::string str = GetFunctionName();
 
     if (!str.empty()) {
         pfile->AddImport(str);
@@ -316,14 +316,14 @@ int Value::GetNodeCount()
     return nodes;
 }
 
-ZString Value::GetFunctionName()
+std::string Value::GetFunctionName()
 {
     ZUnimplemented();
 
-    return ZString();
+    return std::string();
 }
 
-ZString Value::GetChildString(int indent)
+std::string Value::GetChildString(int indent)
 {
     if (m_pnsInfo != nullptr) {
         return m_pnsInfo->GetName();
@@ -332,20 +332,20 @@ ZString Value::GetChildString(int indent)
     }
 }
 
-ZString Value::Indent(int indent)
+std::string Value::Indent(int indent)
 {
     static const char* pchSpaces = "                                                                ";
 
     ZAssert(indent * 2 < 64);
 
-    return ZString(pchSpaces, indent * 2);
+    return std::string(pchSpaces, indent * 2);
 }
 
-ZString Value::GetString(int indent)
+std::string Value::GetString(int indent)
 {
     // name ( args )
 
-    ZString str = GetFunctionName() + "(\n";
+    std::string str = GetFunctionName() + "(\n";
 
     int count = (int)m_pchildren.size();
     for (int index = 0; index < count; index++) {
@@ -542,11 +542,11 @@ bool ValueList::IsLast()
     return m_iter.IsLast();
 }
 
-ZString ValueList::GetString(int indent)
+std::string ValueList::GetString(int indent)
 {
     // [ args ]
 
-    ZString str = "[\n";
+    std::string str = "[\n";
 
     m_iter.First();
 
@@ -940,13 +940,13 @@ TRef<Boolean> Not(Boolean* pvalue1)
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString GetString(int indent, const ZString& str)
+std::string GetString(int indent, const std::string& str)
 {
     //  , handle escape charaters within the string
     return "\"" + str + "\"";
 }
 
-ZString GetString(int indent, const Color& color)
+std::string GetString(int indent, const Color& color)
 {
     return
           "Color("
@@ -955,7 +955,7 @@ ZString GetString(int indent, const Color& color)
         + StrFromFloat(color.GetBlue() ) + ")";
 }
 
-ZString GetString(int indent, const Point& point)
+std::string GetString(int indent, const Point& point)
 {
     return
           "Point("
@@ -963,7 +963,7 @@ ZString GetString(int indent, const Point& point)
         + StrFromFloat(point.Y()) + ")";
 }
 
-ZString GetString(int indent, const Rect& Rect)
+std::string GetString(int indent, const Rect& Rect)
 {
     return
           "Rect("
@@ -973,7 +973,7 @@ ZString GetString(int indent, const Rect& Rect)
         + StrFromFloat(Rect.YMax()) + ")";
 }
 
-ZString GetString(int indent, const Orientation& orient)
+std::string GetString(int indent, const Orientation& orient)
 {
     return
           "Orientation("
@@ -981,7 +981,7 @@ ZString GetString(int indent, const Orientation& orient)
         + GetString(indent, orient.GetForward()) + ")";
 }
 
-ZString GetString(int indent, const Vector& vec)
+std::string GetString(int indent, const Vector& vec)
 {
     return
           "Vector("
@@ -990,19 +990,19 @@ ZString GetString(int indent, const Vector& vec)
         + StrFromFloat(vec.Z()) + ")";
 }
 
-ZString GetString(int indent, float value)
+std::string GetString(int indent, float value)
 {
     return StrFromFloat(value);
 }
 
-ZString GetString(int indent, bool value)
+std::string GetString(int indent, bool value)
 {
     return value ? "true" : "false";
 }
 
-ZString GetString(int indent, const Matrix& mat)
+std::string GetString(int indent, const Matrix& mat)
 {
-    ZString str;
+    std::string str;
 
     str = "Matrix(\n";
     str += Value::Indent(indent + 1) + StrFromFloat(mat[0][0]) + ", "+ StrFromFloat(mat[0][1]) + ", "+ StrFromFloat(mat[0][2]) + ", "+ StrFromFloat(mat[0][3]) + ",\n";
@@ -1014,7 +1014,7 @@ ZString GetString(int indent, const Matrix& mat)
     return str;
 }
 
-ZString GetString(int indent, const Matrix2& mat)
+std::string GetString(int indent, const Matrix2& mat)
 {
     return
           "Matrix2(\n"
@@ -1030,19 +1030,19 @@ ZString GetString(int indent, const Matrix2& mat)
 //
 //////////////////////////////////////////////////////////////////////////////
 
-ZString GetFunctionName(const ZString& value)
+std::string GetFunctionName(const std::string& value)
 {
-    return ZString();
+    return std::string();
 }
 
-void Write(IMDLBinaryFile* pmdlFile, const ZString& value)
+void Write(IMDLBinaryFile* pmdlFile, const std::string& value)
 {
     pmdlFile->WriteString(value);
 }
 
-ZString GetFunctionName(float value)
+std::string GetFunctionName(float value)
 {
-    return ZString();
+    return std::string();
 }
 
 void Write(IMDLBinaryFile* pmdlFile, float value)
@@ -1050,9 +1050,9 @@ void Write(IMDLBinaryFile* pmdlFile, float value)
     pmdlFile->WriteNumber(value);
 }
 
-ZString GetFunctionName(bool value)
+std::string GetFunctionName(bool value)
 {
-    return ZString();
+    return std::string();
 }
 
 void Write(IMDLBinaryFile* pmdlFile, bool value)
@@ -1060,7 +1060,7 @@ void Write(IMDLBinaryFile* pmdlFile, bool value)
     pmdlFile->WriteBoolean(value);
 }
 
-ZString GetFunctionName(const Orientation& value)
+std::string GetFunctionName(const Orientation& value)
 {
     return "Orientation";
 }
@@ -1072,7 +1072,7 @@ void Write(IMDLBinaryFile* pmdlFile, const Orientation& value)
     pfile->Write((void*)&value, sizeof(value));
 }
 
-ZString GetFunctionName(const Rect& value)
+std::string GetFunctionName(const Rect& value)
 {
     return "Rect";
 }
@@ -1084,7 +1084,7 @@ void Write(IMDLBinaryFile* pmdlFile, const Rect& value)
     pfile->Write((void*)&value, sizeof(value));
 }
 
-ZString GetFunctionName(const Color& value)
+std::string GetFunctionName(const Color& value)
 {
     return "Color";
 }
@@ -1096,7 +1096,7 @@ void Write(IMDLBinaryFile* pmdlFile, const Color& value)
     pfile->Write((void*)&value, sizeof(value));
 }
 
-ZString GetFunctionName(const Point& value)
+std::string GetFunctionName(const Point& value)
 {
     return "Point";
 }
@@ -1108,7 +1108,7 @@ void Write(IMDLBinaryFile* pmdlFile, const Point& value)
     pfile->Write((void*)&value, sizeof(value));
 }
 
-ZString GetFunctionName(const Vector& value)
+std::string GetFunctionName(const Vector& value)
 {
     return "Vector";
 }
@@ -1120,7 +1120,7 @@ void Write(IMDLBinaryFile* pmdlFile, const Vector& value)
     pfile->Write((void*)&value, sizeof(value));
 }
 
-ZString GetFunctionName(const Matrix& value)
+std::string GetFunctionName(const Matrix& value)
 {
     return "Matrix";
 }

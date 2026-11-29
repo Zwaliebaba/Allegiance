@@ -708,7 +708,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    void AddItem(const ZString& str) override
+    void AddItem(const std::string& str) override
     {
         m_count++;
         m_pitem = new StringListItem(str, m_pitem);

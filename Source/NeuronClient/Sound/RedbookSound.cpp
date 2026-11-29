@@ -80,7 +80,7 @@ public:
 
 class DiskPlayerImpl : public IDiskPlayer
 {
-    std::vector<ZString>  m_vstrTracks;     // file paths, for tracks 2, 3, ...
+    std::vector<std::string>  m_vstrTracks;     // file paths, for tracks 2, 3, ...
     IMFMediaEngine*       m_pengine;
     MusicNotify*          m_pnotify;
     bool                  m_fStarted;       // MFStartup succeeded
@@ -111,13 +111,13 @@ public:
             MFShutdown();
     }
 
-    HRESULT Init(const ZString& strFolder)
+    HRESULT Init(const std::string& strFolder)
     {
         //
         // The track list
         //
 
-        ZString strList = strFolder + "\\tracks.lst";
+        std::string strList = strFolder + "\\tracks.lst";
         FILE*   pfile = fopen(strList.c_str(), "rt");
         if (!pfile)
         {
@@ -247,7 +247,7 @@ public:
 
 // Creates the music player, reading tracks.lst in strFolder (normally the
 // artwork's Music folder)
-HRESULT CreateDiskPlayer(TRef<IDiskPlayer>& pdiskplayer, const ZString& strFolder)
+HRESULT CreateDiskPlayer(TRef<IDiskPlayer>& pdiskplayer, const std::string& strFolder)
 {
     TRef<DiskPlayerImpl> pdiskplayerimpl = new DiskPlayerImpl();
 

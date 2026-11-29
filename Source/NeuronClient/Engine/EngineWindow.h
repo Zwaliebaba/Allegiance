@@ -148,8 +148,8 @@ protected:
     int                        m_indexFPS;
     float                      m_frameCount;
     int                        m_frameTotal;
-    ZString                    m_strPerformance1;
-    ZString                    m_strPerformance2;
+    std::string                    m_strPerformance1;
+    std::string                    m_strPerformance2;
     TRef<IEngineFont>          m_pfontFPS;
 
     double                     m_triangles;
@@ -184,7 +184,7 @@ protected:
     void UpdateInput();
     void HandleMouseMessage(UINT message, const Point& point);
 
-    void ParseCommandLine(const ZString& strCommandLine, bool& bStartFullscreen);
+    void ParseCommandLine(const std::string& strCommandLine, bool& bStartFullscreen);
     void DoIdle() override;
     bool ShouldDrawFrame();
     bool RenderFrame();
@@ -196,17 +196,17 @@ protected:
     //
 
     void    OnEngineWindowMenuCommand(IMenuItem* pitem);
-    ZString GetRendererString();
-    ZString GetDeviceString();
-    ZString GetResolutionString();
-    ZString GetRenderingString();
+    std::string GetRendererString();
+    std::string GetDeviceString();
+    std::string GetResolutionString();
+    std::string GetRenderingString();
     void    UpdateMenuStrings();
 
 public:
     EngineWindow(
               EngineApp*   papp,
-        const ZString&     strCommandLine,
-        const ZString&     strTitle         = ZString(),
+        const std::string&     strCommandLine,
+        const std::string&     strTitle         = std::string(),
               bool         bStartFullscreen = false,
         const WinRect&     rect             = WinRect(0, 0, -1, -1),
         const WinPoint&    sizeMin          = WinPoint(1, 1),
@@ -272,7 +272,7 @@ public:
     // subclass overrides
     //
 
-    virtual ZString GetFPSString(float dtime, float mspf, Context* pcontext);
+    virtual std::string GetFPSString(float dtime, float mspf, Context* pcontext);
 
     virtual void EvaluateFrame(Time time) {}
     virtual void RenderSizeChanged(bool bSmaller) {}

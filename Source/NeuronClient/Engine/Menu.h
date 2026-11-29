@@ -16,8 +16,8 @@
 class IMenuItem : public IObject {
 public:
     virtual int   GetID()                       = 0;
-    virtual const ZString& GetString()          = 0;
-    virtual void  SetString(const ZString& str) = 0;
+    virtual const std::string& GetString()          = 0;
+    virtual void  SetString(const std::string& str) = 0;
     virtual void  SetColors(
         const Color& colorBack,
         const Color& colorText,
@@ -63,7 +63,7 @@ class IMenu : public IPopup {
 public:
     virtual TRef<IMenuItem> AddMenuItem(
         int                id,
-        const ZString&     str,
+        const std::string&     str,
         char               chAccelerator     = 0,
         ISubmenuEventSink* psubmenuEventSink = nullptr
     ) = 0;

@@ -295,7 +295,7 @@ public:
         return m_pointFullscreen;
     }
 
-    ZString GetDeviceName() override
+    std::string GetDeviceName() override
     {
         D3D11Device* pdevice = GetD3D11Device();
 

@@ -25,7 +25,7 @@ public:
     MessageBoxImpl(
         ITimerEventSource* ptimerEventSource,
         Modeler*           pmodeler,
-        const ZString&     str,
+        const std::string&     str,
         ButtonPane*        pbuttonIn,
         bool               fAddDefaultButton,
         ButtonPane*        pbuttonCancel,
@@ -217,7 +217,7 @@ public:
 TRef<IMessageBox> CreateMessageBox(
     ITimerEventSource* ptimerEventSource,
     Modeler*           pmodeler, 
-    const ZString&     str, 
+    const std::string&     str, 
     ButtonPane*        pbuttonIn, 
     bool               fAddDefaultButton,
     ButtonPane*        pbuttonCancel,

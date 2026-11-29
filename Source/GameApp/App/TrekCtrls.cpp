@@ -820,7 +820,7 @@ public:
         Changed();
     }
 
-    ZString GetFunctionName() override 
+    std::string GetFunctionName() override 
     { 
         return "AnimatedTranslateTransform2"; 
     }

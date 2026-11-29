@@ -12,7 +12,7 @@
 class IBinaryReaderSite : public IObject {
 public:
     virtual DWORD    GetDWORD()             = 0;
-    virtual ZString  GetString()            = 0;
+    virtual std::string  GetString()            = 0;
     virtual BYTE*    GetPointer()           = 0;
     virtual void     MovePointer(int count) = 0;
     virtual IObject* GetMemoryObject()      = 0;
@@ -62,8 +62,8 @@ public:
     virtual void    Destruct(BYTE*& pbyte)                                           = 0;
     virtual void    StackRead(BYTE*& pbyte, ObjectStack& stack)                      = 0;
     virtual void    Read(BYTE*& pbyte, IBinaryReaderSite* psite, ObjectStack& stack) = 0;
-    virtual ZString GetCPPType()                                                     = 0;
-    virtual ZString GetHungarianPrefix()                                             = 0;
+    virtual std::string GetCPPType()                                                     = 0;
+    virtual std::string GetHungarianPrefix()                                             = 0;
 
     virtual bool IsStruct()
     {
@@ -87,8 +87,8 @@ public:
 typedef TList<TRef<MDLType> > MDLTypeList;
 
 TRef<MDLType> CreateStringMDLType();
-TRef<MDLType> CreateIObjectMDLType(const ZString& strType, const ZString& strPrefix);
-ZString GetStructHeader(MDLType* ptype, const ZString& strIdentifier);
+TRef<MDLType> CreateIObjectMDLType(const std::string& strType, const std::string& strPrefix);
+std::string GetStructHeader(MDLType* ptype, const std::string& strIdentifier);
 
 //////////////////////////////////////////////////////////////////////////////
 //
@@ -99,11 +99,11 @@ ZString GetStructHeader(MDLType* ptype, const ZString& strIdentifier);
 template<class Type>
 class TBaseMDLType : public MDLType {
 private:
-    ZString m_str;
-    ZString m_strPrefix;
+    std::string m_str;
+    std::string m_strPrefix;
 
 public:
-    TBaseMDLType(const ZString& str, const ZString& strPrefix) :
+    TBaseMDLType(const std::string& str, const std::string& strPrefix) :
         m_str(str),
         m_strPrefix(strPrefix)
     {
@@ -143,12 +143,12 @@ public:
         pv += sizeof(Type);
     }
 
-    ZString GetCPPType() override
+    std::string GetCPPType() override
     {
         return m_str;
     }
 
-    ZString GetHungarianPrefix() override
+    std::string GetHungarianPrefix() override
     {
         return m_strPrefix;
     }

@@ -144,7 +144,7 @@ void ParseFloatVector(IObject* pobject, std::vector<float>& vec)
 //
 //////////////////////////////////////////////////////////////////////////////
 
-void ParseStringVector(IObject* pobject, std::vector<ZString>& vec)
+void ParseStringVector(IObject* pobject, std::vector<std::string>& vec)
 {
     IObjectList* plistVertices; CastTo(plistVertices, pobject);
 
@@ -458,7 +458,7 @@ public:
         TRef<PointValue> ppoint; CastTo(ppoint, (IObject*)stack.Pop());
         TRef<FontValue>  pfont;  CastTo(pfont,  (IObject*)stack.Pop());
 
-        TRef<Pane> ppane = CreateEditPane(ZString(), pfont->GetValue(), m_ptime);
+        TRef<Pane> ppane = CreateEditPane(std::string(), pfont->GetValue(), m_ptime);
         ppane->SetSize(WinPoint::Cast(ppoint->GetValue()));
 
         return ppane;

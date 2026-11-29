@@ -20,9 +20,9 @@ private:
         TRef<Pane>                  m_ppane;
         TRef<ModifiableString>      m_pstring;
         TRef<ModifiableColorValue>  m_pcolor;
-        ZString                     m_str;
-        ZString                     m_strMain;
-        ZString                     m_strSecondary;
+        std::string                     m_str;
+        std::string                     m_strMain;
+        std::string                     m_strSecondary;
         int                         m_indent;
         Color                       m_color;
         Color                       m_colorHighlight;
@@ -35,9 +35,9 @@ private:
             IEngineFont*           pfont,
             int                    indent,
             int                    width,
-            const ZString&         str,
-            const ZString&         strMain,
-            const ZString&         strSecondary,
+            const std::string&         str,
+            const std::string&         strMain,
+            const std::string&         strSecondary,
             const Color&           colorHighlight
         ) :
             m_peventSource(peventSource),
@@ -273,7 +273,7 @@ public:
         }
     }
 
-    Topic* FindTopic(const ZString& str)
+    Topic* FindTopic(const std::string& str)
     {
         auto iter = m_listTopic.begin();
 
@@ -296,13 +296,13 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    void SetTopic(const ZString& str) override
+    void SetTopic(const std::string& str) override
     {
         m_ptopicSelected = FindTopic(str);
         UpdatePanes();
     }
 
-    const ZString& GetSecondary(const ZString& str) override
+    const std::string& GetSecondary(const std::string& str) override
     {
         Topic* ptopic = FindTopic(str);
 

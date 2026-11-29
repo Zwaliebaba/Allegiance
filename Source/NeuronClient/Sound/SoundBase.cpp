@@ -35,7 +35,7 @@ HRESULT CreateSoundEngine(TRef<ISoundEngine>& psoundengine)
 
 #ifdef _DEBUG
 // a helper function for trying to dump an arbitrary object
-ZString SoundDebugDump(ISoundObject* pobject, const ZString& strIndent)
+std::string SoundDebugDump(ISoundObject* pobject, const std::string& strIndent)
 {
     ISoundDebugDump* pdebug = dynamic_cast<ISoundDebugDump*>(pobject);
 

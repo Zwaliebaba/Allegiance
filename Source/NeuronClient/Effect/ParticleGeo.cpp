@@ -364,7 +364,7 @@ class ParticleGeoImpl : public ParticleGeo
         }
 
         //////////////////////////////////////////////////////////////////////
-        ZString GetFunctionName (void) override 
+        std::string GetFunctionName (void) override 
         { 
             return "ParticleGeo"; 
         }
