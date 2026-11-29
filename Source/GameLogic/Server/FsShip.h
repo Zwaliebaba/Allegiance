@@ -497,7 +497,7 @@ private:
   IclusterIGC*          m_pclusterLifepod;
   Vector                m_positionLifepod;
 
-  ZString               m_strCDKey;
+  std::string               m_strCDKey;
 
   friend   void FedSrvSiteBase::ChangeCluster(IshipIGC* pship,
                                           IclusterIGC* pclusterOld,

@@ -27,6 +27,6 @@ private:
   CFMGroup *          m_pgrpSide;
   CFSMission *        m_pfsmission;
 
-  std::vector<ZString> m_Invitations; // who is invited to play on this team?
+  std::vector<std::string> m_Invitations; // who is invited to play on this team?
 };
 

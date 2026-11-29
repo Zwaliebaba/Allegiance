@@ -273,7 +273,7 @@ struct Global
   bool                fSecure;
   bool                fTimeOut;
   bool                fWantInt3;
-  ZString             strArtPath;
+  std::string             strArtPath;
   int                 nUpdatesPerSecond;
 
   // *** Game state stuff ***
@@ -296,8 +296,8 @@ struct Global
   int                 cMsgsToOthers;  // temp stuff for tracking amount of data sent during logon to players
   int                 cBytesToOthers; // other than the player logging on
 
-  ZString             strLobbyServer;
-  ZString             strLocalAddress;
+  std::string             strLobbyServer;
+  std::string             strLocalAddress;
   char                rgTechs[cTechs][CbTechBitName+1];
 
   RankInfo*           vRankInfo;
