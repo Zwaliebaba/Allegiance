@@ -150,7 +150,7 @@ namespace NetworkTests
         }
 
         // An empty or null string is left out, so FM_VAR_REF gives null
-        // (which is why ZString must take a null const char*)
+        // (which is why such a field becomes a string through StrFromNullable)
         TEST_METHOD(EmptyStringsAreNull)
         {
             RecordingSite                 site;
@@ -168,7 +168,7 @@ namespace NetworkTests
             Assert::IsNull(FM_VAR_REF(pchat, Text));
             Assert::AreEqual(0, (int)pchat->cbBlob);
             Assert::AreEqual((int)sizeof(FMD_CS_TEST_CHAT), (int)pchat->cbmsg);
-            AreEqualStr("", ZString(FM_VAR_REF(pchat, Text)));
+            AreEqualStr("", StrFromNullable(FM_VAR_REF(pchat, Text)));
         }
 
         // Only spaces trims to an empty string that is still sent (one byte),

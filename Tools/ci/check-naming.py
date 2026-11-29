@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """
 The naming gate (AGENTS.md section 1): clang-tidy's readability-identifier-naming
-on the lines a change adds, and nowhere else.
+on the lines a change adds, and nowhere else. With it, on the same lines, one
+semantic check: bugprone-string-integer-assignment, which reports a std::string
+assigned or appended an integer (taken as one char code), the guard ZString's
+deleted += int used to be.
 
 The legacy tree predates the convention and is exempt from it, so a whole-tree
 run would report tens of thousands of grandfathered names and say nothing about
@@ -36,7 +39,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SOURCE_EXTS = (".cpp", ".h")
 TREES = ("Source", "Tests", "Tools")
 EXCLUDED = re.compile(r"(^|/)resource\.h$", re.IGNORECASE)
-FINDING = re.compile(r"^(?P<file>.+?):(?P<line>\d+):(?P<col>\d+): (?:warning|error): (?P<msg>.*) \[readability-identifier-naming[^\]]*\]$")
+GATED = ("readability-identifier-naming", "bugprone-string-integer-assignment")
+FINDING = re.compile(r"^(?P<file>.+?):(?P<line>\d+):(?P<col>\d+): (?:warning|error): (?P<msg>.*) \[(?P<check>" + "|".join(GATED) + r")[^\]]*\]$")
 CLANG_ERROR = re.compile(r": error: .*\[clang-diagnostic-error\]$")
 
 
@@ -312,9 +316,11 @@ def main():
     canary = os.path.join("out", "check-naming", "Canary.cpp").replace(os.sep, "/")
     os.makedirs(os.path.join(ROOT, os.path.dirname(canary)), exist_ok=True)
     with open(os.path.join(ROOT, canary), "w") as f:
-        f.write("int CanaryNotAGlobalName = 0;\n")
+        f.write("#include <string>\n"
+                "int CanaryNotAGlobalName = 0;\n"
+                "void CanaryAppend(std::string& _text) { _text += 7; }\n")
     wanted = {key(f): r for f, r in ranges.items()}
-    wanted[key(canary)] = [[1, 1]]
+    wanted[key(canary)] = [[1, 3]]
 
     def on_added_line(file, line):
         return any(start <= line <= end for start, end in wanted.get(key(rel(file)), []))
@@ -338,7 +344,7 @@ def main():
     def tidy(unit, compiler):
         cmd = [args.clang_tidy, unit, "--quiet",
                "--config-file=" + args.config,
-               "--checks=-*,readability-identifier-naming",
+               "--checks=-*," + ",".join(GATED),
                "--warnings-as-errors=-*",
                "--header-filter=" + HEADERS,
                "--"] + compiler
@@ -354,8 +360,9 @@ def main():
     canary_args = ["--driver-mode=cl", "/TP"] if args.driver == "cl" else ["-x", "c++"]
     result = tidy(os.path.join(ROOT, canary), canary_args)
     output = (result.stdout + result.stderr).splitlines()
-    if not any((m := FINDING.match(line.strip())) and "CanaryNotAGlobalName" in line and on_added_line(m.group("file"), int(m.group("line")))
-               for line in output):
+    seen = set(m.group("check") for line in output
+               if (m := FINDING.match(line.strip())) and on_added_line(m.group("file"), int(m.group("line"))))
+    if seen != set(GATED):
         print("check-naming: the canary was not reported, so the gate cannot see findings; clang-tidy said:")
         print("\n".join(output)[-2000:] or "(nothing)")
         return 2

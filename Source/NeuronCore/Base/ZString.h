@@ -4,41 +4,15 @@
 
 typedef const char* PCC;
 
-//////////////////////////////////////////////////////////////////////////////
-//
-// ZString
-//
-//////////////////////////////////////////////////////////////////////////////
-
 #include <string>
 
 //
-// ZString is std::string. The class adds only what keeps old call sites
-// safe: constructing from or assigning a null const char* gives the empty
-// string (as ZString always did; std::string's is undefined), and ZString
-// plus a number doesn't compile (std::string's += would append one char).
-// Anything that takes a const std::string& takes a ZString. See
-// MODERNIZATION.md, "Library cleanup".
+// The game's strings are std::string. ZString, the class they once were, is
+// gone (MODERNIZATION.md, "Library cleanup"); what it guarded now has other
+// guards: a const char* that can be null becomes a string through
+// StrFromNullable (below), and std::string's += with an int, which appends one
+// char, is caught by the CI gate's bugprone-string-integer-assignment check.
 //
-
-class ZString : public std::string {
-public:
-    ZString() {}
-    ZString(PCC pcc)                 : std::string(pcc ? pcc : "") {}
-    ZString(PCC pcc, int length)     : std::string(pcc, (size_t)length) {}
-    ZString(const std::string& str)  : std::string(str) {}
-    ZString(std::string&& str)       : std::string(std::move(str)) {}
-
-    ZString& operator=(PCC pcc)                 { std::string::operator=(pcc ? pcc : ""); return *this; }
-    ZString& operator=(const std::string& str)  { std::string::operator=(str); return *this; }
-    ZString& operator=(std::string&& str)       { std::string::operator=(std::move(str)); return *this; }
-
-    using std::string::operator+=;
-    ZString& operator+=(int) = delete;
-};
-
-ZString operator+(const ZString&, int) = delete;
-ZString operator+(int, const ZString&) = delete;
 
 //////////////////////////////////////////////////////////////////////////////
 //
@@ -50,19 +24,19 @@ class FilenameString;
 class PathString;
 class URLString;
 
-class FilenameString : public ZString {
+class FilenameString : public std::string {
 protected:
-    FilenameString(const ZString& str) : ZString(str)
+    FilenameString(const std::string& str) : std::string(str)
     {
     }
 
     friend PathString;
 
 public:
-    FilenameString() : ZString() {}
+    FilenameString() : std::string() {}
 
-    ZString GetExtension() const;
-    ZString GetName() const;
+    std::string GetExtension() const;
+    std::string GetName() const;
 };
 
 //////////////////////////////////////////////////////////////////////////////
@@ -71,12 +45,11 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
-class PathString : public ZString {
+class PathString : public std::string {
 public:
-    PathString() : ZString() {}
-    PathString(PCC pcc);
-    PathString(const ZString& str) : ZString(str) {}
-    PathString(const std::string& str) : ZString(str) {}
+    PathString() : std::string() {}
+    PathString(PCC pcc);    // null gives the empty path
+    PathString(const std::string& str) : std::string(str) {}
 
     static PathString GetCurrentDirectory();
     static PathString GetModulePath();
@@ -85,8 +58,8 @@ public:
     PathString operator+(PCC pcc) const { return *this + PathString(pcc); }   // a path join, not std::string's +
 
     FilenameString GetFilename()  const;
-    ZString        GetExtension() const;
-    ZString        GetName()      const;
+    std::string    GetExtension() const;
+    std::string    GetName()      const;
     PathString     GetDirectory() const;
     PathString     GetDrive()     const;
 };
@@ -97,10 +70,10 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
-class URLString : public ZString {
+class URLString : public std::string {
 public:
-    URLString() : ZString() {}
-    URLString(const PathString& pathStr) : ZString("file://" + pathStr) {}
+    URLString() : std::string() {}
+    URLString(const PathString& pathStr) : std::string("file://" + pathStr) {}
 };
 
 //////////////////////////////////////////////////////////////////////////////

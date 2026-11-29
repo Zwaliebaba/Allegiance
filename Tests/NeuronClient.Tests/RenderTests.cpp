@@ -312,7 +312,7 @@ public:
   // The engine finds a Direct3D 11 device (WARP at worst); the log names it
   TEST_METHOD(HasADevice)
   {
-    ZString name = g_engine->GetDeviceName();
+    std::string name = g_engine->GetDeviceName();
     Logger::WriteMessage(("Direct3D 11 device: " + std::string(name.c_str())).c_str());
 
     Assert::AreNotEqual("no Direct3D 11 device", name.c_str(), false);

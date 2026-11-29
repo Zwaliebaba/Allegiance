@@ -2,51 +2,58 @@
 
 //////////////////////////////////////////////////////////////////////////////
 //
-// ZString (a std::string) and its Str* helpers (zlib/ZString.h). The helpers
-// keep the semantics of the ZString members they replaced, quirks included;
-// the tests named Quirk* pin those, so changing one is a deliberate act.
+// The string helpers (NeuronCore/Base/ZString.h), on std::string, which the
+// game's strings are now that ZString is gone. The Str* helpers keep the
+// semantics of the ZString members they replaced, quirks included; the tests
+// named Quirk* pin those, so changing one is a deliberate act.
 //
 //////////////////////////////////////////////////////////////////////////////
 
-// What must not compile: ZString plus a number (std::string's += would append
-// one char), and the implicit const char* conversion ZString used to have
+// What ZString guarded, and what guards it now. A string plus a number does
+// not compile; += with a number does, and appends one char, so the CI gate's
+// clang-tidy bugprone-string-integer-assignment check catches it on the lines
+// a change adds. A string does not convert to const char* by itself.
 template<class T> concept AppendsInt = requires(T t) { t += 1; };
 template<class T> concept AddsIntRight = requires(T t) { t + 1; };
 template<class T> concept AddsIntLeft = requires(T t) { 1 + t; };
 
-static_assert(AppendsInt<std::string>, "the AppendsInt check itself");
-static_assert(!AppendsInt<ZString>);
-static_assert(!AddsIntRight<ZString>);
-static_assert(!AddsIntLeft<ZString>);
-static_assert(!std::is_convertible_v<ZString, PCC>);
-static_assert(std::is_convertible_v<ZString, const std::string&>);
+static_assert(AppendsInt<std::string>, "+= an int compiles: the gate's check, not the type, catches it");
+static_assert(!AddsIntRight<std::string>);
+static_assert(!AddsIntLeft<std::string>);
+static_assert(!std::is_convertible_v<std::string, PCC>);
 
 namespace ZStringTests
 {
     TEST_CLASS(Construction)
     {
     public:
+        // What ZString's const char* constructor did, for a pointer that can be null
         TEST_METHOD(NullPointerIsEmpty)
         {
-            ZString str((PCC)nullptr);
-            Assert::IsTrue(str.empty());
+            Assert::IsTrue(StrFromNullable(nullptr).empty());
+            AreEqualStr("x", StrFromNullable("x"));
 
-            ZString strAssigned = "x";
-            strAssigned = (PCC)nullptr;
-            Assert::IsTrue(strAssigned.empty());
+            std::string assigned = "x";
+            assigned = StrFromNullable(nullptr);
+            Assert::IsTrue(assigned.empty());
+        }
+
+        TEST_METHOD(PathFromNullIsEmpty)
+        {
+            Assert::IsTrue(PathString((PCC)nullptr).empty());
         }
 
         TEST_METHOD(PointerAndLength)
         {
-            AreEqualStr("abc", ZString("abcdef", 3));
+            AreEqualStr("abc", std::string("abcdef", 3));
         }
 
         TEST_METHOD(AppendsStrings)
         {
-            ZString str = "a";
+            std::string str = "a";
             str += "b";
             str += 'c';
-            str += ZString("d");
+            str += std::string("d");
             AreEqualStr("abcd", str);
             AreEqualStr("abcde", str + "e");
         }
@@ -105,9 +112,9 @@ namespace ZStringTests
 
         TEST_METHOD(FindString)
         {
-            Assert::AreEqual(6, StrFind("hello world", ZString("world")));
-            Assert::AreEqual(-1, StrFind("hello world", ZString("xyz")));
-            Assert::AreEqual(0, StrFind("abc", ZString("")));
+            Assert::AreEqual(6, StrFind("hello world", std::string("world")));
+            Assert::AreEqual(-1, StrFind("hello world", std::string("xyz")));
+            Assert::AreEqual(0, StrFind("abc", std::string("")));
         }
 
         TEST_METHOD(FindAny)
@@ -140,7 +147,7 @@ namespace ZStringTests
         // ZString::ReverseFind(const ZString&) searched forwards
         TEST_METHOD(QuirkReverseFindStringSearchesForwards)
         {
-            Assert::AreEqual(1, StrReverseFind("abcabc", ZString("bc")));
+            Assert::AreEqual(1, StrReverseFind("abcabc", std::string("bc")));
         }
     };
 
@@ -211,7 +218,7 @@ namespace ZStringTests
 
         TEST_METHOD(ReplaceRemoveSet)
         {
-            ZString str = "a\\b\\c";
+            std::string str = "a\\b\\c";
             StrReplaceAll(str, "\\", '/');
             AreEqualStr("a/b/c", str);
 
@@ -227,7 +234,7 @@ namespace ZStringTests
 
         TEST_METHOD(GetTokenSplitsOnSpaces)
         {
-            ZString str = "first second  third";
+            std::string str = "first second  third";
 
             AreEqualStr("first", StrGetToken(str));
             AreEqualStr("second  third", str);
@@ -240,7 +247,7 @@ namespace ZStringTests
 
         TEST_METHOD(GetTokenQuoted)
         {
-            ZString str = "\"two words\" rest";
+            std::string str = "\"two words\" rest";
 
             AreEqualStr("two words", StrGetToken(str));
             AreEqualStr("rest", str);
@@ -257,12 +264,12 @@ namespace ZStringTests
     public:
         TEST_METHOD(RoundTrip)
         {
-            ZString str = "secret password";
-            ZString strScrambled = StrScramble(str, "Mic");
+            std::string str = "secret password";
+            std::string scrambled = StrScramble(str, "Mic");
 
-            Assert::AreEqual((int)str.size(), (int)strScrambled.size());
-            Assert::IsTrue(str != strScrambled);
-            AreEqualStr("secret password", StrUnscramble(strScrambled, "Mic"));
+            Assert::AreEqual((int)str.size(), (int)scrambled.size());
+            Assert::IsTrue(str != scrambled);
+            AreEqualStr("secret password", StrUnscramble(scrambled, "Mic"));
         }
 
         // The scrambled form is stored and sent, so the tables must not change
