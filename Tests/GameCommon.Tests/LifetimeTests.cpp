@@ -88,11 +88,14 @@ namespace LifetimeTests
 
     size_t Count() const { return m_objects.size(); }
 
-    // Releases each one, and reports any that something else still held
+    // Releases each one, the last held first, and reports any that something else still held. Holders
+    // were taken after what they hold (models after their cluster and side), so a model's reference to
+    // its cluster is gone before the cluster is checked, and what is left is a holder outside the test.
     void ReleaseAllAndCheck()
     {
-      for (IbaseIGC* object : m_objects)
+      for (auto it = m_objects.rbegin(); it != m_objects.rend(); ++it)
       {
+        IbaseIGC* object = *it;
         ObjectType type = object->GetObjectType();
         ObjectID id = object->GetObjectID();
         DWORD left = object->Release();
