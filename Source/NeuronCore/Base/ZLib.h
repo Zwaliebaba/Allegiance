@@ -75,8 +75,6 @@
 #include "TList.h"
 #include "TMap.h"
 
-#include "ComObj.h"
-
 //
 // Types
 //

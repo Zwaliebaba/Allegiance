@@ -42,7 +42,6 @@
     <ClInclude Include="Base\Base.h" />
     <ClInclude Include="Base\Cast.h" />
     <ClInclude Include="Base\Color.h" />
-    <ClInclude Include="Base\ComObj.h" />
     <ClInclude Include="Base\Event.h" />
     <ClInclude Include="Base\FtpSession.h" />
     <ClInclude Include="Base\GenericList.h" />
