@@ -49,9 +49,9 @@
 #include "wininet.h"
 
 //
-// DirectX types. Only the legacy Direct3D vertex and colour types
-// (D3DCOLOR, D3DVECTOR, D3DVERTEX, ...) are still used, as plain structs;
-// rendering goes through Direct3D 11 in the engine.
+// DirectX types. Only a few legacy Direct3D types (D3DCOLOR,
+// D3DCOLORVALUE, D3DVALUE) are still used, as plain types; rendering goes
+// through Direct3D 11 in the engine.
 //
 
 #define DIRECT3D_VERSION   0x0700

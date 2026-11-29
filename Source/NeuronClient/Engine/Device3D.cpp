@@ -939,16 +939,6 @@ public:
         m_prasterizer->DrawPoints(pvertex, vcount);
     }
 
-    void DrawTriangles(const D3DVertex* pvertex, int vcount, const MeshIndex* pindex, int icount) override
-    {
-        ZAssert(false);
-    }
-
-    void DrawLines(const D3DVertex* pvertex, int vcount, const MeshIndex* pindex, int icount) override
-    {
-        ZAssert(false);
-    }
-
     //////////////////////////////////////////////////////////////////////////////
     //
     //

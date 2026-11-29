@@ -578,14 +578,6 @@ public:
     {
     }
 
-    void ReportTriangles(const Matrix& mat, const std::vector<D3DLVertex>& vertices, const std::vector<WORD>& indices) override
-    {
-    }
-
-    void ReportTriangles(const Matrix& mat, const std::vector<D3DVertex>& vertices, const std::vector<WORD>& indices) override
-    {
-    }
-
 };
 
 //////////////////////////////////////////////////////////////////////////////
