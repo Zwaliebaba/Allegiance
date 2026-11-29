@@ -1196,7 +1196,7 @@ public:
 
                 if (data.m_range > 0)
                 {
-                    pcontext->DrawString(pfont, data.m_color, offset, ZString(szRange));
+                    pcontext->DrawString(pfont, data.m_color, offset, std::string(szRange));
                     offset.SetY(offset.Y() - heightFont);
                 }
 

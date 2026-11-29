@@ -56,7 +56,7 @@ namespace {
             Rebuild();
         };
 
-        TRef<Pane> CreatePartPane(const ZString& strNamespace, IpartIGC* ppart, const char* szKey,
+        TRef<Pane> CreatePartPane(const std::string& strNamespace, IpartIGC* ppart, const char* szKey,
             IshipIGC* gunner = nullptr, const char* szLocation = "")
         {
             TRef<PartWrapper> ppartWrapper = new PartWrapper();
@@ -107,7 +107,7 @@ namespace {
             if (pht && (mount < 0 || pht->GetPartMask(et, mount) != 0))
             {
                 // create/find an entry for this part.
-                ZString strNamespace;
+                std::string strNamespace;
                 IpartIGC* ppart = pship->GetMountedPart(et, mount);
 
                 if (ppart || ShipHasPartForMount(pship, et, mount))
@@ -127,7 +127,7 @@ namespace {
                     }
                     else
                     {                    
-                        strNamespace = ZString("invEmpty") 
+                        strNamespace = std::string("invEmpty") 
                             + IpartTypeIGC::GetEquipmentTypeName(et);
                         ppane = CreatePartPane(strNamespace, ppart, szKey, gunner, szLocation);
                     }

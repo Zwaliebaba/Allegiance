@@ -96,7 +96,7 @@ public:
         ConnectToLobby(screenid, "Enter a call sign (player name) to use for this game.");
     }
 
-    void ConnectToLobby(ScreenID screenid, const ZString& strPrompt)
+    void ConnectToLobby(ScreenID screenid, const std::string& strPrompt)
     {
         if (trekClient.GetCfgInfo().strPublicLobby.empty())
         {
@@ -148,7 +148,7 @@ public:
         if (!strCfgFile.empty() && strCfgFile.size() < sizeof(m_szConfig))
             Bounded::Copy(m_szConfig, strCfgFile.c_str());
 
-        if (StrFind(ZString(m_szConfig), "http://") == -1)
+        if (StrFind(std::string(m_szConfig), "http://") == -1)
         {
             debugf("Using local config file because the CfgFile setting has no \"http://\": %s\n", m_szConfig);
 
@@ -403,7 +403,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    void OnLogon(const ZString& strName) override
+    void OnLogon(const std::string& strName) override
     {
         lstrcpyn(m_szName, strName.c_str(), sizeof(m_szName));
         trekClient.SaveCharacterName(strName);

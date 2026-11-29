@@ -1493,7 +1493,7 @@ class ThingSiteImpl : public ThingSitePrivate
             }
         }
 
-        Vector GetChildModelOffset(const ZString& strFrame) override
+        Vector GetChildModelOffset(const std::string& strFrame) override
         {
             //m_pthing->Update();
             Vector vec(0, 0, 0);
@@ -1502,7 +1502,7 @@ class ThingSiteImpl : public ThingSitePrivate
             return vec;
         }
 
-        Vector GetChildOffset(const ZString& strFrame) override
+        Vector GetChildOffset(const std::string& strFrame) override
         {
             //m_pthing->Update();
             Vector vec(0, 0, 0);
@@ -1807,7 +1807,7 @@ class ThingSiteImpl : public ThingSitePrivate
                 #ifdef _DEBUG
                     {
                         bool bAnimation;
-                        ZString str = StrFromNullable(modelName) + "_m.x";
+                        std::string str = StrFromNullable(modelName) + "_m.x";
 
                         TRef<Number> pnumber = new Number(0.0f);
                         TRef<Geo> pgeo = GetModeler()->LoadXFile(str, pnumber, bAnimation, false);
@@ -2356,7 +2356,7 @@ void WinTrekClient::Initialize(Time timeNow)
     m_vpimageExplosion[7][1] = m_vpimageExplosion[0][2];
 }
 
-TRef<AnimatedImage> WinTrekClient::LoadExplosionImage(const ZString& str)
+TRef<AnimatedImage> WinTrekClient::LoadExplosionImage(const std::string& str)
 {
     return new AnimatedImage(new Number(0.0f), GetModeler()->LoadSurface(str, true));
 }
@@ -2849,7 +2849,7 @@ void WinTrekClient::EjectPlayer(ImodelIGC*  pcredit)
     GetWindow()->TriggerMusic(deathMusicSound);
 }
 
-ZString WinTrekClient::GetSavedCharacterName()
+std::string WinTrekClient::GetSavedCharacterName()
 {
     std::string strName = ZSettings::GetString("CharacterName", "");
 
@@ -2859,7 +2859,7 @@ ZString WinTrekClient::GetSavedCharacterName()
     return StrFromNullable(strName.c_str());
 }
 
-void WinTrekClient::SaveCharacterName(ZString strName)
+void WinTrekClient::SaveCharacterName(std::string strName)
 {
     ZSettings::SetString("CharacterName", strName.c_str());
 }
@@ -2945,7 +2945,7 @@ HRESULT WinTrekClient::OnSessionLost(const char* szReason, FedMessaging * pthis)
 
     if (pthis == &m_fm)
     {
-        ZString strMsg = "Your connection to the game server was lost.\n"
+        std::string strMsg = "Your connection to the game server was lost.\n"
             "Reason: " + StrFromNullable(szReason) + ".\n";
 
         if (trekClient.GetIsLobbied())
@@ -3586,7 +3586,7 @@ void      WinTrekClient::ReceiveChat(IshipIGC*   pshipSender,
         return;
 
     bool bIsSonicChat = false;
-    ZString strSonicChat;   // owns the text pszText points to, for the whole function
+    std::string strSonicChat;   // owns the text pszText points to, for the whole function
 
     if (idSonicChat != NA)
     {
@@ -3655,9 +3655,9 @@ void      WinTrekClient::ReceiveChat(IshipIGC*   pshipSender,
 
     bool    bForMe{};
 
-    ZString     strSender;
-    ZString     strRecipient;
-    ZString     strOrder;
+    std::string     strSender;
+    std::string     strRecipient;
+    std::string     strOrder;
 
     {
         Color   color;
@@ -3666,7 +3666,7 @@ void      WinTrekClient::ReceiveChat(IshipIGC*   pshipSender,
         {
             case CHAT_NOSELECTION:
             {
-                static const ZString c_strNone = "none";
+                static const std::string c_strNone = "none";
                 strRecipient = c_strNone;
                 bForMe = false;
             }
@@ -3674,7 +3674,7 @@ void      WinTrekClient::ReceiveChat(IshipIGC*   pshipSender,
 
             case CHAT_EVERYONE:
             {
-                static const ZString c_strEveryone = "all";
+                static const std::string c_strEveryone = "all";
                 strRecipient = c_strEveryone;
                 bForMe = true;
             }
@@ -3682,7 +3682,7 @@ void      WinTrekClient::ReceiveChat(IshipIGC*   pshipSender,
 
             case CHAT_LEADERS:
             {
-                static const ZString c_strLeaders = "leaders";
+                static const std::string c_strLeaders = "leaders";
                 strRecipient = c_strLeaders;
                 bForMe = false;     //NYI
             }
@@ -3690,7 +3690,7 @@ void      WinTrekClient::ReceiveChat(IshipIGC*   pshipSender,
 
             case CHAT_GROUP:
             {
-                static const ZString c_strGroup = "group";
+                static const std::string c_strGroup = "group";
                 strRecipient = c_strGroup;
                 bForMe = oidRecipient == trekClient.GetShipID();
             }
@@ -3698,7 +3698,7 @@ void      WinTrekClient::ReceiveChat(IshipIGC*   pshipSender,
 
             case CHAT_SHIP:
             {
-                static const ZString c_strShip = "ship";
+                static const std::string c_strShip = "ship";
                 strRecipient = c_strShip;
                 bForMe = true;
             }
@@ -3748,7 +3748,7 @@ void      WinTrekClient::ReceiveChat(IshipIGC*   pshipSender,
 
             case CHAT_ADMIN:
             {
-                static const ZString c_strAdmin = "admin";
+                static const std::string c_strAdmin = "admin";
                 strRecipient = c_strAdmin;
                 bForMe = false;
             }
@@ -3809,7 +3809,7 @@ void      WinTrekClient::ReceiveChat(IshipIGC*   pshipSender,
         else
         {
             color = trekClient.GetSide()->GetColor();
-            static const ZString  c_strHQ = "HQ";
+            static const std::string  c_strHQ = "HQ";
             strSender = c_strHQ;
 
             bForMe = true;
@@ -3871,8 +3871,8 @@ void      WinTrekClient::ReceiveChat(IshipIGC*   pshipSender,
             ChatLink*   l = new ChatLink;
             assert (l);
 
-            static const ZString c_str1(" (");
-            static const ZString c_str2("): ");
+            static const std::string c_str1(" (");
+            static const std::string c_str2("): ");
             l->data().SetChat(ctRecipient, strSender + c_str1 + strRecipient + c_str2 + strOrder,
                               c_cidNone, pmodelTarget, color, bFromPlayer, bObjectModel, bIsLeader);
             trekClient.GetChatList()->last(l);
@@ -3981,7 +3981,7 @@ void            WinTrekClient::Preload(const char*  pszModelName,
     }
 }
 
-void WinTrekClient::SetCDKey(const ZString& strCDKey)
+void WinTrekClient::SetCDKey(const std::string& strCDKey)
 {
     // save the new key for future use.
     ZSettings::SetString("CDKey", strCDKey.c_str());
@@ -4271,7 +4271,7 @@ void WinTrekClient::OnQuitMission(QuitSideReason reason, const char* szMessagePa
         else
             GetWindow()->screen(trekClient.GetIsLobbied() ? ScreenIDGameScreen : ScreenIDIntroScreen);
 
-        ZString strMessage;
+        std::string strMessage;
 
         switch (reason)
         {
@@ -4392,7 +4392,7 @@ void WinTrekClient::AddGameoverPlayers(PlayerEndgameInfo* vEndgamePlayerInfo, in
     trekClient.GetClientEventSource()->OnGameoverPlayers();
 }
 
-ZString WinTrekClient::GetGameoverMessage()
+std::string WinTrekClient::GetGameoverMessage()
 {
     return m_strGameOverMessage;
 };
@@ -4602,7 +4602,7 @@ int WinTrekClient::GetGrooveLevel()
     return m_nGrooveLevel;
 }
 
-void WinTrekClient::StartLockDown(const ZString& strReason, LockdownCriteria criteria)
+void WinTrekClient::StartLockDown(const std::string& strReason, LockdownCriteria criteria)
 {
     GetWindow()->StartLockDown(strReason);
     BaseClient::StartLockDown(strReason, criteria);

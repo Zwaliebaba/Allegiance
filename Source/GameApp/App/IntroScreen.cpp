@@ -27,8 +27,8 @@ class IntroScreen
   TRef<ButtonPane> m_pbuttonHelp;
   TRef<IMessageBox> m_pMsgBox;
   GUID m_guidSession;
-  ZString m_strCharacterName;
-  ZString m_strPassword;
+  std::string m_strCharacterName;
+  std::string m_strPassword;
   MissionInfo* m_pmissionJoining;
 
   enum
@@ -327,11 +327,11 @@ class IntroScreen
       while (!iterOld.End())
       {
         bool bFound = false;
-        ZString strOldName = iterOld.Value()->strGameName;
+        std::string strOldName = iterOld.Value()->strGameName;
 
         for (auto iterNew = listResults.begin(); iterNew != listResults.end(); ++iterNew)
         {
-          ZString strNewName = (*iterNew)->strGameName;
+          std::string strNewName = (*iterNew)->strGameName;
           if (memcmp(&((*iterNew)->guidSession), &(iterOld.Value()->guidSession), sizeof(GUID)) == 0 && (*iterNew)->nMaxPlayers >
               1 && (*iterNew)->nMaxPlayers < 1000)
           {
@@ -356,7 +356,7 @@ class IntroScreen
         // don't show single player games or zone server games
         if (pserverInfo->nMaxPlayers > 1 && pserverInfo->nMaxPlayers < 1000)
         {
-          ZString strNewName = pserverInfo->strGameName;
+          std::string strNewName = pserverInfo->strGameName;
           m_plistServers->PushEnd(pserverInfo);
         }
       }
@@ -441,9 +441,9 @@ class IntroScreen
   class URLMessageSink : public IIntegerEventSink
   {
   public:
-    ZString m_strURL;
+    std::string m_strURL;
 
-    URLMessageSink(ZString strURL)
+    URLMessageSink(std::string strURL)
       : m_strURL(strURL) {}
 
     bool OnEvent(IIntegerEventSource* pevent, int value) override
@@ -647,7 +647,7 @@ public:
 
     // get the app build number
     ZVersionInfo vi;
-    ZString strBuild = StrFromInt(vi.GetFileBuildNumber());
+    std::string strBuild = StrFromInt(vi.GetFileBuildNumber());
 
     // start with a default name
     Bounded::Copy(config_file_name, "Allegiance");
@@ -683,7 +683,7 @@ public:
     return true;
   }
 
-  void OnLogon(const ZString& strName) override
+  void OnLogon(const std::string& strName) override
   {
     // remember the character name for next time
     trekClient.SaveCharacterName(strName);
@@ -824,7 +824,7 @@ public:
     trekClient.Disconnect();
   }
 
-  void OnPassword(ZString strPassword) override
+  void OnPassword(std::string strPassword) override
   {
     // try the new password
     m_strPassword = strPassword;

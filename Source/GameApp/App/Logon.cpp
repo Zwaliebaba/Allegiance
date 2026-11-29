@@ -57,7 +57,7 @@ public:
             //
             // Grab info from the controls
             //
-            ZString strName = m_peditName->GetString();
+            std::string strName = m_peditName->GetString();
 
             if (strName[0] != ' ' && strName[0] != '\0') // give 'em a msg box?
             {

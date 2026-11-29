@@ -144,7 +144,7 @@ public:
                         pfont,
                         color,
                         WinPoint(m_viColumns[2] + 2, 0), 
-                        StrFromInt((int)MannedTurrets(pship)) + ZString("/") + StrFromInt(nNumTurrets)
+                        StrFromInt((int)MannedTurrets(pship)) + std::string("/") + StrFromInt(nNumTurrets)
                     );
                 }
             }
@@ -432,7 +432,7 @@ public:
         m_plistPaneDestinations->SetList(m_plistDestinations);
     }
 
-    static ZString HullName(ImodelIGC* pmodel)
+    static std::string HullName(ImodelIGC* pmodel)
     {
         if (pmodel->GetObjectType() == OT_ship)
         {
@@ -472,7 +472,7 @@ public:
         }
     }
 
-    static ZString SectorName(ImodelIGC* pmodel)
+    static std::string SectorName(ImodelIGC* pmodel)
     {
         IclusterIGC* psector;
 

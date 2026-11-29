@@ -911,7 +911,7 @@ class   CmissionIGC : public ImissionIGC
         FILETIME                 m_ftCreated;
         bool                     m_bHasGenerated;
         short                    m_nReplayCount;
-        ZString                  m_strContextName;
+        std::string                  m_strContextName;
 };
 
 #endif //__MISSIONIGC_H_

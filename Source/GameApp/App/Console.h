@@ -19,8 +19,8 @@ class ConsoleData : public IObject
 {
 public:
     virtual void        SetTarget(ImodelIGC* pmodel) = 0;
-    virtual void        SetTipText(const ZString& strHelp) = 0;
-    virtual void        SetCriticalTipText(const ZString& strHelp) = 0;
+    virtual void        SetTipText(const std::string& strHelp) = 0;
+    virtual void        SetCriticalTipText(const std::string& strHelp) = 0;
     virtual void        PickCluster(IclusterIGC* pcluster, int button) = 0;
     virtual void        PickShip(IshipIGC* pship) = 0;
     virtual bool        IsComposingCommand() = 0;

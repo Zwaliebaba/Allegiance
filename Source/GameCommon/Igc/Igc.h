@@ -2854,8 +2854,8 @@ class ThingSite : public AttachSite
 {
     public:
         virtual void        Purge(void) {}
-        virtual Vector      GetChildModelOffset(const ZString& strFrame) { return Vector(0, 0, 0); }
-        virtual Vector      GetChildOffset(const ZString& strFrame) { return Vector(0, 0, 0); }
+        virtual Vector      GetChildModelOffset(const std::string& strFrame) { return Vector(0, 0, 0); }
+        virtual Vector      GetChildOffset(const std::string& strFrame) { return Vector(0, 0, 0); }
         virtual void        AddHullHit(const Vector& vecPosition, const Vector& vecNormal) {}
         virtual void        AddFlare(Time ptime, const Vector& vecPosition, int id, const Vector* ellipseEquation) {}
         virtual void        AddMuzzleFlare(const Vector& vecEmissionPoint, float duration) {}
@@ -4472,7 +4472,7 @@ class   SideVisibility
 class GameSite // this is going away soon
 {
     public:
-        static int MessageBox(const ZString& strText, const ZString& strCaption, UINT nType);
+        static int MessageBox(const std::string& strText, const std::string& strCaption, UINT nType);
 };
 
 enum LoadoutChange
@@ -4576,7 +4576,7 @@ class IIgcSite : public IObject
         virtual void PlaySoundEffect(SoundID soundID, ImodelIGC* model, const Vector& vectOffset) {}
         virtual void PlayNotificationSound(SoundID soundID, ImodelIGC* model){}
         virtual void PlayVisualEffect(VisualEffectID effectID, ImodelIGC* model = nullptr, float fIntensity = 1.0f){};
-        virtual int  MessageBox(const ZString& strText, const ZString& strCaption, UINT nType){return 0;}
+        virtual int  MessageBox(const std::string& strText, const std::string& strCaption, UINT nType){return 0;}
         virtual void TerminateModelEvent(ImodelIGC* model){}
         virtual void TerminateMissionEvent(ImissionIGC* pMission){}
         virtual void KillAsteroidEvent(IasteroidIGC* pasteroid, bool explodeF) {}

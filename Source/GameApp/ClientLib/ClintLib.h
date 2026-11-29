@@ -171,7 +171,7 @@ public:
 class  ChatInfo : public IObject
 {
 private:
-    ZString             m_strMessage;
+    std::string             m_strMessage;
     Color               m_colorMessage;
 
     TRef<ImodelIGC>     m_pmodelTarget;
@@ -184,7 +184,7 @@ private:
 
 public:
     void            SetChat(ChatTarget       ctRecipient,
-                            const ZString&   strText, 
+                            const std::string&   strText, 
                             CommandID        cid,
                             ImodelIGC*       pmodelTarget,
                             const Color&     color,
@@ -194,7 +194,7 @@ public:
 
     ChatTarget      GetChatTarget(void) const       { return m_ctRecipient; }
 
-    const ZString&  GetMessage(void) const          { return m_strMessage; }
+    const std::string&  GetMessage(void) const          { return m_strMessage; }
     const Color&    GetColor(void) const            { return m_colorMessage; }
 
     CommandID       GetCommandID(void) const        { return m_cidCommand; }
@@ -216,17 +216,17 @@ typedef Slink_utl<ChatInfo>  ChatLink;
 
 class BallotInfo
 {
-    ZString m_strBallotText;
+    std::string m_strBallotText;
     BallotID m_ballotID;
     Time m_timeExpiration;
 
 public:
 
-    BallotInfo(const ZString& strBallotText, BallotID ballotID, Time timeExpiration)
+    BallotInfo(const std::string& strBallotText, BallotID ballotID, Time timeExpiration)
         : m_strBallotText(strBallotText), m_ballotID(ballotID), m_timeExpiration(timeExpiration) {};
 
 
-    const ZString&  GetBallotText() const           { return m_strBallotText; }
+    const std::string&  GetBallotText() const           { return m_strBallotText; }
     Time            GetBallotExpirationTime() const { return m_timeExpiration; }
     BallotID        GetBallotID() const             { return m_ballotID; }
 };
@@ -436,7 +436,7 @@ protected:
     TMapListWrapper<SideID, SideInfo*> m_mapSideInfo;
     SideInfo m_sideLobby;
     int m_nNumPlayers;
-    ZString m_strGameDetailsFiles;
+    std::string m_strGameDetailsFiles;
     SquadID squadIDs[c_cSidesMax];
     bool m_fGuaranteedSlotsAvailable;
     bool m_fAnySlotsAvailable;
@@ -504,7 +504,7 @@ public:
     int             GetSlotsLeft()          { return m_pfmMissionDef->misparms.nMaxPlayersPerTeam
                                                     * m_pfmMissionDef->misparms.nTeams
                                                 - m_nNumPlayers; };
-    const ZString&  GetDetailsFiles()       { return m_strGameDetailsFiles; }
+    const std::string&  GetDetailsFiles()       { return m_strGameDetailsFiles; }
     
     // Team Accessors
     LPCSTR          SideName(SideID sideID)         { return (sideID == SIDE_TEAMLOBBY) ? "Not on a team" : m_pfmMissionDef->rgszName[sideID]; }
@@ -563,19 +563,19 @@ class CfgInfo
 public:
   void Load(const char * szConfig);
 
-  ZString strPublicLobby;
-  ZString strPublicMessageURL;
-  ZString strTrainingURL;
+  std::string strPublicLobby;
+  std::string strPublicMessageURL;
+  std::string strTrainingURL;
   int     crcPublicMessageFile;
 };
 
 struct LANServerInfo : public IObject
 {
-    LANServerInfo(REFGUID guidSession_, const ZString& strGameName_, short nNumPlayers_, short nMaxPlayers_)
+    LANServerInfo(REFGUID guidSession_, const std::string& strGameName_, short nNumPlayers_, short nMaxPlayers_)
             : strGameName(strGameName_), nNumPlayers(nNumPlayers_), nMaxPlayers(nMaxPlayers_)
         { memcpy(&guidSession, &guidSession_, sizeof(GUID)); }
     GUID guidSession;
-    ZString strGameName;
+    std::string strGameName;
     short nNumPlayers;
     short nMaxPlayers;
 };
@@ -602,7 +602,7 @@ private:
     IclusterIGC*            m_viewCluster;
     bool                    m_bInGame;
     bool                    m_bWaitingForGameRestart;
-    ZString                 m_strLockDownReason;
+    std::string                 m_strLockDownReason;
     bool                    m_bLaunchAfterDisembark;
     ShipID                  m_sidBoardAfterDisembark;
     StationID               m_sidTeleportAfterDisembark;
@@ -621,7 +621,7 @@ private:
     StaticMapInfo*          m_vStaticMapInfo;
     short                   m_cStaticMapInfo;
 
-    ZString                 m_strCDKey;
+    std::string                 m_strCDKey;
 
     BallotList              m_listBallots;
 
@@ -650,7 +650,7 @@ public: //todo: make protected
         ZeroMemory(szName, sizeof(szName));
       }
       FILETIME  ftLastArtUpdate;
-      ZString   strServer;
+      std::string   strServer;
       char      szName  [c_cbName];
       GUID      guidSession;
     };
@@ -688,7 +688,7 @@ public: //todo: make protected
     char                m_strPasswordToJoin[c_cbGamePassword];
     Mount               m_selectedWeapon;
     int                 m_oldStateM;
-    ZString             m_strBriefingText;
+    std::string             m_strBriefingText;
     bool                m_bGenerateCivBriefing;
     //IclusterIGC*        m_cluster;
     //TRef<IsideIGC>      m_side;
@@ -756,11 +756,11 @@ public:
       return m_fLoggedOnToLobby; 
     }
     virtual void      OverrideCamera(ImodelIGC*    pmodel) {}
-    const ZString&      GetCDKey()
+    const std::string&      GetCDKey()
     {
         return m_strCDKey;
     }
-    virtual void        SetCDKey(const ZString& strCDKey);
+    virtual void        SetCDKey(const std::string& strCDKey);
 
     virtual void        OnLogonAck(bool fValidated, bool bRetry, LPCSTR szFailureReason) = 0;
     virtual void        OnLogonLobbyAck(bool fValidated, bool bRetry, LPCSTR szFailureReason) = 0;
@@ -807,7 +807,7 @@ public:
 
     inline bool         IsInGame(void) const    { return m_bInGame; };
     inline bool         IsWaitingForGameRestart(void) const { return m_bWaitingForGameRestart; };
-    const ZString&      GetBriefingText(void) const { return m_strBriefingText; }
+    const std::string&      GetBriefingText(void) const { return m_strBriefingText; }
     inline bool         GenerateCivBriefing(void) const { return m_bGenerateCivBriefing; }
     inline IsideIGC*    GetSide(void) const     { return m_ship->GetSide(); }
     inline SideID       GetSideID(void) const   { IsideIGC* s = GetSide(); return s ? s->GetObjectID() : NA; }
@@ -970,7 +970,7 @@ public:
     PlayerInfo*  FindPlayer(ShipID shipID);
     PlayerInfo*  FindPlayer(const char* szName);
     PlayerInfo*  FindPlayerByPrefix(const char* szNamePrefix);
-    ZString      LookupRankName(RankID rank, CivID civ = -1);
+    std::string      LookupRankName(RankID rank, CivID civ = -1);
     const StaticMapInfo& GetStaticMapInfo(int index) { assert(index >= 0 && index < m_cStaticMapInfo); return m_vStaticMapInfo[index]; };
     int          GetNumStaticMaps() { return m_cStaticMapInfo; };
 
@@ -1662,14 +1662,14 @@ public:
     // Loadout lock downs
     //
 
-    virtual void StartLockDown(const ZString& strReason, LockdownCriteria criteria);
+    virtual void StartLockDown(const std::string& strReason, LockdownCriteria criteria);
     virtual void EndLockDown(LockdownCriteria criteria);
 
     bool IsLockedDown()
     {
         return m_lockdownCriteria != 0;
     };
-    const ZString& GetLockDownReason()
+    const std::string& GetLockDownReason()
     {
         assert(IsLockedDown());
         return m_strLockDownReason;

@@ -23,7 +23,7 @@ private:
 
 public:
     
-    PasswordDialogImpl(PasswordDialogSink* pparent, const ZString& strPassword, MissionInfo* pmission)
+    PasswordDialogImpl(PasswordDialogSink* pparent, const std::string& strPassword, MissionInfo* pmission)
     {
         m_pMission = nullptr;
         m_pparent = pparent;
@@ -101,7 +101,7 @@ public:
         m_pkeyboardInputOldFocus = nullptr;
 
         PasswordDialogSink* pparent = m_pparent;
-        ZString strPassword = m_peditPane->GetString();
+        std::string strPassword = m_peditPane->GetString();
         m_pMission = nullptr;
 
         if (m_ppopupOwner) {
@@ -157,7 +157,7 @@ public:
 };
 
 
-TRef<IPopup> CreatePasswordPopup(PasswordDialogSink* psink, const ZString& strPassword, MissionInfo* pmission)
+TRef<IPopup> CreatePasswordPopup(PasswordDialogSink* psink, const std::string& strPassword, MissionInfo* pmission)
 {
     return new PasswordDialogImpl(psink, strPassword, pmission);
 }

@@ -2,13 +2,13 @@ class SonicChatVoice : public IMDLObject {
 public:
     struct Data {
         TRef< IObject > m_sound;
-        ZString m_string;
+        std::string m_string;
     };
 
     Data& GetData() { return *(Data*)GetDataPointer(); }
 
     TRef< IObject >& GetSound() { return GetData().m_sound; }
-    ZString& GetString() { return GetData().m_string; }
+    std::string& GetString() { return GetData().m_string; }
 };
 
 class SonicChat : public IMDLObject {
@@ -43,14 +43,14 @@ class QuickChatMenuItem : public IMDLObject {
 public:
     struct Data {
         float m_char;
-        ZString m_string;
+        std::string m_string;
         TRef< QuickChatNode > m_node;
     };
 
     Data& GetData() { return *(Data*)GetDataPointer(); }
 
     float& GetChar() { return GetData().m_char; }
-    ZString& GetString() { return GetData().m_string; }
+    std::string& GetString() { return GetData().m_string; }
     TRef< QuickChatNode >& GetNode() { return GetData().m_node; }
 };
 

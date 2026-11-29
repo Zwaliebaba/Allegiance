@@ -436,7 +436,7 @@ namespace Training
     }
 
     //------------------------------------------------------------------------------
-    IshipIGC*   TrainingMission::CreateDrone (const ZString& name, ShipID shipID, HullID hullID, SideID sideID, PilotType pilotType)
+    IshipIGC*   TrainingMission::CreateDrone (const std::string& name, ShipID shipID, HullID hullID, SideID sideID, PilotType pilotType)
     {
         DataShipIGC     dataShip;
         ImissionIGC*    pMission = trekClient.GetCore ();
@@ -499,7 +499,7 @@ namespace Training
     }
 
     //------------------------------------------------------------------------------
-    void        TrainingMission::LoadUniverse (const ZString& name, HullID hullID, StationID homeStationID)
+    void        TrainingMission::LoadUniverse (const std::string& name, HullID hullID, StationID homeStationID)
     {
         ImissionIGC*        pCore = trekClient.ResetStaticData ();
         Time                now = pCore->GetLastUpdate();
@@ -729,12 +729,12 @@ namespace Training
         ObjectWithinRadiusCondition*    pWithinRadiusCondition = new ObjectWithinRadiusCondition (ship, place, ship->GetRadius () * 10.0f);
         Condition*                      pMovingTowardsCondition = new ObjectMovingTowardsCondition (ship, place);
         Condition*                      pAndCondition = new AndCondition (pWithinRadiusCondition, pMovingTowardsCondition);
-        MessageAction*                  pTooCloseMessage = new MessageAction (ZString ("Don't get too close to ") + GetModelName (place) + "!");
+        MessageAction*                  pTooCloseMessage = new MessageAction (std::string ("Don't get too close to ") + GetModelName (place) + "!");
         float                           fDisplayRadius = pWithinRadiusCondition->GetRadarRadius ();
         char                            cFloatStringBuffer[256];
         fDisplayRadius = floorf (fDisplayRadius * 0.02) * 50.0;
         Bounded::Format(cFloatStringBuffer, "Stay at least %g meters from ", floorf (fDisplayRadius));
-        pTooCloseMessage->AddMessage (ZString (cFloatStringBuffer) + GetModelName (place) + "!");
+        pTooCloseMessage->AddMessage (std::string (cFloatStringBuffer) + GetModelName (place) + "!");
         pTooCloseMessage->AddMessage ("A little close, don't ya think?");
         pTooCloseMessage->AddMessage ("Watch your range!");
         pTooCloseMessage->AddMessage ("Whoa! where are the parachutes?");

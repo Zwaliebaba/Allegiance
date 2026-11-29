@@ -13,7 +13,7 @@ class PostTrainingSlideshow :
     public Slideshow
 {
 public:
-    PostTrainingSlideshow (Modeler* pModeler, const ZString& strNamespace) :
+    PostTrainingSlideshow (Modeler* pModeler, const std::string& strNamespace) :
     Slideshow (pModeler, strNamespace)
     {
     }
@@ -36,7 +36,7 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
-TRef<Screen> CreatePostTrainingSlideshow (Modeler* pModeler, const ZString& strNamespace)
+TRef<Screen> CreatePostTrainingSlideshow (Modeler* pModeler, const std::string& strNamespace)
 {
     return new PostTrainingSlideshow (pModeler, strNamespace);
 }

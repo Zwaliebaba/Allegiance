@@ -126,7 +126,7 @@ public:
         void Paint(ItemID pitemArg, Surface* psurface, bool bSelected, bool bFocus) override
         {
             PlayerInfo* pplayer = trekClient.FindPlayer(IntItemIDWrapper<ShipID>(pitemArg));
-            ZString     pname;
+            std::string     pname;
             if (pplayer == nullptr || trekClient.MyMission() == nullptr)
                 return;
             
@@ -205,7 +205,7 @@ public:
                     TrekResources::SmallFont(),
                     color,
                     WinPoint(19, 14),
-                    ZString("$: ") + cbTemp
+                    std::string("$: ") + cbTemp
                     );
             }
             
@@ -214,13 +214,13 @@ public:
             if (pplayer->MissionDeaths())
                 psurface->DrawString(TrekResources::SmallFont(), color, WinPoint(143, 2), StrFromInt(pplayer->MissionDeaths()));
             else
-                psurface->DrawString(TrekResources::SmallFont(), color, WinPoint(143, 2), ZString("0"));
+                psurface->DrawString(TrekResources::SmallFont(), color, WinPoint(143, 2), std::string("0"));
             // draw the kills
             
             if (pplayer->MissionKills())
                 psurface->DrawString(TrekResources::SmallFont(), color, WinPoint(120, 2), StrFromInt(pplayer->MissionKills()));
             else
-                psurface->DrawString(TrekResources::SmallFont(), color, WinPoint(120, 2), ZString("0"));
+                psurface->DrawString(TrekResources::SmallFont(), color, WinPoint(120, 2), std::string("0"));
         }
     };
     
@@ -324,7 +324,7 @@ public:
                   TrekResources::SmallFont(),
                   Color::White(),
                   WinPoint(110, 2),
-                  ZString("(") + StrFromInt(m_pMission->SideNumPlayers(pitem->GetSideID())) + ZString(")")
+                  std::string("(") + StrFromInt(m_pMission->SideNumPlayers(pitem->GetSideID())) + std::string(")")
                   );
               
           }
@@ -401,9 +401,9 @@ public:
               psurface->BitBlt(WinPoint(0,0), m_pimageIconPanel->GetSurface());
               
               IcivilizationIGC* pciv = pside ? pside->GetCivilization() : nullptr;
-              ZString str;
+              std::string str;
               
-              str = ZString("icon") + StrToLower(StrFromNullable(pciv->GetIconName())) + ZString("bmp");
+              str = std::string("icon") + StrToLower(StrFromNullable(pciv->GetIconName())) + std::string("bmp");
               TRef<Image> pimageCiv = GetModeler()->LoadImage(str, true);
               
               psurface->BitBlt(WinPoint(2, 2), pimageCiv->GetSurface());
@@ -452,7 +452,7 @@ public:
     }
     
     public:
-        TeamPane(Modeler* pmodeler, const ZString& strPrefix)
+        TeamPane(Modeler* pmodeler, const std::string& strPrefix)
             : m_peventPlayers(nullptr), m_sortPlayers(sortLeader), m_pTeamPaneTwin(nullptr)
         {
             TRef<IObject> pobjColumns;
@@ -552,7 +552,7 @@ public:
                 
                 TRef<IMenuItem> pitem =
                     m_pcomboTeams->AddItem(
-                    CensorBadWords (StrFromNullable(trekClient.MyMission()->SideName(sideID))) + ZString("  (") + StrFromInt(trekClient.MyMission()->SideNumPlayers(sideID)) + ZString(")"),
+                    CensorBadWords (StrFromNullable(trekClient.MyMission()->SideName(sideID))) + std::string("  (") + StrFromInt(trekClient.MyMission()->SideNumPlayers(sideID)) + std::string(")"),
                     sideID,
                     color
                     );
@@ -1314,7 +1314,7 @@ public:
         return NumTurrets(pship1) > NumTurrets(pship2);
     }
     
-    static ZString SectorName(SectorID id)
+    static std::string SectorName(SectorID id)
     {
         IclusterIGC* psector = trekClient.GetCore()->GetCluster(id);
         
@@ -1325,9 +1325,9 @@ public:
     }
     
     
-    static ZString ShipName(PlayerInfo* pplayer)
+    static std::string ShipName(PlayerInfo* pplayer)
     {
-        ZString strShip;
+        std::string strShip;
         
         /*
         if (pplayer->LastSeenState() == c_ssObserver)
@@ -1398,7 +1398,7 @@ public:
             return 0;
     }
     
-    static ZString CurrentCommandText(IshipIGC* pship)
+    static std::string CurrentCommandText(IshipIGC* pship)
     {
         CommandID   cid = pship->GetCommandID(c_cmdAccepted);
         ImodelIGC*  pmodelTarget = pship->GetCommandTarget(c_cmdAccepted);
@@ -1409,7 +1409,7 @@ public:
         }
         else if (pmodelTarget)
         {
-            return c_cdAllCommands[cid].szVerb + ZString(" ") 
+            return c_cdAllCommands[cid].szVerb + std::string(" ") 
                 + GetModelName(pmodelTarget);
         }
         else
@@ -1418,52 +1418,52 @@ public:
         }
     }
     
-    static ZString CurrentCommandIcon(IshipIGC* pship)
+    static std::string CurrentCommandIcon(IshipIGC* pship)
     {
         CommandID   cid = pship->GetCommandID(c_cmdAccepted);
-        ZString  m_pstringIcon;
+        std::string  m_pstringIcon;
         
         switch (cid)
         {
             
         case 1:
-            m_pstringIcon = ZString("ackillbmp");
+            m_pstringIcon = std::string("ackillbmp");
             break;
             
         case 2:
-            m_pstringIcon = ZString("accptbmp");
+            m_pstringIcon = std::string("accptbmp");
             break;
             
         case 3:
-            m_pstringIcon = ZString("acdefendbmp");
+            m_pstringIcon = std::string("acdefendbmp");
             break;
             
         case 4:
-            m_pstringIcon = ZString("acpickupbmp");
+            m_pstringIcon = std::string("acpickupbmp");
             break;
             
         case 5:
-            m_pstringIcon = ZString("acgotobmp");
+            m_pstringIcon = std::string("acgotobmp");
             break;
             
         case 6:
-            m_pstringIcon = ZString("acrepairbmp");
+            m_pstringIcon = std::string("acrepairbmp");
             break;
             
         case 7:
-            m_pstringIcon = ZString("acjoinbmp");
+            m_pstringIcon = std::string("acjoinbmp");
             break;
             
         case 8:
-            m_pstringIcon = ZString("acminebmp");
+            m_pstringIcon = std::string("acminebmp");
             break;
             
         case 9:
-            m_pstringIcon = ZString("acbuildbmp");
+            m_pstringIcon = std::string("acbuildbmp");
             break;
             
         default:
-            m_pstringIcon = ZString("none");
+            m_pstringIcon = std::string("none");
             break;
             
         }
@@ -1598,17 +1598,17 @@ class ExpandedTeamPane : public TeamPane
             if (pplayer->MissionDeaths())
                 psurface->DrawString(pfont, color, WinPoint(m_viColumns[0] + 27, 1), StrFromInt(pplayer->MissionDeaths()));
             else
-                psurface->DrawString(pfont, color, WinPoint(m_viColumns[0] + 27, 1), ZString("0"));
+                psurface->DrawString(pfont, color, WinPoint(m_viColumns[0] + 27, 1), std::string("0"));
             
             // draw the kills
             
             if (pplayer->MissionKills())
                 psurface->DrawString(pfont, color, WinPoint(m_viColumns[0] + 2, 1), StrFromInt(pplayer->MissionKills()));
             else
-                psurface->DrawString(pfont, color, WinPoint(m_viColumns[0] + 2, 1), ZString("0"));
+                psurface->DrawString(pfont, color, WinPoint(m_viColumns[0] + 2, 1), std::string("0"));
             
             // draw the sector location or turret/observer location if aboard a ship
-            ZString strLocation;
+            std::string strLocation;
             rectClipOld = psurface->GetClipRect();
             psurface->SetClipRect(WinRect(WinPoint(m_viColumns[1] + 2, 0), WinPoint(m_viColumns[2], GetYSize()))); // clip status to fit in column
 
@@ -1617,7 +1617,7 @@ class ExpandedTeamPane : public TeamPane
                 PlayerInfo* pplayerParent = trekClient.FindPlayer(pplayer->LastSeenParent());
 
                 if (pplayerParent)
-                    strLocation = ZString("aboard ") + pplayerParent->CharacterName();
+                    strLocation = std::string("aboard ") + pplayerParent->CharacterName();
                 else
                     strLocation = SectorName(pplayer->LastSeenSector());
             }
@@ -1630,7 +1630,7 @@ class ExpandedTeamPane : public TeamPane
             psurface->RestoreClipRect(rectClipOld);
             
             const IhullTypeIGC* pHullType = trekClient.GetCore()->GetHullType(pplayer->LastSeenShipType());
-            ZString piconname;
+            std::string piconname;
             TRef<Image> pimageicon;
             if (pplayer->LastSeenState() == c_ssObserver)
             {
@@ -1649,7 +1649,7 @@ class ExpandedTeamPane : public TeamPane
             }
             else if (pHullType->GetIconName())
             {
-                piconname = pHullType->GetIconName() + ZString("bmp");
+                piconname = pHullType->GetIconName() + std::string("bmp");
                 pimageicon = GetModeler()->LoadImage(piconname, true);
             }
             else
@@ -1684,7 +1684,7 @@ class ExpandedTeamPane : public TeamPane
     };
     
 public:
-    ExpandedTeamPane(Modeler* pmodeler, ZString strPrefix)
+    ExpandedTeamPane(Modeler* pmodeler, std::string strPrefix)
         
         : TeamPane(pmodeler, strPrefix)
     {

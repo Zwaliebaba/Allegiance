@@ -17,7 +17,7 @@ private:
     int                 m_iMission;
 
 public:
-    TrainingSlideshow (Modeler* pModeler, const ZString& strNamespace, int iMission) : 
+    TrainingSlideshow (Modeler* pModeler, const std::string& strNamespace, int iMission) : 
     Slideshow (pModeler, strNamespace),
     m_iMission (iMission)
     {
@@ -56,7 +56,7 @@ public:
 //
 //////////////////////////////////////////////////////////////////////////////
 
-TRef<Screen> CreateTrainingSlideshow (Modeler* pModeler, const ZString& strNamespace, int iMissionIndex)
+TRef<Screen> CreateTrainingSlideshow (Modeler* pModeler, const std::string& strNamespace, int iMissionIndex)
 {
     return new TrainingSlideshow (pModeler, strNamespace, iMissionIndex);
 }

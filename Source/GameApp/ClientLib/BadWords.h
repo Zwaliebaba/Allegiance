@@ -6,7 +6,7 @@
 //------------------------------------------------------------------------------
 void    LoadBadWords (void);
 void    BuildFilterAutomata (char* pBuffer);  // the decoded list: a header, then words each ended by "\r\n", then a space
-ZString CensorBadWords (const ZString& string);
+std::string CensorBadWords (const std::string& string);
 void    ToggleCensorDisplay (void);
 bool    CensorDisplay (void);
 

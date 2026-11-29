@@ -158,11 +158,11 @@ public:
     ImodelIGC*  GetModel();
 
     float       GetModelType();
-    ZString     GetModelTypeDesc();
+    std::string     GetModelTypeDesc();
     TRef<Image> GetModelTypeIcon();
-    ZString     GetName();
-    ZString     GetSectorName();
-    ZString     GetSideName();
+    std::string     GetName();
+    std::string     GetSectorName();
+    std::string     GetSideName();
     Color       GetSideColor();
     TRef<Image> GetSideIcon();
     float       GetSpeed();
@@ -189,11 +189,11 @@ public:
     static void ExportAccessors(INameSpace* pns)
     {
         pns->AddMember("GetModelType",  new TMemberSnapshotValueFactory<ModelData, float>(&ModelData::GetModelType, (float)OT_invalid));
-        pns->AddMember("GetModelTypeDesc",  new TMemberSnapshotValueFactory<ModelData, ZString>(&ModelData::GetModelTypeDesc, ""));
+        pns->AddMember("GetModelTypeDesc",  new TMemberSnapshotValueFactory<ModelData, std::string>(&ModelData::GetModelTypeDesc, ""));
 //        pns->AddMember("GetModelTypeIcon",  new TMemberSnapshotValueFactory<ModelData, TRef<Image> >(GetModelTypeIcon));
-        pns->AddMember("GetName",  new TMemberSnapshotValueFactory<ModelData, ZString>(&ModelData::GetName, ""));
-        pns->AddMember("GetSectorName",  new TMemberSnapshotValueFactory<ModelData, ZString>(&ModelData::GetSectorName, ""));
-        pns->AddMember("GetSideName",  new TMemberSnapshotValueFactory<ModelData, ZString>(&ModelData::GetSideName, ""));
+        pns->AddMember("GetName",  new TMemberSnapshotValueFactory<ModelData, std::string>(&ModelData::GetName, ""));
+        pns->AddMember("GetSectorName",  new TMemberSnapshotValueFactory<ModelData, std::string>(&ModelData::GetSectorName, ""));
+        pns->AddMember("GetSideName",  new TMemberSnapshotValueFactory<ModelData, std::string>(&ModelData::GetSideName, ""));
         pns->AddMember("GetSideColor",  new TMemberSnapshotValueFactory<ModelData, Color>(&ModelData::GetSideColor, Color(255,255,255)));
 //        pns->AddMember("GetSideIcon",  new TMemberSnapshotValueFactory<ModelData, TRef<Image> >(GetSideIcon));
         pns->AddMember("GetSpeed",  new TMemberSnapshotValueFactory<ModelData, float>(&ModelData::GetSpeed, 0.0f));
@@ -264,7 +264,7 @@ public:
         return m_peventSourceOnChange;
     }
 
-    ZString     GetPartName();
+    std::string     GetPartName();
     float       GetCount();
     float       GetRange();
     float       GetDamage();
@@ -291,7 +291,7 @@ public:
 
     static void ExportAccessors(INameSpace* pns)
     {
-        pns->AddMember("GetPartName",  new TMemberSnapshotValueFactory<PartWrapper, ZString>(&PartWrapper::GetPartName, ""));
+        pns->AddMember("GetPartName",  new TMemberSnapshotValueFactory<PartWrapper, std::string>(&PartWrapper::GetPartName, ""));
         pns->AddMember("GetCount",  new TMemberSnapshotValueFactory<PartWrapper, float>(&PartWrapper::GetCount, 1.0f));
         pns->AddMember("GetWeaponRange",  new TMemberSnapshotValueFactory<PartWrapper, float>(&PartWrapper::GetRange, 0.0f));
         pns->AddMember("GetDamage",  new TMemberSnapshotValueFactory<PartWrapper, float>(&PartWrapper::GetDamage, 0.0f));

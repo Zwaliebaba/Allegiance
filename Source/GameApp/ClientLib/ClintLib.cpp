@@ -534,7 +534,7 @@ TRef<IClientEventSink> IClientEventSink::CreateDelegate(IClientEventSink* psink)
 /////////////////////////////////////////////////////////////////////////////
 // ChatInfo
 void ChatInfo::SetChat(ChatTarget       ctRecipient,
-                       const ZString&   strText, 
+                       const std::string&   strText, 
                        CommandID        cid,
                        ImodelIGC*       pmodelTarget,
                        const Color&     color,
@@ -1180,7 +1180,7 @@ HRESULT BaseClient::ConnectToServer(ConnectInfo & ci, DWORD dwCookie, Time now, 
 
     // TODO: Remove this when we are ready to enforce CD Keys
     if (m_strCDKey.empty())
-        m_strCDKey = StrToUpper(ZString(ci.szName));
+        m_strCDKey = StrToUpper(std::string(ci.szName));
 
     if (m_fm.IsConnected())
     {
@@ -1224,7 +1224,7 @@ HRESULT BaseClient::ConnectToLobby(ConnectInfo * pci) // pci is NULL if reloggin
     
     // TODO: Remove this when we are ready to enforce CD Keys
     if (m_strCDKey.empty())
-        m_strCDKey = StrToUpper(ZString(m_ci.szName));
+        m_strCDKey = StrToUpper(std::string(m_ci.szName));
 
     if (m_fmLobby.IsConnected())
         return S_OK;
@@ -1275,7 +1275,7 @@ void BaseClient::FindStandaloneServersByName(const char* _name, std::vector<TRef
     m_plistFindServerResults = nullptr;
 };
 
-void BaseClient::SetCDKey(const ZString& strCDKey)
+void BaseClient::SetCDKey(const std::string& strCDKey)
 {
     m_strCDKey = StrToUpper(strCDKey);
 }
@@ -2279,7 +2279,7 @@ namespace {
 }
 
 
-ZString BaseClient::LookupRankName(RankID rank, CivID civ)
+std::string BaseClient::LookupRankName(RankID rank, CivID civ)
 {
     const char* szRankNameTemplate = "Unknown (%d)";
     int nClosestRank = -1;
@@ -3481,7 +3481,7 @@ void BaseClient::RemovePlayerFromSide(PlayerInfo* pPlayerInfo, QuitSideReason re
     {
         if (pPlayerInfo->IsHuman() && (m_pMissionInfo->GetStage() == STAGE_STARTED) && (m_fm.IsConnected ()))
         {
-            ZString msg;
+            std::string msg;
 
             // tell the player that someone has just quit their team        
             if (m_pPlayerInfo->SideID() == sideOld)
@@ -3489,17 +3489,17 @@ void BaseClient::RemovePlayerFromSide(PlayerInfo* pPlayerInfo, QuitSideReason re
                 switch (reason)
                 {
                 case QSR_LeaderBooted:
-                    msg = pPlayerInfo->CharacterName() + ZString(" was booted from the team by the team leader.");
+                    msg = pPlayerInfo->CharacterName() + std::string(" was booted from the team by the team leader.");
                     ReceiveChat(nullptr, CHAT_TEAM, NA, salQuitSound, msg.c_str(), c_cidNone, NA, NA);
                     break;
 
                 case QSR_OwnerBooted:
-                    msg = pPlayerInfo->CharacterName() + ZString(" was booted from the game by the mission owner.");
+                    msg = pPlayerInfo->CharacterName() + std::string(" was booted from the game by the mission owner.");
                     ReceiveChat(nullptr, CHAT_TEAM, NA, salQuitSound, msg.c_str(), c_cidNone, NA, NA);
                     break;
 
                 case QSR_AdminBooted:
-                    msg = pPlayerInfo->CharacterName() + ZString(" was booted from the team by an admin.");
+                    msg = pPlayerInfo->CharacterName() + std::string(" was booted from the team by an admin.");
                     ReceiveChat(nullptr, CHAT_TEAM, NA, salQuitSound, msg.c_str(), c_cidNone, NA, NA);
                     break;
 
@@ -3507,7 +3507,7 @@ void BaseClient::RemovePlayerFromSide(PlayerInfo* pPlayerInfo, QuitSideReason re
                     break;
 
                 case QSR_SquadChange:
-                    msg = pPlayerInfo->CharacterName() + ZString(" was booted because of a squad change.");
+                    msg = pPlayerInfo->CharacterName() + std::string(" was booted because of a squad change.");
                     ReceiveChat(nullptr, CHAT_TEAM, NA, salQuitSound, msg.c_str(), c_cidNone, NA, NA);
                     break;
 
@@ -3515,22 +3515,22 @@ void BaseClient::RemovePlayerFromSide(PlayerInfo* pPlayerInfo, QuitSideReason re
                     break;
 
                 case QSR_RankLimits:
-                    msg = pPlayerInfo->CharacterName() + ZString(" was booted because he/she did not meet the new rank limits.");
+                    msg = pPlayerInfo->CharacterName() + std::string(" was booted because he/she did not meet the new rank limits.");
                     ReceiveChat(nullptr, CHAT_TEAM, NA, salQuitSound, msg.c_str(), c_cidNone, NA, NA);
                     break;
 
                 case QSR_TeamSizeLimits:
-                    msg = pPlayerInfo->CharacterName() + ZString(" was booted to reduce the team size within it's new limits.");
+                    msg = pPlayerInfo->CharacterName() + std::string(" was booted to reduce the team size within it's new limits.");
                     ReceiveChat(nullptr, CHAT_TEAM, NA, salQuitSound, msg.c_str(), c_cidNone, NA, NA);
                     break;
 
                 case QSR_Quit:
-                    msg = pPlayerInfo->CharacterName() + ZString(" has quit.");
+                    msg = pPlayerInfo->CharacterName() + std::string(" has quit.");
                     ReceiveChat(nullptr, CHAT_TEAM, NA, salQuitSound, msg.c_str(), c_cidNone, NA, NA);
                     break;
 
                 case QSR_SwitchingSides: 
-                    msg = pPlayerInfo->CharacterName() + ZString(" is switching sides.");
+                    msg = pPlayerInfo->CharacterName() + std::string(" is switching sides.");
                     ReceiveChat(nullptr, CHAT_TEAM, NA, salChangeSidesSound, msg.c_str(), c_cidNone, NA, NA);
                     break;
 
@@ -3545,7 +3545,7 @@ void BaseClient::RemovePlayerFromSide(PlayerInfo* pPlayerInfo, QuitSideReason re
                     break;
 
                 case QSR_DuplicateRemoteLogon:
-                    msg = pPlayerInfo->CharacterName() + ZString(" has been booted due to a duplicate logon.");
+                    msg = pPlayerInfo->CharacterName() + std::string(" has been booted due to a duplicate logon.");
                     ReceiveChat(nullptr, CHAT_TEAM, NA, salQuitSound, msg.c_str(), c_cidNone, NA, NA);
                     break;
 
@@ -3553,15 +3553,15 @@ void BaseClient::RemovePlayerFromSide(PlayerInfo* pPlayerInfo, QuitSideReason re
                     ZAssert(false);
                     // intentional fallthrough
                 case QSR_LinkDead:
-                    msg = pPlayerInfo->CharacterName() + ZString(" is MIA.");
+                    msg = pPlayerInfo->CharacterName() + std::string(" is MIA.");
                     ReceiveChat(nullptr, CHAT_TEAM, NA, salMIASound, msg.c_str(), c_cidNone, NA, NA);
                     break;
                 };
             }
             else
             {
-                msg = pPlayerInfo->CharacterName() + ZString(" has left ") 
-                    + GetCore()->GetSide(sideOld)->GetName() + ZString(".");
+                msg = pPlayerInfo->CharacterName() + std::string(" has left ") 
+                    + GetCore()->GetSide(sideOld)->GetName() + std::string(".");
                 ReceiveChat(nullptr, CHAT_TEAM, NA, salEnemyLeavesSound, msg.c_str(), c_cidNone, NA, NA);
             }
         }
@@ -3700,14 +3700,14 @@ void BaseClient::AddPlayerToSide(PlayerInfo* pPlayerInfo, SideID sideID)
         // tell the players that someone has just joined their team
         if ((m_pPlayerInfo != pPlayerInfo) && (m_pPlayerInfo->SideID() == pPlayerInfo->SideID()))
         {
-            ZString msg = pPlayerInfo->CharacterName() + ZString(" has joined your team.");
+            std::string msg = pPlayerInfo->CharacterName() + std::string(" has joined your team.");
 
             ReceiveChat(nullptr, CHAT_TEAM, NA, salRecruitsArrivedSound, msg.c_str(), c_cidNone, NA, NA);
         }
         else if (m_pPlayerInfo && GetSide() && GetSideID() != SIDE_TEAMLOBBY)
         {
-            ZString msg = pPlayerInfo->CharacterName() + ZString(" has joined ")
-                + pside->GetName() + ZString(".");
+            std::string msg = pPlayerInfo->CharacterName() + std::string(" has joined ")
+                + pside->GetName() + std::string(".");
 
             ReceiveChat(nullptr, CHAT_TEAM, NA, salEnemyJoinersSound, msg.c_str(), c_cidNone, NA, NA);
         }
@@ -3775,7 +3775,7 @@ bool BaseClient::ResetStaticData(const char * szIGCStaticFile, ImissionIGC** ppS
     return true;
 }
 
-void BaseClient::StartLockDown(const ZString& strReason, LockdownCriteria criteria)
+void BaseClient::StartLockDown(const std::string& strReason, LockdownCriteria criteria)
 {
     ZAssert((m_lockdownCriteria & criteria) == 0);
     

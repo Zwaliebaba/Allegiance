@@ -125,7 +125,7 @@ public:
         // LogFrameData = 1: log per-frame statistics to the file LogFrameDataPath
         if (ZSettings::GetDWORD("LogFrameData", 0) == 1)
         {
-            ZString strFile(StrFromNullable(ZSettings::GetString("LogFrameDataPath", "").c_str()));
+            std::string strFile(StrFromNullable(ZSettings::GetString("LogFrameDataPath", "").c_str()));
             if (!strFile.empty())
             {
                 g_pzfFrameDump = new ZWriteFile(strFile);
@@ -191,13 +191,13 @@ public:
         bool bStartTraining   = false;
         bool bMovies          = true;
         bool bSingleInstance  = true;
-        ZString strMap;
+        std::string strMap;
 
         PCC pcc = strCommandLine.c_str();
         CommandLineToken token(pcc, (int)strCommandLine.size());
 
         while (token.MoreTokens()) {
-            ZString str;
+            std::string str;
 
             if (token.IsMinus(str)) 
             {

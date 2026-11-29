@@ -349,7 +349,7 @@ HRESULT BaseClient::HandleMsg(FEDMESSAGE* pfm,
             {
                 // then propose the issue.
                 m_listBallots.push_back(BallotInfo(
-                    (char*)(FM_VAR_REF(pfmBallot, BallotText)) + ZString("Press [Y] to vote yes, [N] to vote no."), 
+                    (char*)(FM_VAR_REF(pfmBallot, BallotText)) + std::string("Press [Y] to vote yes, [N] to vote no."), 
                     pfmBallot->ballotID, 
                     ClientTimeFromServerTime(pfmBallot->timeExpiration)
                     ));
@@ -3012,7 +3012,7 @@ HRESULT BaseClient::HandleMsg(FEDMESSAGE* pfm,
                 }
                 else if (pfmGain->sideidFlag > 0 && pfmGain->sideidFlag == GetSideID())
                 {
-                    ZString color = ConvertColorToString (pship->GetSide()->GetColor ());
+                    std::string color = ConvertColorToString (pship->GetSide()->GetColor ());
                     PostText(true, START_COLOR_STRING "%s" END_COLOR_STRING " of " START_COLOR_STRING "%s" END_COLOR_STRING " has stolen our flag.", 
                         color.c_str(),
                         pship->GetName(), 
@@ -3080,12 +3080,12 @@ HRESULT BaseClient::HandleMsg(FEDMESSAGE* pfm,
 
             CASTPFM(pfmObjectSpotted, S, OBJECT_SPOTTED, pfm);
 
-            ZString strSpotterName;
+            std::string strSpotterName;
 
             switch (pfmObjectSpotted->otSpotter)
             {
             case OT_station:
-                strSpotterName = ZString("Your ") 
+                strSpotterName = std::string("Your ") 
                     + GetCore()->GetStation(pfmObjectSpotted->oidSpotter)->GetName()
                     + " has";
                 break;
@@ -3098,7 +3098,7 @@ HRESULT BaseClient::HandleMsg(FEDMESSAGE* pfm,
                 if (pfmObjectSpotted->oidSpotter == GetShipID())
                     strSpotterName = "You've";
                 else
-                    strSpotterName = GetCore()->GetShip(pfmObjectSpotted->oidSpotter)->GetName() + ZString(" has");
+                    strSpotterName = GetCore()->GetShip(pfmObjectSpotted->oidSpotter)->GetName() + std::string(" has");
                 break;
 
             default:

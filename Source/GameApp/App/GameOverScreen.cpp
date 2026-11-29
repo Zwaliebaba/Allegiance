@@ -174,7 +174,7 @@ public:
             int nMinutes = nTime/60 - nHours * 60;
             int nSeconds = nTime - nMinutes * 60 - nHours * 60 * 60;
 
-            ZString strPlayTime = StrFromInt(nHours) 
+            std::string strPlayTime = StrFromInt(nHours) 
                 + ((nMinutes > 9) ? ":" : ":0") + StrFromInt(nMinutes)
                 ;//+ ((nSeconds > 9) ? ":" : ":0") + ZString(nSeconds);
 
@@ -335,15 +335,15 @@ public:
         
         if (trekClient.GetWonLastGame())
         {
-            m_ptextTitle->SetString(ZString("You are victorious!"));
+            m_ptextTitle->SetString(std::string("You are victorious!"));
         }
         else if (trekClient.GetLostLastGame())
         {
-            m_ptextTitle->SetString(ZString("You have been defeated."));
+            m_ptextTitle->SetString(std::string("You have been defeated."));
         }
         else
         {
-            m_ptextTitle->SetString(ZString(""));
+            m_ptextTitle->SetString(std::string(""));
         }
 
         //
@@ -404,7 +404,7 @@ public:
         GetWindow()->SetChatListPane(nullptr);
     }
 
-    void SendChat(const ZString& strChat)
+    void SendChat(const std::string& strChat)
     {
         PlayerInfo* pplayer;
 
@@ -431,11 +431,11 @@ public:
 
     bool OnButtonSend()
     {
-        ZString str = m_peditPane->GetString();
+        std::string str = m_peditPane->GetString();
 
         if (!str.empty())
             SendChat(str);
-        m_peditPane->SetString(ZString());
+        m_peditPane->SetString(std::string());
 
         return true;
     }
@@ -444,7 +444,7 @@ public:
     {
         if (!str.empty())
             SendChat(str);
-        m_peditPane->SetString(ZString());
+        m_peditPane->SetString(std::string());
 
         return true;
     }

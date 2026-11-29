@@ -109,7 +109,7 @@ float   GetThrottle(ImodelIGC*  pmodel)
 //////////////////////////////////////////////////////////////////////////////
 
 TRef<IMessageBox> CreateMessageBox(
-    const ZString& str,
+    const std::string& str,
     ButtonPane*    pbuttonIn,
     bool           fAddDefaultButton,
     bool           fAddCancelButton,
@@ -1028,7 +1028,7 @@ public:
         }
     }
 
-    ZString GetSonicChatText(int id, int voice) override
+    std::string GetSonicChatText(int id, int voice) override
     {
         if ((id >= 0) && (id < (int)m_vsonicChats.size()))
         {
@@ -1045,7 +1045,7 @@ public:
             }
         }
 
-        static ZString  unknown("Unknown chat");
+        static std::string  unknown("Unknown chat");
         return unknown;
     }
 
@@ -1331,10 +1331,10 @@ public:
     //////////////////////////////////////////////////////////////////////////////
 
 protected:
-    std::map<ZString, TRef<AnimatedImage> > m_mapAnimatedImages;
+    std::map<std::string, TRef<AnimatedImage> > m_mapAnimatedImages;
 
 public:
-    TRef<AnimatedImage> LoadAnimatedImage(Number* ptime, const ZString& str) override
+    TRef<AnimatedImage> LoadAnimatedImage(Number* ptime, const std::string& str) override
     {
         TRef<AnimatedImage> pimage;
 
@@ -1525,7 +1525,7 @@ public:
 
             m_pstringPaneDeathMatch->SetString(pmp->IsDeathMatchGame()
                                                ? "1st team to kill " + StrFromInt(pmp->GetDeathMatchKillLimit()) + " ships wins"
-                                               : ZString());
+                                               : std::string());
         }
         UpdateGameStateContainer();
     }
@@ -1572,7 +1572,7 @@ public:
     public:
         void ClearLine(StringGridImage* pgrid, int row) override
         {
-            pgrid->SetString(row, 2, ZString());
+            pgrid->SetString(row, 2, std::string());
         }
     };
 
@@ -1580,8 +1580,8 @@ public:
     public:
         void ClearLine(StringGridImage* pgrid, int row) override
         {
-            pgrid->SetString(row, 2, ZString());
-            pgrid->SetString(row, 3, ZString());
+            pgrid->SetString(row, 2, std::string());
+            pgrid->SetString(row, 3, std::string());
         }
     };
 
@@ -1689,9 +1689,9 @@ public:
         }
         void ClearLine(StringGridImage* pgrid, int row) override 
         {
-            pgrid->SetString(row, 2, ZString());
-            pgrid->SetString(row, 3, ZString());
-            pgrid->SetString(row, 4, ZString());
+            pgrid->SetString(row, 2, std::string());
+            pgrid->SetString(row, 3, std::string());
+            pgrid->SetString(row, 4, std::string());
         }
 
         bool Greater(IshipIGC* pship1, IshipIGC* pship2) override
@@ -1817,8 +1817,8 @@ public:
         // top player
         // me
 
-        static const ZString    c_rank[c_cSidesMax] = { "#1", "#2", "#3", "#4", "#5", "#6" };
-        static const ZString    c_pound("#");
+        static const std::string    c_rank[c_cSidesMax] = { "#1", "#2", "#3", "#4", "#5", "#6" };
+        static const std::string    c_pound("#");
 
         IsideIGC* psideMe = trekClient.GetSide();
         IshipIGC* pshipMe = trekClient.GetShip();
@@ -1918,8 +1918,8 @@ public:
                 }
                 else
                 {
-                    pgrid->SetString(3, 0, ZString());
-                    pgrid->SetString(3, 1, ZString());
+                    pgrid->SetString(3, 0, std::string());
+                    pgrid->SetString(3, 1, std::string());
                     shipInfo.ClearLine(pgrid, 3);
                 }
             }
@@ -2335,7 +2335,7 @@ public:
 
     TrekWindowImpl(
         EffectApp*     papp, 
-        const ZString& strCommandLine, 
+        const std::string& strCommandLine, 
         bool           _movies
     ) :
         TrekWindow(
@@ -2919,22 +2919,22 @@ public:
     // Preferences live in the settings file (ZSettings.h)
     //
 
-    void SavePreference(const ZString& szName, DWORD dwValue)
+    void SavePreference(const std::string& szName, DWORD dwValue)
     {
         ZSettings::SetDWORD(szName.c_str(), dwValue);
     }
 
-    DWORD LoadPreference(const ZString& szName, DWORD dwDefault)
+    DWORD LoadPreference(const std::string& szName, DWORD dwDefault)
     {
         return ZSettings::GetDWORD(szName.c_str(), dwDefault);
     }
 
-    void SavePreference(const ZString& szName, const ZString& strValue)
+    void SavePreference(const std::string& szName, const std::string& strValue)
     {
         ZSettings::SetString(szName.c_str(), strValue.c_str());
     }
 
-    ZString LoadPreference(const ZString& szName, const ZString& strDefault)
+    std::string LoadPreference(const std::string& szName, const std::string& strDefault)
     {
         return StrFromNullable(ZSettings::GetString(szName.c_str(), strDefault.c_str()).c_str());
     }
@@ -4096,101 +4096,101 @@ public:
         }
     }
 
-    ZString GetPostersMenuString()
+    std::string GetPostersMenuString()
     {
         return (m_pwrapImagePosters->GetImage() != Image::GetEmpty()) ? "Posters On " : "Posters Off ";
     }
 
-    ZString GetDebrisMenuString()
+    std::string GetDebrisMenuString()
     {
         return (m_pwrapGeoDebris->GetGeo() != Geo::GetEmpty())   ? "Debris On " : "Debris Off ";
     }
 
-    ZString GetEnvironmentMenuString()
+    std::string GetEnvironmentMenuString()
     {
         return (m_pwrapImageEnvironment->GetImage() == m_pimageEnvironment) ? "Environment On " : "Environment Off ";
     }
 
-    ZString GetRoundRadarMenuString()
+    std::string GetRoundRadarMenuString()
     {
         return (m_bRoundRadar) ? "Round Radar" : "Square Radar";
     }
 
-    ZString GetCensorChatsMenuString()
+    std::string GetCensorChatsMenuString()
     {
         return (CensorDisplay ()) ? "Censor Display" : "Don't Censor Display";
     }
 
-    ZString GetStickyChaseMenuString ()
+    std::string GetStickyChaseMenuString ()
     {
         return m_bPreferChaseView ? "Default To Chase View" : "Default To Cockpit View";
     }
 
-    ZString GetFilterChatsToAllMenuString()
+    std::string GetFilterChatsToAllMenuString()
     {
         return trekClient.FilterChatsToAll() ? "Filter Chats Sent To All" : "Don't Filter Chats Sent To All";
     }
 
-    ZString GetFilterQuickCommsMenuString()
+    std::string GetFilterQuickCommsMenuString()
     {
         return trekClient.FilterQuickComms() ? "Filter Voice Commands" : "Don't Filter Voice Commands";
     }
 
-    ZString GetFilterLobbyChatsMenuString()
+    std::string GetFilterLobbyChatsMenuString()
     {
         return trekClient.FilterLobbyChats() ? "Filter Chats Sent From Lobby" : "Don't Filter Chats Sent From Lobby";
     }
 
-    ZString GetStarsMenuString()
+    std::string GetStarsMenuString()
     {
         return (m_pwrapImageStars->GetImage() != Image::GetEmpty()) ? "Stars On " : "Stars Off ";
     }
 
-    ZString GetStrobesMenuString()
+    std::string GetStrobesMenuString()
     {
         return ThingGeo::GetShowLights() ? "Strobes On " : "Strobes Off ";
     }
 
-    ZString GetTrailsMenuString()
+    std::string GetTrailsMenuString()
     {
         return ThingGeo::GetShowTrails() ? "Trails On " : "Trails Off ";
     }
 
-    ZString GetBoundsMenuString()
+    std::string GetBoundsMenuString()
     {
         return ThingGeo::GetShowBounds() ? "Bounds On " : "Bounds Off ";
     }
 
-    ZString GetTransparentObjectsMenuString()
+    std::string GetTransparentObjectsMenuString()
     {
         return ThingGeo::GetTransparentObjects() ? "TransparentObjects On " : "TransparentObjects Off ";
     }
 
-    ZString GetLensFlareMenuString()
+    std::string GetLensFlareMenuString()
     {
         return (m_bLensFlare) ? "Lens Flare On " : "Lens Flare Off ";
     }
 
-    ZString GetSmokeMenuString()
+    std::string GetSmokeMenuString()
     {
         switch (ThingGeo::GetShowSmoke())
         {
             case 0:
-                return ZString ("Particles Off");
+                return std::string ("Particles Off");
                 break;
             case 1:
-                return ZString ("Particles On - Low Quality");
+                return std::string ("Particles On - Low Quality");
                 break;
             case 3:
-                return ZString ("Particles On - Medium Quality");
+                return std::string ("Particles On - Medium Quality");
                 break;
             default:
-                return ZString ("Particles On - High Quality");
+                return std::string ("Particles On - High Quality");
                 break;
         }
     }
 
-    ZString GetSoundQualityMenuString()
+    std::string GetSoundQualityMenuString()
     {
         switch (m_soundquality)
         {
@@ -4209,52 +4209,52 @@ public:
         }
     }
 
-    ZString GetMusicMenuString()
+    std::string GetMusicMenuString()
     {
         return (m_bMusic) ? "Music On " : "Music Off ";
     }
 
-    ZString GetBidirectionalLightingMenuString()
+    std::string GetBidirectionalLightingMenuString()
     {
         return (m_bBidirectionalLighting) ? "Bidirectional Lighting On " : "Bidirectional Lighting Off ";
     }
 
-    ZString GetChatHistoryHUDMenuString()
+    std::string GetChatHistoryHUDMenuString()
     {
         return (m_pboolChatHistoryHUD->GetValue()) ? "Chat History On " : "Chat History Off ";
     }
 
-    ZString GetCenterHUDMenuString()
+    std::string GetCenterHUDMenuString()
     {
         return (m_pboolCenterHUD->GetValue()) ? "Center HUD On " : "Center HUD Off ";
     }
 
-    ZString GetTargetHUDMenuString()
+    std::string GetTargetHUDMenuString()
     {
         return (m_pboolTargetHUD->GetValue()) ? "Target HUD On " : "Target HUD Off ";
     }
 
-    const ZString& GetStyleHUDMenuString()
+    const std::string& GetStyleHUDMenuString()
     {
-        static const ZString    c_strNormal("Style: Normal");
-        static const ZString    c_strSoftware("Style: Software");
+        static const std::string    c_strNormal("Style: Normal");
+        static const std::string    c_strSoftware("Style: Software");
 
         return (m_pnumberStyleHUD->GetValue()) ? c_strSoftware : c_strNormal;
     }
 
-    ZString GetVirtualJoystickMenuString()
+    std::string GetVirtualJoystickMenuString()
     {
         return (m_bEnableVirtualJoystick ? "Virtual Joystick On " : "Virtual Joystick Off ");
     }
 
-    ZString GetFlipYMenuString()
+    std::string GetFlipYMenuString()
     {
         return (m_bFlipY ? "Y Axis Flipped " : "Y Axis Not Flipped ");
     }
 
-    ZString GetGainMenuString(const ZString& strSoundType, float fCurrentGain, float fDelta)
+    std::string GetGainMenuString(const std::string& strSoundType, float fCurrentGain, float fDelta)
     {
-        ZString strResult = ((fDelta > 0) ? "Raise " : "Lower ") + strSoundType + " Volume ";
+        std::string strResult = ((fDelta > 0) ? "Raise " : "Lower ") + strSoundType + " Volume ";
         if (fCurrentGain >= 0 && fDelta > 0)
         {
             strResult += "(maxed)";
@@ -5348,11 +5348,11 @@ public:
 
     std::string GetFPSString(float fps, float mspf, Context* pcontext) override
     {
-        ZString strPosition;
+        std::string strPosition;
 
         if (g_pzfFrameDump && g_pzfFrameDump->IsValid())
         {
-            ZString str = StrFromInt((int)mspf) + "," + StrFromInt((int)fps) + ",";
+            std::string str = StrFromInt((int)mspf) + "," + StrFromInt((int)fps) + ",";
 
             int i;
             for (i=0; i<7; i++)
@@ -5410,8 +5410,8 @@ public:
         return
               "TC:" + StrFromInt(ThingGeo::GetTrashCount())
             + " CC:" + StrFromInt(ThingGeo::GetCrashCount())
-            + " Server: " + ZString(szRemoteAddress)
-            + " fov: " + ((m_pcamera != NULL) ? StrFromFloat(DegreesFromRadians(m_pcamera->GetFOV())) : ZString())
+            + " Server: " + std::string(szRemoteAddress)
+            + " fov: " + ((m_pcamera != NULL) ? StrFromFloat(DegreesFromRadians(m_pcamera->GetFOV())) : std::string())
             + strPosition
             + " lag: " + StrFromInt((int) trekClient.m_serverLag)
             + " ping: " + StrFromFloat(Time::Now() - trekClient.m_timeLastPing)
@@ -7097,7 +7097,7 @@ public:
             // Help pages can include a file named by a setting
             //
 
-            ZString strFile(StrFromNullable(ZSettings::GetString(str.c_str(), "").c_str()));
+            std::string strFile(StrFromNullable(ZSettings::GetString(str.c_str(), "").c_str()));
 
             if (strFile.empty()) {
                 return NULL;
@@ -7113,12 +7113,12 @@ public:
         }
     };
 
-    ZString GetProductID()
+    std::string GetProductID()
     {
         return StrFromNullable(ZSettings::GetString("PID", "<unknown pid>").c_str());
     }
 
-    ZString GetVersionString()
+    std::string GetVersionString()
     {
     }
 
@@ -8485,9 +8485,9 @@ public:
 
         if ((pshipSender != trekClient.GetShip()) && GetWindow()->GetConsoleImage())
         {
-            static const ZString c_str1(" has requested $");
-            static const ZString c_str2(" to buy a ");
-            static const ZString c_str3("  Press the [Insert] key to approve it.");
+            static const std::string c_str1(" has requested $");
+            static const std::string c_str2(" to buy a ");
+            static const std::string c_str3("  Press the [Insert] key to approve it.");
 
             assert (pshipSender);
             IhullTypeIGC*   pht = trekClient.m_pCoreIGC->GetHullType(hid);
@@ -8916,7 +8916,7 @@ public:
         return StartSound(m_vSoundMap[soundId], psource);
     };
 
-    void      StartLockDown(const ZString& strReason) override
+    void      StartLockDown(const std::string& strReason) override
     {
         ZAssert(m_pmessageBoxLockdown == NULL || trekClient.IsLockedDown());
         
@@ -8953,7 +8953,7 @@ TrekWindowImpl::FlagsWinConditionInfo          TrekWindowImpl::s_flagsWinConditi
 
 TRef<TrekWindow> TrekWindow::Create(
     EffectApp*     papp, 
-    const ZString& strCommandLine, 
+    const std::string& strCommandLine, 
     bool           _movies
 ) {
     return 

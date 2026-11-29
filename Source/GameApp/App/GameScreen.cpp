@@ -43,7 +43,7 @@ public:
     static BooleanFilterState m_sFilterFlags;
     static BooleanFilterState m_sFilterTerritorial;
 
-    static ZString m_strGameNameSubstring;
+    static std::string m_strGameNameSubstring;
 
     static std::vector<unsigned> m_vuSorts;
     static std::vector<bool>     m_vbReversedSorts;
@@ -67,7 +67,7 @@ private:
 
     std::vector<int>    m_viColumns;
 
-    ZString         m_strLastPassword;
+    std::string         m_strLastPassword;
 
     class GameItemPainter : public ItemPainter
     {
@@ -1292,14 +1292,14 @@ public:
         trekClient.Disconnect();
     }
 
-    void OnPassword(ZString strPassword) override
+    void OnPassword(std::string strPassword) override
     {
         MissionInfo* pmissionSelected = (MissionInfo*)m_plistPaneGames->GetSelection();
         JoinMission(pmissionSelected, strPassword.c_str());
     }
 
     // Gets the name for a given min and max skill level
-    ZString FindSkillLevelName(MissionInfo* pmission)
+    std::string FindSkillLevelName(MissionInfo* pmission)
     {
         float fValues[2] = { pmission->GetMinRank(), pmission->GetMaxRank() };
         const char* vszNames[2] = { "SkillLevelMin", "SkillLevelMax" };
@@ -1309,7 +1309,7 @@ public:
 
     // extract the string with the given index from the given table in mdl
     // (used for skill level)
-    ZString FindStringValue(int index, const char* szTableName)
+    std::string FindStringValue(int index, const char* szTableName)
     {
         IObjectList* plist; 
         
@@ -1411,7 +1411,7 @@ GameScreen::BooleanFilterState GameScreen::m_sFilterArtifact;
 GameScreen::BooleanFilterState GameScreen::m_sFilterFlags;
 GameScreen::BooleanFilterState GameScreen::m_sFilterTerritorial;
 
-ZString GameScreen::m_strGameNameSubstring;
+std::string GameScreen::m_strGameNameSubstring;
 
 std::vector<unsigned> GameScreen::m_vuSorts;
 std::vector<bool>     GameScreen::m_vbReversedSorts;

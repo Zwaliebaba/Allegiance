@@ -45,17 +45,17 @@ public:
         return m_ppane;
     }
 
-    ZString InsertHyphen(ZString strSource, int nOffset)
+    std::string InsertHyphen(std::string strSource, int nOffset)
     {
         if ((int)strSource.size() < nOffset)
             return strSource;
         else
-            return StrLeft(strSource, nOffset) + ZString("-") + StrRightOf(strSource, nOffset);
+            return StrLeft(strSource, nOffset) + std::string("-") + StrRightOf(strSource, nOffset);
     }
 
-    ZString FormatKey(const ZString& strSource)
+    std::string FormatKey(const std::string& strSource)
     {
-        ZString strResult = StrToUpper(strSource); 
+        std::string strResult = StrToUpper(strSource); 
 
         // remove all spaces
         StrRemoveAll(strResult, ' ');
@@ -100,7 +100,7 @@ public:
         {
             bool bResult = ((IKeyboardInput*)m_peditPane)->OnChar(pprovider, ks);
 
-            ZString strResult = m_peditPane->GetString();
+            std::string strResult = m_peditPane->GetString();
             
             // add or remove hyphens as appropriate
             if (ks.vk != 8) // let backspace still delete things, however
@@ -114,7 +114,7 @@ public:
 
     bool OnButtonOK()
     {
-        ZString strCDKey = m_peditPane->GetString();
+        std::string strCDKey = m_peditPane->GetString();
 
         if (!CDKeyIsValid(strCDKey))
         {
@@ -154,7 +154,7 @@ public:
         return true;
     }
 
-    static bool CDKeyIsValid(const ZString& strCDKey)
+    static bool CDKeyIsValid(const std::string& strCDKey)
     {
         // TODO: do a more sound check.
         return (int)strCDKey.size() > 0;

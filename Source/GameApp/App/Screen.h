@@ -27,10 +27,10 @@ TRef<Screen> CreateIntroScreen(Modeler* pmodeler);
 TRef<Screen> CreateNewGameScreen(Modeler* pmodeler);
 TRef<Screen> CreateGameOverScreen(Modeler* pmodeler);
 TRef<Screen> CreateLobbyScreen(Modeler* pmodeler, Number * ptime);
-TRef<Screen> CreateHangarScreen(Modeler* pmodeler, const ZString& strNamespace);
+TRef<Screen> CreateHangarScreen(Modeler* pmodeler, const std::string& strNamespace);
 TRef<Screen> CreateTrainingScreen(Modeler* pmodeler);
-TRef<Screen> CreateTrainingSlideshow (Modeler* pmodeler, const ZString& strNamespace, int iMissionIndex);
-TRef<Screen> CreatePostTrainingSlideshow (Modeler* pmodeler, const ZString& strNamespace);
+TRef<Screen> CreateTrainingSlideshow (Modeler* pmodeler, const std::string& strNamespace, int iMissionIndex);
+TRef<Screen> CreatePostTrainingSlideshow (Modeler* pmodeler, const std::string& strNamespace);
 TRef<Screen> CreateVideoScreen(Modeler* pmodeler);
 
 TRef<IPopup> CreateMissionParametersPopup(Modeler* pmodeler);

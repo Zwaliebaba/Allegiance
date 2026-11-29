@@ -9,22 +9,22 @@
 //
 //////////////////////////////////////////////////////////////////////////////
 
-static ZString PlayerInputMapPath() // without ".mdl"
+static std::string PlayerInputMapPath() // without ".mdl"
 {
     std::wstring wstrSettings = ZSettings::PathFor("settings.json", ZSettings::PerUser);
     char         szSettings[MAX_PATH * 2];
 
     if (WideCharToMultiByte(CP_ACP, 0, wstrSettings.c_str(), -1, szSettings, sizeof(szSettings), nullptr, nullptr) == 0) {
-        return ZString();
+        return std::string();
     }
 
-    return ZString(PathString(szSettings).GetDirectory()) + "/" + INPUTMAP_FILE;
+    return std::string(PathString(szSettings).GetDirectory()) + "/" + INPUTMAP_FILE;
 }
 
-static ZString InputMapToLoad(const ZString& str)
+static std::string InputMapToLoad(const std::string& str)
 {
     if (str == INPUTMAP_FILE) {
-        ZString strPlayer = PlayerInputMapPath();
+        std::string strPlayer = PlayerInputMapPath();
 
         if (!strPlayer.empty() && ArtFileExists((strPlayer + ".mdl").c_str())) {
             return strPlayer;
@@ -399,21 +399,21 @@ public:
         return m_pboolKeyDown[vk];
     }
 
-    ZString GetFPSString() override
+    std::string GetFPSString() override
     {
         return
-              ZString(m_pboolNone->GetValue()                ? "N "   : "  "  )
-            + ZString(m_pboolJustControl->GetValue()         ? "C "   : "  "  )
-            + ZString(m_pboolJustShift->GetValue()           ? "S "   : "  "  )
-            + ZString(m_pboolJustAlt->GetValue()             ? "A "   : "  "  )
-            + ZString(m_pboolJustControlShift->GetValue()    ? "CS "  : "   " )
-            + ZString(m_pboolJustShiftAlt->GetValue()        ? "SA "  : "   " )
-            + ZString(m_pboolJustControlAlt->GetValue()      ? "CA "  : "   " )
-            + ZString(m_pboolJustControlShiftAlt->GetValue() ? "CSA " : "    ")
+              std::string(m_pboolNone->GetValue()                ? "N "   : "  "  )
+            + std::string(m_pboolJustControl->GetValue()         ? "C "   : "  "  )
+            + std::string(m_pboolJustShift->GetValue()           ? "S "   : "  "  )
+            + std::string(m_pboolJustAlt->GetValue()             ? "A "   : "  "  )
+            + std::string(m_pboolJustControlShift->GetValue()    ? "CS "  : "   " )
+            + std::string(m_pboolJustShiftAlt->GetValue()        ? "SA "  : "   " )
+            + std::string(m_pboolJustControlAlt->GetValue()      ? "CA "  : "   " )
+            + std::string(m_pboolJustControlShiftAlt->GetValue() ? "CSA " : "    ")
             ;
     }
 
-    bool LoadMap(const ZString& str) override
+    bool LoadMap(const std::string& str) override
     {
         //
         // load the input map
@@ -1438,9 +1438,9 @@ private:
             }
         }
 
-        ZString GetString(bool _international)
+        std::string GetString(bool _international)
         {
-            ZString str;
+            std::string str;
             bool bFirst = true;
 
             //
@@ -1489,7 +1489,7 @@ private:
                     if (length == 0) {
                         str += g_pkeyInfo[map.m_vk].m_pcc;
                     } else {
-                        str += ZString(buf, length);
+                        str += std::string(buf, length);
                     }
 
                     ++iter;
@@ -1551,7 +1551,7 @@ private:
                     if (bFirst) {
                         bFirst = false;
                     } else {
-                        pfile->Write(ZString(",\n"));
+                        pfile->Write(std::string(",\n"));
                     }
 
                     int modifiers = map.m_modifiers;
@@ -1588,7 +1588,7 @@ private:
                 if (bFirst) {
                     bFirst = false;
                 } else {
-                    pfile->Write(ZString(",\n"));
+                    pfile->Write(std::string(",\n"));
                 }
 
                 pfile->Write(
@@ -1724,7 +1724,7 @@ public:
         //
 
         TRef<INameSpace> pnsTeamScreenData = GetModeler()->CreateNameSpace("inputmappanedata");
-        pnsTeamScreenData->AddMember("text", m_pstringText = new ModifiableString(ZString()));
+        pnsTeamScreenData->AddMember("text", m_pstringText = new ModifiableString(std::string()));
         SetMessage();
 
         //
@@ -1790,7 +1790,7 @@ public:
     //
     //////////////////////////////////////////////////////////////////////////////
 
-    void SetMessage(const ZString& str = ZString())
+    void SetMessage(const std::string& str = std::string())
     {
         if (str.empty()) {
             m_pstringText->SetValue("Press Enter to add a mapping or Delete to remove mapping.");
@@ -1804,7 +1804,7 @@ public:
         m_peventSource->Trigger();
     }
 
-    bool LoadMap(const ZString& str)
+    bool LoadMap(const std::string& str)
     {
         //
         // load the input map
@@ -1877,13 +1877,13 @@ public:
         return true;
     }
 
-    void SaveMap(const ZString& str)
+    void SaveMap(const std::string& str)
     {
         // the player's map goes next to settings.json (see PlayerInputMapPath)
-        ZString strPath = m_pmodeler->GetArtPath() + "/" + str;
+        std::string strPath = m_pmodeler->GetArtPath() + "/" + str;
 
         if (str == INPUTMAP_FILE) {
-            ZString strPlayer = PlayerInputMapPath();
+            std::string strPlayer = PlayerInputMapPath();
 
             if (!strPlayer.empty()) {
                 CreateDirectoryA(PathString(strPlayer).GetDirectory().c_str(), nullptr);
@@ -1893,8 +1893,8 @@ public:
 
         TRef<ZFile> pfile = new ZWriteFile(strPath + ".mdl");
 
-        pfile->Write(ZString("use \"commands\";\n"));
-        pfile->Write(ZString("use \"keycode\";\n" ));
+        pfile->Write(std::string("use \"commands\";\n"));
+        pfile->Write(std::string("use \"keycode\";\n" ));
 
         //
         // Calculate the modifier map
@@ -1914,8 +1914,8 @@ public:
         // keyCommandMap
         //
 
-        pfile->Write(ZString("keyCommandMap =\n"  ));
-        pfile->Write(ZString("    [\n"            ));
+        pfile->Write(std::string("keyCommandMap =\n"  ));
+        pfile->Write(std::string("    [\n"            ));
 
         bool bFirst = true;
 
@@ -1924,17 +1924,17 @@ public:
         }
 
         if (!bFirst) {
-            pfile->Write(ZString("\n"));
+            pfile->Write(std::string("\n"));
         }
 
-        pfile->Write(ZString("    ];\n"            ));
+        pfile->Write(std::string("    ];\n"            ));
 
         //
         // mouseButtonCommandMap
         //
 
-        pfile->Write(ZString("mouseButtonCommandMap =\n"));
-        pfile->Write(ZString("    [\n"             ));
+        pfile->Write(std::string("mouseButtonCommandMap =\n"));
+        pfile->Write(std::string("    [\n"             ));
 
         bFirst = true;
         for (index = 0; index < TK_Max; index++) {
@@ -1942,10 +1942,10 @@ public:
         }
 
         if (!bFirst) {
-            pfile->Write(ZString("\n"));
+            pfile->Write(std::string("\n"));
         }
 
-        pfile->Write(ZString("    ];\n"         ));
+        pfile->Write(std::string("    ];\n"         ));
 
     }
 
@@ -2179,8 +2179,8 @@ public:
 
     void Paint(ItemID itemID, Surface* psurface, bool bSelected, bool bFocus) override
     {
-        ZString strCommand;
-        ZString strMapping;
+        std::string strCommand;
+        std::string strMapping;
         int index = GetIndex(itemID);
         bool bNoMapping = false;
 

@@ -392,7 +392,7 @@ public:
 
     //////////////////////////////////////////////////////////////////////////////
     static
-    void    ShowError (const ZString& strError)
+    void    ShowError (const std::string& strError)
     {
         TRef<IMessageBox>   pMsgBox = CreateMessageBox (strError, nullptr, true);
         GetWindow()->GetPopupContainer()->OpenPopup (pMsgBox, false);

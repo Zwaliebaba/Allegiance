@@ -108,7 +108,7 @@ public:
 
     void NextVideo()
     {
-        ZString str;
+        std::string str;
 
         m_indexVideo++;
         switch (m_indexVideo) {

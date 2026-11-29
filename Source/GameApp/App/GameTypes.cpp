@@ -3,7 +3,7 @@
 
 class GameTypeImpl : public GameType
 {
-    ZString m_strName;
+    std::string m_strName;
     bool m_bAllowDevelopments;
     bool m_bInvulnerableStations;
     bool m_bEjectPods;
@@ -19,7 +19,7 @@ class GameTypeImpl : public GameType
 
 public:
     GameTypeImpl(
-        const ZString& strName, 
+        const std::string& strName, 
         bool bAllowDevelopments, 
         bool bInvulnerableStations,
         bool bEjectPods,
@@ -50,7 +50,7 @@ public:
     {
     };
 
-    ZString GetName() override
+    std::string GetName() override
     {
         return m_strName;
     };
