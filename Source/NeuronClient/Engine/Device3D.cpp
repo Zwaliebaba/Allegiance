@@ -920,13 +920,13 @@ public:
         m_prasterizer->DrawTriangles(pvertex, vcount, pindex, icount);
     }
 
-    //
-    // A screen-space line wider than a pixel is built from triangles here
-    // (DrawLinesWithPolygons); model-space ones are widened on the GPU
-    //
-
     void DrawLines(const VertexScreen* pvertex, int vcount, const MeshIndex* pindex, int icount) override
     {
+        //
+        // A screen-space line wider than a pixel is built from triangles here
+        // (DrawLinesWithPolygons); model-space ones are widened on the GPU
+        //
+
         if (m_lineWidth == 0.5f) {
             m_prasterizer->DrawLines(pvertex, vcount, pindex, icount);
         } else {
