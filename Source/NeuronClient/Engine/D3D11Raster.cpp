@@ -2210,17 +2210,17 @@ public:
     //////////////////////////////////////////////////////////////////////////////
 
     struct TLConstants {
-        float m_full[4][4];
-        float m_post[4][4];
-        float m_light[4];
-        float m_color[4];
-        float m_colorAlt[4];
-        float m_global[4];
-        float m_params[4];
-        UINT  m_mode[4];
-        float m_planes[c_maxTLClipPlanes][4];
-        float m_eye[4];
-        float m_zrev[4];
+        float full[4][4];
+        float post[4][4];
+        float light[4];
+        float color[4];
+        float colorAlt[4];
+        float global[4];
+        float params[4];
+        UINT  mode[4];
+        float planes[c_maxTLClipPlanes][4];
+        float eye[4];
+        float reversedZ[4];
     };
 
     static_assert(sizeof(TLConstants) == 18 * 4 * sizeof(float), "TLConstants must match Tl.hlsli and the buffer size");
@@ -2244,9 +2244,9 @@ public:
         // The scene's projection, for the replayed draws' soft fade
         //
 
-        if (m_pscene != nullptr && tl.m_depth[1] != 0) {
-            m_sceneDepth[0] = tl.m_depth[0];
-            m_sceneDepth[1] = tl.m_depth[1];
+        if (m_pscene != nullptr && tl.depthToDistance[1] != 0) {
+            m_sceneDepth[0] = tl.depthToDistance[0];
+            m_sceneDepth[1] = tl.depthToDistance[1];
         }
 
         if (Defer(false)) {
@@ -2280,15 +2280,15 @@ public:
         alignas(16) BYTE constants[TL_CONSTANT_BYTES] = {};
         TLConstants*     tlConstants = (TLConstants*)constants;
 
-        memcpy(tlConstants->m_full,     tl.m_full,     sizeof(tlConstants->m_full));
-        memcpy(tlConstants->m_post,     tl.m_post,     sizeof(tlConstants->m_post));
-        memcpy(tlConstants->m_light,    tl.m_light,    sizeof(tlConstants->m_light));
-        memcpy(tlConstants->m_color,    tl.m_color,    sizeof(tlConstants->m_color));
-        memcpy(tlConstants->m_colorAlt, tl.m_colorAlt, sizeof(tlConstants->m_colorAlt));
-        memcpy(tlConstants->m_global,   tl.m_global,   sizeof(tlConstants->m_global));
-        memcpy(tlConstants->m_planes,   tl.m_planes,   sizeof(tlConstants->m_planes));
-        memcpy(tlConstants->m_eye,      tl.m_eye,      sizeof(tlConstants->m_eye));
-        memcpy(tlConstants->m_zrev,     tl.m_zrev,     sizeof(tlConstants->m_zrev));
+        memcpy(tlConstants->full,      tl.full,      sizeof(tlConstants->full));
+        memcpy(tlConstants->post,      tl.post,      sizeof(tlConstants->post));
+        memcpy(tlConstants->light,     tl.light,     sizeof(tlConstants->light));
+        memcpy(tlConstants->color,     tl.color,     sizeof(tlConstants->color));
+        memcpy(tlConstants->colorAlt,  tl.colorAlt,  sizeof(tlConstants->colorAlt));
+        memcpy(tlConstants->global,    tl.global,    sizeof(tlConstants->global));
+        memcpy(tlConstants->planes,    tl.planes,    sizeof(tlConstants->planes));
+        memcpy(tlConstants->eye,       tl.eye,       sizeof(tlConstants->eye));
+        memcpy(tlConstants->reversedZ, tl.reversedZ, sizeof(tlConstants->reversedZ));
 
         //
         // A line wider than a pixel: half its width, and pixels to clip
@@ -2297,14 +2297,14 @@ public:
 
         bool isWideLine = topology == D3D11_PRIMITIVE_TOPOLOGY_LINELIST && tl.lineWidthPixels > 0;
 
-        tlConstants->m_params[0] = tl.m_ambient;
-        tlConstants->m_params[1] = isWideLine ? 0.5f * tl.lineWidthPixels : 0;
-        tlConstants->m_params[2] = 2.0f / m_sizeTarget.X();
-        tlConstants->m_params[3] = 2.0f / m_sizeTarget.Y();
-        tlConstants->m_mode[0]   = tl.m_mode;
-        tlConstants->m_mode[1]   = MinOf(tl.m_countPlanes, c_maxTLClipPlanes);
-        tlConstants->m_mode[2]   = m_pscene != nullptr ? 1 : 0;   // linear light
-        tlConstants->m_mode[3]   = m_pscene != nullptr ? 1 : 0;   // reversed depth
+        tlConstants->params[0] = tl.ambient;
+        tlConstants->params[1] = isWideLine ? 0.5f * tl.lineWidthPixels : 0;
+        tlConstants->params[2] = 2.0f / m_sizeTarget.X();
+        tlConstants->params[3] = 2.0f / m_sizeTarget.Y();
+        tlConstants->mode[0]   = tl.mode;
+        tlConstants->mode[1]   = MinOf(tl.planeCount, c_maxTLClipPlanes);
+        tlConstants->mode[2]   = m_pscene != nullptr ? 1 : 0;   // linear light
+        tlConstants->mode[3]   = m_pscene != nullptr ? 1 : 0;   // reversed depth
 
         ID3D11Buffer* constantBuffer = p.m_pcbTL;
         UINT          firstConstant  = 0;

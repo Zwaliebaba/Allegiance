@@ -110,20 +110,20 @@ enum TLMode {
 const int c_maxTLClipPlanes = 2;
 
 struct TransformAndLight {
-    float m_full[4][4];     // model -> the space Device3D clips in (rows)
-    float m_post[4][4];     // that space -> Direct3D clip space (rows)
-    float m_light[4];       // model-space light direction
-    float m_color[4];       // bidirectional light colour
-    float m_colorAlt[4];    // and the colour of the other side
-    float m_global[4];      // global colour, or material diffuse
-    float m_ambient;
-    int   m_mode;           // TLMode
-    int   m_countPlanes;    // extra clip planes beyond the frustum
-    float m_planes[c_maxTLClipPlanes][4];
-    float m_eye[4];         // model-space eye position (per-pixel specular)
-    float m_zrev[4];        // model -> reversed clip-space z (1 at the near plane, 0 at the far), for float depth
-    float m_depth[2];       // reversed depth -> view distance d = m_depth[1] / (m_depth[0] - depth); 0, 0 if not a perspective
-    float lineWidthPixels;  // lines: 0 for one pixel, else the width the geometry shader widens them to
+    float full[4][4];               // model -> the space Device3D clips in (rows)
+    float post[4][4];               // that space -> Direct3D clip space (rows)
+    float light[4];                 // model-space light direction
+    float color[4];                 // bidirectional light colour
+    float colorAlt[4];              // and the colour of the other side
+    float global[4];                // global colour, or material diffuse
+    float ambient;
+    int   mode;                     // TLMode
+    int   planeCount;               // extra clip planes beyond the frustum
+    float planes[c_maxTLClipPlanes][4];
+    float eye[4];                   // model-space eye position (per-pixel specular)
+    float reversedZ[4];             // model -> reversed clip-space z (1 at the near plane, 0 at the far), for float depth
+    float depthToDistance[2];       // reversed depth -> view distance d = depthToDistance[1] / (depthToDistance[0] - depth); 0, 0 if not a perspective
+    float lineWidthPixels;          // lines: 0 for one pixel, else the width the geometry shader widens them to
 };
 
 //////////////////////////////////////////////////////////////////////////////

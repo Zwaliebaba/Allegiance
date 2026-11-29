@@ -584,7 +584,7 @@ public:
 
         for (int row = 0; row < 4; row++) {
             for (int col = 0; col < 4; col++) {
-                tl.m_full[row][col] = matFull[row][col];
+                tl.full[row][col] = matFull[row][col];
             }
         }
 
@@ -632,7 +632,7 @@ public:
                     sum += clip[row][k] * screen[k][col];
                 }
 
-                tl.m_post[row][col] = sum;
+                tl.post[row][col] = sum;
             }
         }
 
@@ -640,20 +640,20 @@ public:
         // Extra clip planes
         //
 
-        tl.m_countPlanes = m_countPlanes - 6 < c_maxTLClipPlanes ? m_countPlanes - 6 : c_maxTLClipPlanes;
+        tl.planeCount = m_countPlanes - 6 < c_maxTLClipPlanes ? m_countPlanes - 6 : c_maxTLClipPlanes;
 
         for (int index = 0; index < c_maxTLClipPlanes; index++) {
-            if (index < tl.m_countPlanes) {
+            if (index < tl.planeCount) {
                 const HVector& plane = m_pplane[6 + index].GetHVector();
-                tl.m_planes[index][0] = plane.x;
-                tl.m_planes[index][1] = plane.y;
-                tl.m_planes[index][2] = plane.z;
-                tl.m_planes[index][3] = plane.w;
+                tl.planes[index][0] = plane.x;
+                tl.planes[index][1] = plane.y;
+                tl.planes[index][2] = plane.z;
+                tl.planes[index][3] = plane.w;
             } else {
-                tl.m_planes[index][0] = 0;
-                tl.m_planes[index][1] = 0;
-                tl.m_planes[index][2] = 0;
-                tl.m_planes[index][3] = 1;
+                tl.planes[index][0] = 0;
+                tl.planes[index][1] = 0;
+                tl.planes[index][2] = 0;
+                tl.planes[index][3] = 1;
             }
         }
 
@@ -662,13 +662,13 @@ public:
         //
 
         for (int index = 0; index < 4; index++) {
-            tl.m_light[index]    = 0;
-            tl.m_color[index]    = 1;
-            tl.m_colorAlt[index] = 1;
-            tl.m_global[index]   = 1;
+            tl.light[index]    = 0;
+            tl.color[index]    = 1;
+            tl.colorAlt[index] = 1;
+            tl.global[index]   = 1;
         }
 
-        tl.m_ambient = m_brightAmbient;
+        tl.ambient = m_brightAmbient;
 
         //
         // Lines: one pixel wide (0), or widened in pixels by the geometry shader
@@ -693,10 +693,10 @@ public:
             double b = m_matPerspective[2][3];
 
             for (int col = 0; col < 4; col++) {
-                tl.m_zrev[col] = (float)((1.0 + a) * matFull[3][col]);
+                tl.reversedZ[col] = (float)((1.0 + a) * matFull[3][col]);
             }
 
-            tl.m_zrev[3] = (float)((1.0 + a) * matFull[3][3] - b);
+            tl.reversedZ[3] = (float)((1.0 + a) * matFull[3][3] - b);
 
             //
             // The other way, for soft particles: depth = (1 + a) - b / d, so
@@ -704,14 +704,14 @@ public:
             // reversed, is the same function of d.)
             //
 
-            tl.m_depth[0] = (float)(1.0 + a);
-            tl.m_depth[1] = (float)b;
+            tl.depthToDistance[0] = (float)(1.0 + a);
+            tl.depthToDistance[1] = (float)b;
         } else {
-            tl.m_depth[0] = 0;
-            tl.m_depth[1] = 0;
+            tl.depthToDistance[0] = 0;
+            tl.depthToDistance[1] = 0;
 
             for (int col = 0; col < 4; col++) {
-                tl.m_zrev[col] = (float)((double)matFull[3][col] - (double)matFull[2][col]);
+                tl.reversedZ[col] = (float)((double)matFull[3][col] - (double)matFull[2][col]);
             }
         }
 
@@ -722,56 +722,56 @@ public:
         {
             Vector eye = GetInverseModelMatrix().Transform(Vector(0, 0, 0));
 
-            tl.m_eye[0] = eye.X();
-            tl.m_eye[1] = eye.Y();
-            tl.m_eye[2] = eye.Z();
-            tl.m_eye[3] = 1;
+            tl.eye[0] = eye.X();
+            tl.eye[1] = eye.Y();
+            tl.eye[2] = eye.Z();
+            tl.eye[3] = 1;
         }
 
         if (!bNormal) {
-            tl.m_mode = TLModeVertexColor;
+            tl.mode = TLModeVertexColor;
             return;
         }
 
         switch (m_shadeMode) {
             case ShadeModeGlobalColor:
-                tl.m_mode      = TLModeGlobalColor;
-                tl.m_global[0] = m_colorGlobal.R();
-                tl.m_global[1] = m_colorGlobal.G();
-                tl.m_global[2] = m_colorGlobal.B();
-                tl.m_global[3] = m_colorGlobal.A();
+                tl.mode      = TLModeGlobalColor;
+                tl.global[0] = m_colorGlobal.R();
+                tl.global[1] = m_colorGlobal.G();
+                tl.global[2] = m_colorGlobal.B();
+                tl.global[3] = m_colorGlobal.A();
                 break;
 
             case ShadeModeFlat:
             case ShadeModeGouraud:
                 UpdateLighting();
 
-                tl.m_light[0] = m_vecLight.X();
-                tl.m_light[1] = m_vecLight.Y();
-                tl.m_light[2] = m_vecLight.Z();
+                tl.light[0] = m_vecLight.X();
+                tl.light[1] = m_vecLight.Y();
+                tl.light[2] = m_vecLight.Z();
 
                 if (m_pmaterial) {
                     Color diffuse  = m_pmaterial->GetDiffuse();
-                    tl.m_mode      = TLModeMaterial;
-                    tl.m_global[0] = diffuse.GetRed();
-                    tl.m_global[1] = diffuse.GetGreen();
-                    tl.m_global[2] = diffuse.GetBlue();
-                    tl.m_global[3] = diffuse.GetAlpha();
+                    tl.mode      = TLModeMaterial;
+                    tl.global[0] = diffuse.GetRed();
+                    tl.global[1] = diffuse.GetGreen();
+                    tl.global[2] = diffuse.GetBlue();
+                    tl.global[3] = diffuse.GetAlpha();
                 } else if (m_bBidirectional) {
-                    tl.m_mode        = TLModeBidirectional;
-                    tl.m_color[0]    = m_color.R();
-                    tl.m_color[1]    = m_color.G();
-                    tl.m_color[2]    = m_color.B();
-                    tl.m_colorAlt[0] = m_colorAlt.R();
-                    tl.m_colorAlt[1] = m_colorAlt.G();
-                    tl.m_colorAlt[2] = m_colorAlt.B();
+                    tl.mode        = TLModeBidirectional;
+                    tl.color[0]    = m_color.R();
+                    tl.color[1]    = m_color.G();
+                    tl.color[2]    = m_color.B();
+                    tl.colorAlt[0] = m_colorAlt.R();
+                    tl.colorAlt[1] = m_colorAlt.G();
+                    tl.colorAlt[2] = m_colorAlt.B();
                 } else {
-                    tl.m_mode = TLModeDirectional;
+                    tl.mode = TLModeDirectional;
                 }
                 break;
 
             default:
-                tl.m_mode = TLModeWhite;
+                tl.mode = TLModeWhite;
                 break;
         }
     }
