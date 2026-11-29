@@ -232,9 +232,9 @@ void Write(IMDLBinaryFile* pmdlFile, bool value);
 std::string GetFunctionName(bool value);
 
 // std::string's associated namespace is std, so lookup at instantiation does not find these either
-std::string GetString(int indent, const std::string& str);
-void Write(IMDLBinaryFile* pmdlFile, const std::string& value);
-std::string GetFunctionName(const std::string& value);
+std::string GetString(int _indent, const std::string& _value);
+void Write(IMDLBinaryFile* _file, const std::string& _value);
+std::string GetFunctionName(const std::string& _value);
 
 template<class Type>
 inline std::string ValueGetString(int indent, const Type& value) { return GetString(indent, value); }
