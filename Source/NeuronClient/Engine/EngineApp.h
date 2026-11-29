@@ -14,12 +14,6 @@ private:
     TRef<IPopupContainer>  m_ppopupContainer;
     TRef<MouseInputStream> m_pmouse;
 
-    void ParseCommandLine(
-        const ZString& strCommandLine,
-        bool& bSoftwareOnly,
-        bool& bPrimaryOnly
-    );
-
 public:
     //
     // EngineApp methods

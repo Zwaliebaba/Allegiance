@@ -196,7 +196,7 @@ public:
         // batch got (stdout is a pipe under MSBuild, hence fully buffered).
         setvbuf(stdout, nullptr, _IONBF, 0);
 
-        if (FAILED(EffectApp::Initialize(strCommandLine + " -software")))
+        if (FAILED(EffectApp::Initialize(strCommandLine)))
             Fail("engine initialization failed");
 
         GetModeler()->SetSite(new ModelerSiteImpl());

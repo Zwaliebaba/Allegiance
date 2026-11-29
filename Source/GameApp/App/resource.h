@@ -96,9 +96,6 @@
 #define ID_OPTIONS_SHORTSCANONLY        40034
 #define ID_VIEWPOINT_CHASE              40060
 #define ID_OPTIONS_COLLISIONDETECTION   40061
-#define ID_GRAPHICS_FILTER              40100
-#define ID_GRAPHICS_DITHER              40101
-#define ID_GRAPHICS_PERSPECTIVE         40102
 #define IDC_AltoTrek                    -1
 #define IDC_STATIC                      -1
 

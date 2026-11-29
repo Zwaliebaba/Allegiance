@@ -191,10 +191,6 @@ public:
         bool bStartTraining   = false;
         bool bMovies          = true;
         bool bSingleInstance  = true;
-        bool bSoftware        = false;
-        bool bHardware        = false;
-        bool bPrimary         = false;
-        bool bSecondary       = false;
         ZString strMap;
 
         PCC pcc = strCommandLine.c_str();
@@ -209,14 +205,6 @@ public:
                     bStartTraining = true;
                     bLogonDialog = false;
                     bMovies = false;
-                } else if (str == "software") {
-                    bSoftware = true;
-                } else if (str == "hardware") {
-                    bHardware = true;
-                } else if (str == "primary") {
-                    bPrimary = true;
-                } else if (str == "secondary") {
-                    bSecondary = true;
                 } else if (str == "nooutput") {
                     g_bOutput = false;
                 } else if (str == "quickstart") {
@@ -295,11 +283,7 @@ public:
             TrekWindow::Create(
                 this, 
                 strCommandLine, 
-                bMovies,
-                bSoftware,
-                bHardware,
-                bPrimary,
-                bSecondary
+                bMovies
             );
 
         if (!pwindow->IsValid()) {

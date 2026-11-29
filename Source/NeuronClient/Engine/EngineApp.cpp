@@ -15,19 +15,10 @@ HRESULT EngineApp::Initialize(const ZString& strCommandLine)
     Pane::Initialize();
 
     //
-    // Parse the command line for device options
-    //
-
-    bool bSoftwareOnly;
-    bool bPrimaryOnly;
-
-    ParseCommandLine(strCommandLine, bSoftwareOnly, bPrimaryOnly);
-
-    //
     // Create the engine
     //
 
-    m_pengine = CreateEngine(!bSoftwareOnly, !bPrimaryOnly);
+    m_pengine = CreateEngine();
 
     if (!m_pengine->IsValid()) {
         return E_FAIL;
@@ -59,31 +50,6 @@ void EngineApp::Terminate()
     m_pengine = nullptr;
 
     Win32App::Terminate();
-}
-
-void EngineApp::ParseCommandLine(
-    const ZString& strCommandLine,
-    bool& bSoftwareOnly,
-    bool& bPrimaryOnly
-) {
-    bPrimaryOnly     = false;
-    bSoftwareOnly    = false;
-
-    PCC pcc = strCommandLine.c_str();
-    CommandLineToken token(pcc, (int)strCommandLine.size());
-
-    while (token.MoreTokens()) {
-        ZString str;
-        if (token.IsMinus(str)) {
-            if (str == "primary") {
-                bPrimaryOnly = true;
-            } else if (str == "software") {
-                bSoftwareOnly = true;
-            }
-        } else {
-            token.IsString(str);
-        }
-    }
 }
 
 void EngineApp::SetMouse(MouseInputStream* pmouse)
