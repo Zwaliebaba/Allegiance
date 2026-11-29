@@ -260,11 +260,9 @@ CFSMission::~CFSMission()
   //
   // free all container elements
   //
-  for (std::vector<CFSCluster*>::iterator i(m_pFSClusters.begin()); i != m_pFSClusters.end(); ++i)
-    delete static_cast<CFSCluster*>(*i);
-
-  for (std::vector<CFSSide*>::iterator _i(m_pFSSides.begin()); _i != m_pFSSides.end(); ++_i)
-    delete static_cast<CFSSide*>(*_i);
+  // Here, not with the members: each unlinks itself from an IGC object the mission still holds
+  m_pFSClusters.clear();
+  m_pFSSides.clear();
 
   if(m_pttbmNewSetting)
     delete[] m_pttbmNewSetting;
@@ -310,8 +308,7 @@ CFSMission::~CFSMission()
       PostThreadMessage(g.idReceiveThread, WM_QUIT, 0, 0);
 
   // kill any pending ballots
-  while (!m_ballots.IsEmpty())
-    delete m_ballots.PopFront();
+  m_ballots.clear();
 }
 
 
@@ -1058,9 +1055,9 @@ bool CFSMission::IsInvited(CFSPlayer * pPlayer)
 {
     assert(RequiresInvitation());
 
-    for (std::vector<CFSSide*>::iterator _i(m_pFSSides.begin()); _i != m_pFSSides.end(); ++_i)
+    for (const std::unique_ptr<CFSSide>& side : m_pFSSides)
     {
-      if(static_cast<CFSSide*>(*_i)->IsInvited(pPlayer))
+      if(side->IsInvited(pPlayer))
         return true;
     }
     return false;
@@ -1071,9 +1068,9 @@ bool CFSMission::IsInvited(CFSPlayer * pPlayer)
  * AddBallot
  *-------------------------------------------------------------------------
  */
-void CFSMission::AddBallot(Ballot * pBallot)
+void CFSMission::AddBallot(std::unique_ptr<Ballot> _ballot)
 {
-  m_ballots.PushEnd(pBallot);
+  m_ballots.push_back(std::move(_ballot));
 }
 
 
@@ -1083,11 +1080,11 @@ void CFSMission::AddBallot(Ballot * pBallot)
  */
 void CFSMission::TallyVote(CFSPlayer* pfsPlayer, BallotID ballotID, bool bVote)
 {
-  for (BallotList::Iterator iter(m_ballots); !iter.End(); iter.Next())
+  for (const std::unique_ptr<Ballot>& ballot : m_ballots)
   {
-    if (iter.Value()->GetBallotID() == ballotID)
+    if (ballot->GetBallotID() == ballotID)
     {
-      iter.Value()->CastVote(pfsPlayer, bVote);
+      ballot->CastVote(pfsPlayer, bVote);
       break;
     }
   }
@@ -2311,13 +2308,13 @@ void CFSMission::DoTick(Time timeNow)
         }
     }
 
-    // update any pending ballots
-    for (BallotList::Iterator iter(m_ballots); !iter.End();)
+    // update any pending ballots, freeing each that is done (they were unlinked and leaked before)
+    for (BallotList::iterator iter = m_ballots.begin(); iter != m_ballots.end();)
     {
-      if (iter.Value()->Update(timeNow))
-        iter.Remove();
+      if ((*iter)->Update(timeNow))
+        iter = m_ballots.erase(iter);
       else
-        iter.Next();
+        ++iter;
     }
 }
 
@@ -2816,8 +2813,7 @@ void CFSMission::ProcessGameOver()
   Vacate();
 
   // kill any pending votes
-  while (!m_ballots.IsEmpty())
-    delete m_ballots.PopFront();
+  m_ballots.clear();
 
   /*GetSite()->SendChatf(NULL, CHAT_EVERYONE, NA,
                        NA, "The game is over. %s are victorious!.",
@@ -3901,10 +3897,7 @@ void CFSMission::VacateStation(IstationIGC * pstation)
  */
 void CFSMission::AddJoinRequest(CFSPlayer * pfsPlayer, IsideIGC * pside)
 {
-  JoinRequest * pjr = new JoinRequest;
-  pjr->pfsPlayer    = pfsPlayer;
-  pjr->pSide        = pside;
-  m_listJoinReq.last(pjr);
+  m_listJoinReq.last(JoinRequest{ pfsPlayer, pside });
 
   // must go through the lobby to change missions
   assert(pfsPlayer->GetMission() == this); 
@@ -3951,12 +3944,11 @@ bool CFSMission::RejectSideJoinRequests(IsideIGC * pSide)
   {
     plinkNext = plinkJR->next();
 
-    JoinRequest * pjr = plinkJR->data();
-    if (pjr->pSide == pSide)
+    JoinRequest request = plinkJR->data();
+    if (request.pSide == pSide)
     {
-      NotifyPlayerBoot(pjr->pfsPlayer, pjr->pSide);
+      NotifyPlayerBoot(request.pfsPlayer, request.pSide);
       delete plinkJR;
-      delete pjr;
       fAny = true;
     }
   }
@@ -3986,15 +3978,14 @@ bool CFSMission::RemoveJoinRequest(CFSPlayer * pfsPlayer, IsideIGC * psideDest)
   {
     plinkNext = plinkJR->next();
 
-    JoinRequest * pjr = plinkJR->data();
-    if (pjr->pfsPlayer == pfsPlayer || !pfsPlayer)
+    JoinRequest request = plinkJR->data();
+    if (request.pfsPlayer == pfsPlayer || !pfsPlayer)
     {
       // Let's tell everyone that the request is gone if the player isn't going to a team
       if (!psideDest)
-        NotifyPlayerBoot(pjr->pfsPlayer, pjr->pSide);
+        NotifyPlayerBoot(request.pfsPlayer, request.pSide);
 
       delete plinkJR;
-      delete pjr;
       fAny = true;
     }
   }
@@ -4028,14 +4019,13 @@ void CFSMission::SetAutoAccept(IsideIGC * pside, bool fAccept)
     {
       plinkNext = plinkJR->next();
 
-      JoinRequest * pjr = plinkJR->data();
-      if (pjr->pSide == pside || !pside)
+      JoinRequest request = plinkJR->data();
+      if (request.pSide == pside || !pside)
       {
         delete plinkJR;
         // If anyone has more than one request in, then they'll get more than one side change.
         // That shouldn't happen.
-        CFSPlayer* pfsPlayer = pjr->pfsPlayer;
-        delete pjr;
+        CFSPlayer* pfsPlayer = request.pfsPlayer;
         
         if (pside)
         {
@@ -4404,9 +4394,7 @@ void CFSMission::CheckForSideAllReady(IsideIGC * pside)
  */
 void CFSMission::CreateCluster(IclusterIGC * pIclusterIGC)
 {
-  CFSCluster * pCFSCluster = new CFSCluster(pIclusterIGC);
-
-  m_pFSClusters.push_back(pCFSCluster);
+  m_pFSClusters.push_back(std::make_unique<CFSCluster>(pIclusterIGC));
 }
 
 
@@ -4422,11 +4410,10 @@ void CFSMission::DeleteCluster(IclusterIGC * pIclusterIGC)
 
   if (pFSCluster)
   {
-    std::vector<CFSCluster*>::iterator i = std::find(m_pFSClusters.begin(), m_pFSClusters.end(), pFSCluster);
+    auto i = std::find_if(m_pFSClusters.begin(), m_pFSClusters.end(),
+                          [pFSCluster](const std::unique_ptr<CFSCluster>& _cluster) { return _cluster.get() == pFSCluster; });
 
     assert(i != m_pFSClusters.end()); // assert that we found the pointer to delete
-    
-    delete static_cast<CFSCluster*>(*i);
 
     m_pFSClusters.erase(i);
   }
@@ -4442,9 +4429,7 @@ void CFSMission::DeleteCluster(IclusterIGC * pIclusterIGC)
  */
 void CFSMission::CreateSide(IsideIGC * pIsideIGC)
 {
-  CFSSide * pCFSSide = new CFSSide(pIsideIGC, this);
-  
-  m_pFSSides.push_back(pCFSSide);
+  m_pFSSides.push_back(std::make_unique<CFSSide>(pIsideIGC, this));
 }
 
 
@@ -4460,11 +4445,10 @@ void CFSMission::DeleteSide(IsideIGC * pIsideIGC)
 
   if (pFSSide)
   {
-    std::vector<CFSSide*>::iterator i = std::find(m_pFSSides.begin(), m_pFSSides.end(), pFSSide);
+    auto i = std::find_if(m_pFSSides.begin(), m_pFSSides.end(),
+                          [pFSSide](const std::unique_ptr<CFSSide>& _side) { return _side.get() == pFSSide; });
 
     assert(i != m_pFSSides.end()); // assert that we found the pointer to delete
-
-    delete (CFSSide*)(*i);
 
     m_pFSSides.erase(i);
   }
@@ -4797,7 +4781,7 @@ void OfferDrawBallot::OnPassed()
   Ballot::OnPassed();
   m_pmission->GetSite()->SendChat(nullptr, m_chattarget, m_groupID, NA, 
       "A draw is being offered to the other teams.", c_cidNone, NA, NA, nullptr, true);
-  m_pmission->AddBallot(new AcceptDrawBallot(m_pfside));
+  m_pmission->AddBallot(std::make_unique<AcceptDrawBallot>(m_pfside));
 }
 
 // a ballot used when one team offers a draw

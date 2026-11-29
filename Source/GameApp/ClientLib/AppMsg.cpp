@@ -3289,8 +3289,7 @@ HRESULT BaseClient::HandleMsg(FEDMESSAGE* pfm,
             }
 
             m_pClientEventSource->OnDelMission(pMission);
-            m_mapMissions.Remove(pfmMissionGone->dwCookie);
-            delete pMission;
+            m_mapMissions.Remove(pfmMissionGone->dwCookie);  // and frees it
         }
         break;
 

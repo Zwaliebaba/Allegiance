@@ -14,27 +14,9 @@
 CollisionQueue::CollisionQueue(void)
 :
     m_nCollisions(0),
-    m_maxCollisions(c_maxHitTests * 20),  //? best guess
-    m_fDelete(true)
+    m_maxCollisions(c_maxHitTests * 20)  //? best guess
 {
-    m_pCollisions = new CollisionEntry [m_maxCollisions];
-    assert (m_pCollisions);
-}
-
-CollisionQueue::CollisionQueue(int              maxCollisions,
-                               CollisionEntry*  pCollisions)
-:
-    m_nCollisions(0),
-    m_pCollisions(pCollisions),
-    m_maxCollisions(maxCollisions),
-    m_fDelete(false)
-{
-}
-
-CollisionQueue::~CollisionQueue(void)
-{
-    if (m_fDelete)
-        delete [] m_pCollisions;
+    m_entries = std::make_unique<CollisionEntry[]>(m_maxCollisions);
 }
 
 void    CollisionQueue::sort(int    start)
@@ -43,13 +25,13 @@ void    CollisionQueue::sort(int    start)
     {
         if (start == 0)
         {
-            CollisionEntry::longSort(m_pCollisions,
-                                     &m_pCollisions[m_nCollisions - 1]);
+            CollisionEntry::longSort(m_entries.get(),
+                                     &m_entries[m_nCollisions - 1]);
         }
         else
         {
-            CollisionEntry::shortSort(&m_pCollisions[start],
-                                      &m_pCollisions[m_nCollisions - 1]);
+            CollisionEntry::shortSort(&m_entries[start],
+                                      &m_entries[m_nCollisions - 1]);
         }
     }
 }
@@ -78,11 +60,11 @@ void    CollisionQueue::flush(int       n,
         pHitTest2->SetDeadF(true);
     }
 
-    float   t = m_pCollisions[n - 1].m_tCollision;
+    float   t = m_entries[n - 1].m_tCollision;
     int dest = n;
     for (int source = n; (source < m_nCollisions); source++)
     {
-        CollisionEntry* pentrySource = &m_pCollisions[source];
+        CollisionEntry* pentrySource = &m_entries[source];
 
         if (pentrySource->m_pHitTest1->GetDeadF() || pentrySource->m_pHitTest2->GetDeadF())
         {
@@ -94,7 +76,7 @@ void    CollisionQueue::flush(int       n,
         }
         else
         {
-            CollisionEntry* pentryDest = &m_pCollisions[dest++];
+            CollisionEntry* pentryDest = &m_entries[dest++];
 
             pentryDest->m_pHitTest1  = pentrySource->m_pHitTest1;
             pentryDest->m_pHitTest2  = pentrySource->m_pHitTest2;
@@ -126,7 +108,7 @@ void    CollisionQueue::purge(void)
     int i = m_nCollisions;
     while (--i >= 0)
     {
-        CollisionEntry* pentry = &m_pCollisions[i];
+        CollisionEntry* pentry = &m_entries[i];
 
         pentry->m_pHitTest1->Release();
         pentry->m_pHitTest2->Release();
@@ -150,16 +132,14 @@ void    CollisionQueue::addCollision(float          tCollision,
         m_maxCollisions = (m_maxCollisions << 1);
         debugf("Extending collision queue from %d to %d entries\n", m_nCollisions, m_maxCollisions);
 
-        CollisionEntry* p = new CollisionEntry[m_maxCollisions];
-        assert (p);
-        
+        std::unique_ptr<CollisionEntry[]> grown = std::make_unique<CollisionEntry[]>(m_maxCollisions);
+
         for (int i = 0; (i < m_nCollisions); i++)
         {
-            p[i] = m_pCollisions[i];
+            grown[i] = m_entries[i];
         }
 
-        delete [] m_pCollisions;
-        m_pCollisions = p;
+        m_entries = std::move(grown);
     }
 
     assert (m_nCollisions < m_maxCollisions);
@@ -170,7 +150,7 @@ void    CollisionQueue::addCollision(float          tCollision,
     pHitTest1->AddRef();
     pHitTest2->AddRef();
 
-    CollisionEntry* pentry = &m_pCollisions[m_nCollisions++];
+    CollisionEntry* pentry = &m_entries[m_nCollisions++];
 
     pentry->m_tCollision = tCollision;
 

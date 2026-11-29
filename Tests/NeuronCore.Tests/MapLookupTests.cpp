@@ -122,5 +122,39 @@ namespace MapLookupTests
 
       list.GetChangedEvent()->RemoveSink(counter);
     }
+
+    TEST_METHOD(AnOwningListGivesOutItsPointersAndFreesOnRemove)
+    {
+      // Counts the live values, as the client's side and mission infos would be counted
+      struct Tracked
+      {
+        int& liveCount;
+        explicit Tracked(int& _liveCount) : liveCount(_liveCount) { liveCount++; }
+        ~Tracked() { liveCount--; }
+      };
+
+      int liveCount = 0;
+      {
+        TMapListWrapper<int, std::unique_ptr<Tracked>> list;
+        auto first = std::make_unique<Tracked>(liveCount);
+        Tracked* firstView = first.get();
+        list.Set(1, std::move(first));
+        list.Set(2, std::make_unique<Tracked>(liveCount));
+        Assert::AreEqual(2, liveCount);
+
+        Tracked* found = nullptr;
+        Assert::IsTrue(list.Find(1, found));
+        Assert::IsTrue(found == firstView);
+        Assert::IsTrue(list.GetItem(1) == firstView);
+        Assert::AreEqual(1, list.GetIndex(firstView));
+
+        list.Remove(1);
+        Assert::AreEqual(1, liveCount);
+
+        list.Set(2, std::make_unique<Tracked>(liveCount));  // replacing frees the old value
+        Assert::AreEqual(1, liveCount);
+      }
+      Assert::AreEqual(0, liveCount);
+    }
   };
 }

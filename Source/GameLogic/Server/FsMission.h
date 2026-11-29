@@ -37,8 +37,8 @@ struct JoinRequest
   IsideIGC *  pSide;
 };
 
-typedef Slist_utl<JoinRequest*> ListJoinReq;
-typedef Slink_utl<JoinRequest*> LinkJoinReq;
+typedef Slist_utl<JoinRequest> ListJoinReq;  // the requests themselves, so unlinking one frees it
+typedef Slink_utl<JoinRequest> LinkJoinReq;
 
 class IMissionSite : IObject
 {
@@ -145,7 +145,9 @@ protected:
   bool m_bCanceled;
 };
 
-typedef TList<Ballot*> BallotList;
+// A ballot's outcome may add another (an offer of a draw adds the vote to accept it) while the list is
+// walked, which a std::list allows
+typedef std::list<std::unique_ptr<Ballot>> BallotList;
 
 // a ballot used when a player suggests resigning
 class ResignBallot : public Ballot
@@ -309,16 +311,8 @@ public:
   void                  DoTick(Time timeNow);
   void                  CreateCluster(IclusterIGC * pIclusterIGC);
   void                  DeleteCluster(IclusterIGC * pIclusterIGC);
-  const std::vector<CFSCluster*> * GetFSClusters() 
-  { 
-    return &m_pFSClusters;
-  }
   void                  CreateSide(IsideIGC * pIsideIGC);
   void                  DeleteSide(IsideIGC * pIsideIGC);
-  const std::vector<CFSSide*> * GetFSSides() 
-  { 
-    return &m_pFSSides;
-  }
   CFMGroup *            GetGroupRealSides() 
   {
     return m_pgrpSidesReal;
@@ -388,7 +382,7 @@ public:
     SetLobbyIsDirty();
   }
 
-  void                  AddBallot(Ballot * pBallot);
+  void                  AddBallot(std::unique_ptr<Ballot> _ballot);
   void                  TallyVote(CFSPlayer* pfsPlayer, BallotID ballotID, bool bVote);
 
   void                  MakeOverrideTechBits(); // alloc memory for overriding tech bits as needed
@@ -431,8 +425,8 @@ private:
 
   IIgcSite*             m_psiteIGC;
 
-  std::vector<CFSSide*> m_pFSSides;  // choosing vector for O(1) access by index
-  std::vector<CFSCluster*> m_pFSClusters;  // choosing vector for O(1) access by index
+  std::vector<std::unique_ptr<CFSSide>> m_pFSSides;  // choosing vector for O(1) access by index
+  std::vector<std::unique_ptr<CFSCluster>> m_pFSClusters;  // choosing vector for O(1) access by index
   CFMGroup *            m_pgrpSidesReal; // includes all sides EXCEPT the lobby side
   CFMGroup *            m_pgrpMission;   // includes everyone in this mission, including lobby side
   Time                  m_timeLastLobbyMissionInfo;

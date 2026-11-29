@@ -433,7 +433,7 @@ class MissionInfo
 protected: 
  
     std::unique_ptr<FMD_S_MISSIONDEF> m_pfmMissionDef;
-    TMapListWrapper<SideID, SideInfo*> m_mapSideInfo;
+    TMapListWrapper<SideID, std::unique_ptr<SideInfo>> m_mapSideInfo;
     SideInfo m_sideLobby;
     int m_nNumPlayers;
     std::string m_strGameDetailsFiles;
@@ -444,7 +444,6 @@ protected:
 
 public:
     MissionInfo(DWORD dwCookie);
-    ~MissionInfo();
 
     // Operations
     void            Update(FMD_S_MISSIONDEF* pfmMissionDef);
@@ -628,6 +627,9 @@ private:
     // tech advancement
     std::map<StationID, TRef<BucketStatusArray> > m_mapBucketStatusArray;
 
+    // the lobby's missions, by cookie
+    TMapListWrapper<DWORD, std::unique_ptr<MissionInfo>> m_mapMissions;
+
     // where OnSessionFound puts the servers found, while FindStandaloneServersByName runs
     std::vector<TRef<LANServerInfo> >* m_plistFindServerResults;
 
@@ -700,8 +702,7 @@ public: //todo: make protected
     Time                m_lastUpdate;
     Time                m_now;
 
-    // missions
-    TMapListWrapper<DWORD, MissionInfo*> m_mapMissions;
+    // the missions map's list (the map is declared before it, so outlives it)
     TRef<ListDelegate> m_plistMissions;
 
     // players

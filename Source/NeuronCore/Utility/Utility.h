@@ -1139,7 +1139,7 @@ class   KDnode
         float       m_pivotValue;
 
         KDnode*     m_parent;
-        KDnode*     m_children[2];
+        std::unique_ptr<KDnode> m_children[2];
 
         void        allocHitTestsEndpoints(int   n);
 
@@ -1147,6 +1147,7 @@ class   KDnode
         int         m_maxHitTests;
         HitTest**   m_ppHitTests;
         Endpoint**  m_ppEndpoints[c_nAxes];
+        std::unique_ptr<void*[]> m_storage;     // one block: m_ppHitTests, then each axis's m_ppEndpoints
 };
 
 class   KDroot : public KDnode
@@ -1189,9 +1190,6 @@ class   CollisionQueue
 {
     public:
         CollisionQueue(void);
-        CollisionQueue(int              m_maxCollisions,
-                       CollisionEntry*  pCollisions);
-        ~CollisionQueue(void);
 
         inline int     n(void) const
         {
@@ -1200,7 +1198,7 @@ class   CollisionQueue
 
         inline CollisionEntry& operator [] (int i)
         {
-            return m_pCollisions[i];
+            return m_entries[i];
         }
 
         void    sort(int                    start);
@@ -1216,9 +1214,8 @@ class   CollisionQueue
 
     private:
         int             m_nCollisions;
-        CollisionEntry* m_pCollisions;
+        std::unique_ptr<CollisionEntry[]> m_entries;
         int             m_maxCollisions;
-        bool            m_fDelete;
 };
 
 class UTL

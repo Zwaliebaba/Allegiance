@@ -27,11 +27,6 @@ class CtreasureSetIGC : public ItreasureSetIGC
         {
         }
 
-        ~CtreasureSetIGC(void)
-        {
-            delete [] (char*)m_data;
-        }
-
     // IbaseIGC
         HRESULT         Initialize(ImissionIGC* pMission, Time now, const void* data, int dataSize) override;
         void            Terminate(void) override
@@ -73,11 +68,10 @@ class CtreasureSetIGC : public ItreasureSetIGC
 
                 m_maxTreasureData += c_increment;
 
-                DataTreasureSetIGC*    newData = (DataTreasureSetIGC*)(new char [newSize]);
-                memcpy(newData, m_data, oldSize);
-                delete [] (char*)m_data;
-
-                m_data = newData;
+                std::unique_ptr<char[]> grown = std::make_unique<char[]>(newSize);
+                memcpy(grown.get(), m_data, oldSize);
+                m_storage = std::move(grown);
+                m_data = (DataTreasureSetIGC*)m_storage.get();
             }
 
             TreasureData*   ptd = m_data->treasureData0() + m_data->nTreasureData;
@@ -112,7 +106,8 @@ class CtreasureSetIGC : public ItreasureSetIGC
 
     private:
         ImissionIGC*            m_pMission;
-        DataTreasureSetIGC*     m_data;
+        DataTreasureSetIGC*     m_data;         // a view of m_storage
+        std::unique_ptr<char[]> m_storage;      // the set and room for m_maxTreasureData treasures
         short                   m_totalTreasureChance;
         short                   m_maxTreasureData;
 };

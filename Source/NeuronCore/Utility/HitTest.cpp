@@ -301,6 +301,18 @@ class   SingleHull
                                        sizeof(ConvexVertex*) * (nAdjacencies + nVertices)]);
         }
 
+        // The block came from ::new char[], so it goes back through operator delete[], not the delete a
+        // delete-expression would otherwise call; the second form is the one a throwing constructor calls
+        void operator delete(void* _block)
+        {
+            ::operator delete[](_block);
+        }
+
+        void operator delete(void* _block, int, int)
+        {
+            ::operator delete[](_block);
+        }
+
         const ConvexVertex*   GetExtremeVertex(const Vector& direction) const
         {
             return m_pcvExtremes[((direction.x < 0.0) ? 0 : 1) +
@@ -406,6 +418,18 @@ class   MultiHull : public MultiHullBase
                                        sizeof(SingleHull*) * nHulls]);
         }
 
+        // The block came from ::new char[], so it goes back through operator delete[], not the delete a
+        // delete-expression would otherwise call; the second form is the one a throwing constructor calls
+        void operator delete(void* _block)
+        {
+            ::operator delete[](_block);
+        }
+
+        void operator delete(void* _block, int)
+        {
+            ::operator delete[](_block);
+        }
+
         int             GetNhulls(void) const
         {
             return m_nHulls;
@@ -451,6 +475,18 @@ class   BoundingHull : public HitTest
         {
             return (void*)(::new char [size +
                                        sizeof(ConvexVertex*) * pMultiHull->GetNhulls()]);
+        }
+
+        // The block came from ::new char[], so it goes back through operator delete[], not the delete a
+        // delete-expression would otherwise call; the second form is the one a throwing constructor calls
+        void operator delete(void* _block)
+        {
+            ::operator delete[](_block);
+        }
+
+        void operator delete(void* _block, const MultiHull*)
+        {
+            ::operator delete[](_block);
         }
 
         void    UpdateStaticBB(void) override

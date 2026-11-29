@@ -56,8 +56,8 @@ void    KDroot::addHitTest(HitTest*   pHitTest)
 
         //Double the existing space
         int n = m_maxHitTests << 1;
-        void**  v = new void* [n * (1 + 2 * c_nAxes)];
-        assert (v);
+        std::unique_ptr<void*[]> grown = std::make_unique_for_overwrite<void*[]>(n * (1 + 2 * c_nAxes));
+        void**  v = grown.get();
 
         m_maxHitTests = n;
         for (int i = 0; (i < c_nAxes); i++)
@@ -76,9 +76,10 @@ void    KDroot::addHitTest(HitTest*   pHitTest)
 
             for (int i = 0; (i < m_nHitTests); i++)
                 m_ppHitTests[i] = ppOldHitTests[i];
-
-            delete ppOldHitTests;
         }
+
+        // The old block (freed by a scalar delete of an array before) only now: the copies read from it
+        m_storage = std::move(grown);
     }
     assert (m_nHitTests < m_maxHitTests);
 

@@ -3147,12 +3147,12 @@ HRESULT FedSrvSiteBase::OnAppMessage(FedMessaging * pthis, CFMConnection & cnxnF
           {
               if (pfmChat->cbMessage > strlen("#resign") && _strnicmp(FM_VAR_REF(pfmChat, Message), "#resign", strlen("#resign")) == 0)
               {
-                pfsMission->AddBallot(new ResignBallot(pfsPlayer));
+                pfsMission->AddBallot(std::make_unique<ResignBallot>(pfsPlayer));
                 bForward = false;
               }
               else if (pfmChat->cbMessage > strlen("#draw") && _strnicmp(FM_VAR_REF(pfmChat, Message), "#draw", strlen("#draw")) == 0)
               {
-                pfsMission->AddBallot(new OfferDrawBallot(pfsPlayer));
+                pfsMission->AddBallot(std::make_unique<OfferDrawBallot>(pfsPlayer));
                 bForward = false;
               }
           }
