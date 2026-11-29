@@ -1347,6 +1347,15 @@ The restructure added tests for the other four libraries:
   counting only, truncation, the case-insensitive form).
 - GameCommon: IGC's object type bits, which cluster warning a side's assets raise (and that
   invulnerable stations ignore bombers and transports), and `solveForImpact`, the lead a shot needs.
+  And object lifetime (`LifetimeTests.cpp`): a mission built as the server builds one (the static
+  core, sides, `GenerateMission`'s sectors, stations, asteroids and alephs, a ship with a weapon and a
+  missile from it at a station, and a second ship with a damage track left for the mission's own
+  teardown to move out), torn down, and every object the test held released, each of which must be
+  its last reference. No instrumentation is needed: `Release` returns the count left. It needs built
+  art, since the core's hull types load their `.cvh` collision hulls, which only the art build makes,
+  so CI runs it in the art job against `out/Artwork` (passed in `ALLEGIANCE_TEST_ART`), in Debug with
+  its assertions, and the build and ASan jobs leave it out. Not yet under ASan: that would need the
+  ASan job to build or fetch the art too.
 - GameLogic: the server event table, which is edited by hand since AGC's XML went: IDs and names
   unique, every `%Name%` closed, every `%.Field%` one the log knows.
 - GameApp: the chat and name censor, including text with characters above 0x7F, which used to index

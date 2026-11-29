@@ -2,11 +2,14 @@
 # vstest.console run and writes a summary of the results.
 #
 #   pwsh Tools/ci/unit-tests.ps1 -Dll out/bin/x64/Debug/NeuronCore.Tests.dll,out/bin/x64/Debug/GameApp.Tests.dll -Out out/logs -Label Debug
+#
+# -Filter is a vstest /TestCaseFilter expression, e.g. "FullyQualifiedName!~LifetimeTests"
 
 param(
     [Parameter(Mandatory)] [string[]] $Dll,
     [Parameter(Mandatory)] [string] $Out,
-    [string] $Label = ''
+    [string] $Label = '',
+    [string] $Filter = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,7 +29,8 @@ if (-not (Test-Path $vstest)) { throw "vstest.console.exe not found at $vstest" 
 Write-Host "vstest: $vstest"
 
 $trx = "unit-tests$(if ($Label) { "-$Label" }).trx"
-& $vstest @Dll /Platform:x64 "/logger:trx;LogFileName=$trx" "/logger:console;verbosity=normal" "/ResultsDirectory:$Out"
+$filterArg = @(if ($Filter) { "/TestCaseFilter:$Filter" })
+& $vstest @Dll /Platform:x64 @filterArg "/logger:trx;LogFileName=$trx" "/logger:console;verbosity=normal" "/ResultsDirectory:$Out"
 $code = $LASTEXITCODE
 
 # The summary: counts, and each failed test with its message
@@ -45,5 +49,12 @@ if (Test-Path $trxPath) {
 }
 $md -join "`n" | Write-Host
 if ($env:GITHUB_STEP_SUMMARY) { ($md -join "`n") | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8 }
+
+# A test that did not run counts as a failure: vstest reports a test whose host died (a __debugbreak, a
+# stack overflow) as NotExecuted and can still exit 0
+if ($code -eq 0 -and (Test-Path $trxPath)) {
+    $notRun = @(Select-Xml -Xml $x -XPath '//t:UnitTestResult[@outcome="NotExecuted" or @outcome="Aborted"]' -Namespace $ns)
+    if ($notRun.Count) { Write-Host "$($notRun.Count) test(s) did not run"; $code = 1 }
+}
 
 exit $code
