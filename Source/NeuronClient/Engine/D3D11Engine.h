@@ -170,7 +170,7 @@ struct D3D11Stats {
     int readbacks;        // render target copied back to CPU pixels
     int textureUploads;   // texture cache refreshes
     int draws2D;
-    int m_draws3D;
+    int draws3D;
     int m_scenes;           // 3D layers drawn through an HDR scene target
 
     //

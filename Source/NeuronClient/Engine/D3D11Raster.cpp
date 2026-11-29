@@ -2184,7 +2184,7 @@ public:
 
         ApplyState(pdevice, bPoints);
         Draw(pdevice, topology, pvertex, sizeof(VertexScreen), vcount, pindex, pindex != nullptr ? icount : 0);
-        g_d3d11Stats.m_draws3D++;
+        g_d3d11Stats.draws3D++;
     }
 
     void DrawTriangles(const VertexScreen* pvertex, int vcount, const MeshIndex* pindex, int icount) override
@@ -2383,7 +2383,7 @@ public:
         pcontext->RSSetState(p.m_prasterTL[isWideLine ? 0 : cull]);
 
         Draw(pdevice, topology, pvertex, stride, vcount, pindex, _indexCount, _resident);
-        g_d3d11Stats.m_draws3D++;
+        g_d3d11Stats.draws3D++;
 
         if (isWideLine) {
             pcontext->GSSetShader(nullptr, nullptr, 0);
