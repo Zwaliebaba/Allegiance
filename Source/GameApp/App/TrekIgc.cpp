@@ -582,7 +582,7 @@ private:
     };
 
     TList<RegisteredModelPointSoundSource*> m_listRegisteredSources;
-    TList<TRef<ISoundInstance> > m_listHitSounds;
+    std::deque<TRef<ISoundInstance> > m_listHitSounds;
 
 public:
 
@@ -603,11 +603,13 @@ public:
     virtual void AddHitSound(TRef<ISoundInstance> psound)
     {
         const int nMaxHitSounds = 3;
-        m_listHitSounds.PushFront(psound);
+        m_listHitSounds.push_front(psound);
 
-        if (m_listHitSounds.GetCount() > nMaxHitSounds)
+        if ((int)m_listHitSounds.size() > nMaxHitSounds)
         {
-            TRef<ISoundTweakable> ptweak = m_listHitSounds.PopEnd()->GetISoundTweakable();
+            TRef<ISoundInstance> poldest = m_listHitSounds.back();
+            m_listHitSounds.pop_back();
+            TRef<ISoundTweakable> ptweak = poldest->GetISoundTweakable();
 
             if (ptweak)
                 ptweak->SetPriority(-10);
@@ -618,9 +620,11 @@ public:
     virtual void StopSounds()
     {
         // stop the hit sounds
-        while (!m_listHitSounds.IsEmpty())
+        while (!m_listHitSounds.empty())
         {
-            m_listHitSounds.PopEnd()->Stop();
+            TRef<ISoundInstance> psound = m_listHitSounds.back();
+            m_listHitSounds.pop_back();
+            psound->Stop();
         }
 
         // destroy the center source
@@ -4435,10 +4439,9 @@ void  WinTrekClient::SaveSquadMemberships(const char* szCharacterName)
 {
     // only store the IDs (since we don't need anything else yet)
     std::vector<DWORD> vsquadIDs;
-    for (TList<SquadMembership>::Iterator iterSquad(m_squadmemberships);
-        !iterSquad.End(); iterSquad.Next())
+    for (const SquadMembership& squad : m_squadmemberships)
     {
-        vsquadIDs.push_back((DWORD)iterSquad.Value().GetID());
+        vsquadIDs.push_back((DWORD)squad.GetID());
     }
 
     ZSettings::Get().SetDWORDs("SquadMemberships", szCharacterName, vsquadIDs);
@@ -4446,14 +4449,14 @@ void  WinTrekClient::SaveSquadMemberships(const char* szCharacterName)
 
 void  WinTrekClient::RestoreSquadMemberships(const char* szCharacterName)
 {
-    m_squadmemberships.SetEmpty();
+    m_squadmemberships.clear();
 
     std::vector<DWORD> vsquadIDs;
     ZSettings::Get().GetDWORDs("SquadMemberships", szCharacterName, vsquadIDs);
 
     for (size_t iSquad = 0; iSquad < vsquadIDs.size(); iSquad++)
     {
-        m_squadmemberships.PushEnd(SquadMembership((SquadID)vsquadIDs[iSquad], "<bug>", false, false));
+        m_squadmemberships.push_back(SquadMembership((SquadID)vsquadIDs[iSquad], "<bug>", false, false));
     }
 }
 

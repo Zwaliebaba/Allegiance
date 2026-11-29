@@ -777,12 +777,11 @@ private:
             // add the squads list
             m_pcomboSquad->ClearContents();
             
-            for (TList<SquadMembership>::Iterator iterSquad(trekClient.GetSquadMemberships());
-                !iterSquad.End(); iterSquad.Next())
+            for (const SquadMembership& squad : trekClient.GetSquadMemberships())
             {
-                if (iterSquad.Value().GetIsLeader() || iterSquad.Value().GetIsAssistantLeader()
-                       || iterSquad.Value().GetID() == trekClient.GetSide()->GetSquadID())
-                    m_pcomboSquad->AddItem(iterSquad.Value().GetName(), iterSquad.Value().GetID());
+                if (squad.GetIsLeader() || squad.GetIsAssistantLeader()
+                       || squad.GetID() == trekClient.GetSide()->GetSquadID())
+                    m_pcomboSquad->AddItem(squad.GetName(), squad.GetID());
             }
 
             UpdateNameAndSquad();

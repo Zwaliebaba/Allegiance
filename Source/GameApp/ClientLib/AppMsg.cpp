@@ -348,7 +348,7 @@ HRESULT BaseClient::HandleMsg(FEDMESSAGE* pfm,
               && !(pfmBallot->otInitiator == OT_side && pfmBallot->oidInitiator == GetSideID()))
             {
                 // then propose the issue.
-                m_listBallots.PushEnd(BallotInfo(
+                m_listBallots.push_back(BallotInfo(
                     (char*)(FM_VAR_REF(pfmBallot, BallotText)) + ZString("Press [Y] to vote yes, [N] to vote no."), 
                     pfmBallot->ballotID, 
                     ClientTimeFromServerTime(pfmBallot->timeExpiration)
@@ -362,14 +362,14 @@ HRESULT BaseClient::HandleMsg(FEDMESSAGE* pfm,
             CASTPFM(pfmCancelBallot, S, CANCEL_BALLOT, pfm);
 
             // destroy any ballot in the queue with this ID
-            BallotList::Iterator iterBallot(m_listBallots);
+            auto iterBallot = m_listBallots.begin();
 
-            while (!iterBallot.End())
+            while (iterBallot != m_listBallots.end())
             {
-                if (iterBallot.Value().GetBallotID() == pfmCancelBallot->ballotID)
-                    iterBallot.Remove();
+                if (iterBallot->GetBallotID() == pfmCancelBallot->ballotID)
+                    iterBallot = m_listBallots.erase(iterBallot);
                 else
-                    iterBallot.Next();
+                    ++iterBallot;
             }
         }
         break;
@@ -2948,7 +2948,7 @@ HRESULT BaseClient::HandleMsg(FEDMESSAGE* pfm,
             }
 
             // nuke any pending votes
-            m_listBallots.SetEmpty();
+            m_listBallots.clear();
 
             for (SideLinkIGC*   psl = GetCore()->GetSides()->first(); (psl != nullptr); psl = psl->next())
                 psl->data()->Reset();
@@ -3165,10 +3165,10 @@ HRESULT BaseClient::HandleMsg(FEDMESSAGE* pfm,
             CASTPFM(pfmSquadMemberships, LS, SQUAD_MEMBERSHIPS, pfm);
             SquadMembership* vSquadMemberships 
                 = (SquadMembership*)FM_VAR_REF(pfmSquadMemberships, squadMemberships);
-            m_squadmemberships.SetEmpty();
+            m_squadmemberships.clear();
             for (int iSquad = 0; iSquad < pfmSquadMemberships->cSquadMemberships; iSquad++)
             {
-                m_squadmemberships.PushEnd(vSquadMemberships[iSquad]);
+                m_squadmemberships.push_back(vSquadMemberships[iSquad]);
             }
             SaveSquadMemberships(m_szCharName);
             m_mapMissions.GetSink()();

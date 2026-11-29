@@ -972,14 +972,15 @@ public:
 
     static int GameTypeIndex(MissionInfo* pgame)
     {
-        TList<TRef<GameType> >::Iterator gameTypesIter(GameType::GetGameTypes());
+        const auto& gameTypes = GameType::GetGameTypes();
+        auto gameTypesIter = gameTypes.begin();
 
         int nIndex = 0;
-        while (!gameTypesIter.End() 
-            && !gameTypesIter.Value()->IsGameType(pgame->GetMissionParams()))
+        while (gameTypesIter != gameTypes.end() 
+            && !(*gameTypesIter)->IsGameType(pgame->GetMissionParams()))
         {
             nIndex++;
-            gameTypesIter.Next();
+            ++gameTypesIter;
         }
 
         return nIndex;
