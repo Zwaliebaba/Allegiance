@@ -18,9 +18,8 @@ void    KDnode::allocHitTestsEndpoints(int n)
     if (m_maxHitTests < n)
     {
         //Not enough space ... realloc
-        delete [] m_ppHitTests;
-        void**  v = new void* [n * (1 + 2 * c_nAxes)];
-        assert (v);
+        m_storage = std::make_unique_for_overwrite<void*[]>(n * (1 + 2 * c_nAxes));
+        void**  v = m_storage.get();
 
         m_maxHitTests = n;
         m_ppHitTests = (HitTest**)v;
@@ -41,14 +40,11 @@ KDnode::KDnode(KDnode*          parent)
     m_ppHitTests(nullptr)
 {
     m_ppEndpoints[0] = nullptr;
-    m_children[0] = m_children[1] = nullptr;
 }
 
 KDnode::~KDnode(void)
 {
-    delete m_children[1];
-    delete m_children[0];
-    delete [] m_ppHitTests;
+    // The children ([1] first, as array members are destroyed) and the arrays' block go with their owners
 }
 
 void    KDnode::reset(bool             highF)
@@ -283,8 +279,8 @@ void    KDnode::pivot(void)
             assert (!m_children[1]);
 
             //This node has no children ... create some
-            m_children[0] = new KDnode(this);
-            m_children[1] = new KDnode(this);
+            m_children[0] = std::make_unique<KDnode>(this);
+            m_children[1] = std::make_unique<KDnode>(this);
         }
 
         assert (m_children[0] && m_children[1]);
