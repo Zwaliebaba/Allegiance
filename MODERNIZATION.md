@@ -842,10 +842,12 @@ Two `mdlc` changes support this:
 The rewrite keeps `-flatten`, `-extract` and `-bound` and matches Direct3D Retained Mode's behaviour:
 
 - It loads only the first top-level frame.
-- An animated frame's matrix is replaced by scale · rotation · translation from its keys. Missing key types are identity, rotations use slerp, and times clamp to the key range.
+- An animated frame's matrix is replaced by scale · rotation · translation from its keys. Missing key types are identity, rotations use slerp, and times clamp to the key range. A rotation key becomes a matrix as `D3DRMMatrixFromQuaternion` builds it (Wine's implementation is the reference), which is the transpose of the usual row-vector matrix for (w, x, y, z).
 - `-bound` pieces are written in model space.
 
 These rules were worked out against the art, and a separate reference implementation produces the same vertices on all 579 models in `Artwork/256`. The reader accepts the eight hand-edited files with unbalanced braces (`beam.x`, `bullet.x`, `circle.x`, …) the way D3DRM did.
+
+The rewrite first built rotation keys the usual way, which matches the `FrameTransformMatrix` the exporter wrote beside them but not D3DRM, and the reference implementation shared the mistake, so the two agreed. It mattered in the game: the side planes of every garage (the `garageNx` and `capgarageNx` frames `-extract` writes, which `CstationIGC::InGarage` tests a ship against) faced outwards, so no ship could be inside one, and docking bounced off the bay (54 of the 55 garage slots, in the 35 models that have garages, were impossible; none are with D3DRM's convention, by a script that applies `HitTest::Load`'s flips to each slot's planes and tests their centroid against them). The same keys pose the hulls, so `-flatten` output changed for 78 of the 171 models `Models.props` lists with a frame, and `-bound` output for 16. The engine poses the visible model from the same keys (`XFile`, `Matrix::SetRotate`), and its matrix agrees with D3DRM's convention to rounding on 1,000 random quaternions, so the hulls now line up with what is drawn.
 
 #### Art directory cleanup
 

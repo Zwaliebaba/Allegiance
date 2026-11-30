@@ -265,12 +265,18 @@ Vec3 Transform(const Vec3& p, const Matrix& m)
     };
 }
 
+// A rotation key's matrix, built as D3DRMMatrixFromQuaternion built it. That
+// is the transpose of the usual row-vector matrix for (w, x, y, z), and it
+// disagrees with the FrameTransformMatrix the exporter wrote beside the keys,
+// but it is what the original xmunge produced, and the game's data assumes it:
+// with the other convention the side planes of every garage face outwards, so
+// no ship can ever be inside one and docking always bounces off.
 Matrix Rotation(double w, double x, double y, double z)
 {
     Matrix r = Matrix::Identity();
-    r.m[0][0] = 1 - 2 * (y * y + z * z); r.m[0][1] = 2 * (x * y + w * z);     r.m[0][2] = 2 * (x * z - w * y);
-    r.m[1][0] = 2 * (x * y - w * z);     r.m[1][1] = 1 - 2 * (x * x + z * z); r.m[1][2] = 2 * (y * z + w * x);
-    r.m[2][0] = 2 * (x * z + w * y);     r.m[2][1] = 2 * (y * z - w * x);     r.m[2][2] = 1 - 2 * (x * x + y * y);
+    r.m[0][0] = 1 - 2 * (y * y + z * z); r.m[0][1] = 2 * (x * y - w * z);     r.m[0][2] = 2 * (x * z + w * y);
+    r.m[1][0] = 2 * (x * y + w * z);     r.m[1][1] = 1 - 2 * (x * x + z * z); r.m[1][2] = 2 * (y * z - w * x);
+    r.m[2][0] = 2 * (x * z - w * y);     r.m[2][1] = 2 * (y * z + w * x);     r.m[2][2] = 1 - 2 * (x * x + y * y);
     return r;
 }
 
